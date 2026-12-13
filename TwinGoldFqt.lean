@@ -14,3 +14,4 @@ import TwinGoldFqt.SquareCongruence
 import TwinGoldFqt.SmallFactors
 import TwinGoldFqt.CRTCounting
 import TwinGoldFqt.DegreeBins
+import TwinGoldFqt.Factorization

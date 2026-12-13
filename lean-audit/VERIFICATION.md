@@ -178,3 +178,16 @@ derivative and fixed-A counts: 96 cases, 2136 derivatives, 2129 nonzero D, 1843 
 ```
 
 This independent enumeration uses only prime fields of orders 3 and 5 and small polynomials, deliberately outside the large-q hypothesis. It checks the arithmetic identities, sign-code injection and finite bounds. It is not a replacement for the general proof or a verification of the analytic estimates.
+
+## CRT replay and partial degree-bin build
+
+Commit cfd788f31ac1790367c27b54cdbad80b7dc7f3e7, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49127396354. The independent enumeration step passed on the runner; all eight CRTCounting declarations built with standard-only reports. Three of five DegreeBins reports were clean; the other two depended on error-recovery sorryAx because positivity did not unfold qpow. Commit d3109fa1ebbd849aad4a4390a380cdc0500041f9 supplies explicit nonnegativity. Actual runner lines:
+
+```text
+sign congruences: 96 cases, 1968 nonempty classes, 9160 solutions; PASS
+derivative and fixed-A counts: 96 cases, 2136 derivatives, 2129 nonzero D, 1843 part bins; PASS
+⚠ [6667/6670] Built TwinGoldFqt.CRTCounting
+info: ././././TwinGoldFqt/DegreeBins.lean:166:0: 'TwinGoldFqt.degree_bin_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TwinGoldFqt/DegreeBins.lean:168:0: 'TwinGoldFqt.packet_fiber_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././TwinGoldFqt/DegreeBins.lean:169:0: 'TwinGoldFqt.packet_degree_count_of_bin' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
