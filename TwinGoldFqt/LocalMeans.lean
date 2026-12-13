@@ -247,6 +247,10 @@ theorem canonical_mean_product_bound (H f : Polynomial K)
       rw [he]
     _ = _ := by rw [hprod,canonicalPart_degree_sum K H f]
 
+def divisorIndicator (g P : Polynomial K) : ℕ := by
+  classical
+  exact if P ∈ primeDivisors K g then 1 else 0
+
 /-- Charge a set of at most one puncture per character polynomial
 and one extra per shift prime. This is a degree accounting lemma;
 the actual local puncture classification is a separate input. -/
@@ -254,28 +258,25 @@ theorem puncture_degree_budget (D1 D2 h : Polynomial K)
     (h1 : D1 ≠ 0) (h2 : D2 ≠ 0) (hh : h ≠ 0)
     (S : Finset (Polynomial K)) (c : Polynomial K → ℕ)
     (hcover : ∀ P ∈ S, c P ≤
-      (if P ∈ primeDivisors K D1 then 1 else 0) +
-      (if P ∈ primeDivisors K D2 then 1 else 0) +
-      (if P ∈ primeDivisors K h then 1 else 0)) :
+      divisorIndicator K D1 P + divisorIndicator K D2 P + divisorIndicator K h P) :
     (∑ P ∈ S, c P * P.natDegree) ≤ D1.natDegree + D2.natDegree + h.natDegree := by
   classical
   have hb (g : Polynomial K) (hg : g ≠ 0) :
-      (∑ P ∈ S, (if P ∈ primeDivisors K g then 1 else 0) * P.natDegree) ≤
+      (∑ P ∈ S, divisorIndicator K g P * P.natDegree) ≤
         g.natDegree := by
     have he : (∑ P ∈ S, (if P ∈ primeDivisors K g then 1 else 0) * P.natDegree) =
         (S.filter (fun P => P ∈ primeDivisors K g)).sum (fun P => P.natDegree) := by
       rw [Finset.sum_filter]
       apply Finset.sum_congr rfl
       intro P _
+      unfold divisorIndicator
       split_ifs <;> simp
     rw [he]
     exact distinct_divisor_degree_bound K _ g hg
       (fun P hP => primeDivisor_properties K g P (Finset.mem_filter.mp hP).2)
   calc
     _ ≤ ∑ P ∈ S,
-        ((if P ∈ primeDivisors K D1 then 1 else 0) +
-        (if P ∈ primeDivisors K D2 then 1 else 0) +
-        (if P ∈ primeDivisors K h then 1 else 0)) * P.natDegree :=
+        (divisorIndicator K D1 P + divisorIndicator K D2 P + divisorIndicator K h P) * P.natDegree :=
       Finset.sum_le_sum (fun P hP => Nat.mul_le_mul_right _ (hcover P hP))
     _ ≤ _ := by
       simp only [add_mul,Finset.sum_add_distrib]
@@ -287,9 +288,7 @@ theorem conductor_bound_from_punctures (D1 D2 h : Polynomial K)
     (hshift : h.natDegree < n)
     (S : Finset (Polynomial K)) (c : Polynomial K → ℕ)
     (hcover : ∀ P ∈ S, c P ≤
-      (if P ∈ primeDivisors K D1 then 1 else 0) +
-      (if P ∈ primeDivisors K D2 then 1 else 0) +
-      (if P ∈ primeDivisors K h then 1 else 0)) :
+      divisorIndicator K D1 P + divisorIndicator K D2 P + divisorIndicator K h P) :
     (∑ P ∈ S, c P * P.natDegree) < 3*n := by
   have hb := puncture_degree_budget K D1 D2 h h1 h2 hh S c hcover
   omega

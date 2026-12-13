@@ -249,3 +249,19 @@ Factorization: 15 audited declarations, standard axioms only
 DerivativeNumerator: 8 audited declarations, standard axioms only
 PASS: 112 axiom reports
 ```
+
+## Independent local mean and Wronskian replay
+
+Local Python replay of local_means_check.py (blob 5b618fbe4b22846bdcbf2df1de433e5e6ef1b591, SHA-256 14610a398a68ba84fd192551db2de52c3b32bb64f88585dc85c8b82214fb519b):
+
+```text
+F_3: 3 single sums, 60 exponent-pair sums, 72 powers; PASS
+F_5: 5 single sums, 180 exponent-pair sums, 200 powers; PASS
+F_7: 7 single sums, 364 exponent-pair sums, 392 powers; PASS
+F_9: 9 single sums, 612 exponent-pair sums, 648 powers; PASS
+F_25: 25 single sums, 4900 exponent-pair sums, 5000 powers; PASS
+F_3: 1080 coprime Wronskians, 3 vanishing; PASS
+F_5: 19500 coprime Wronskians, 0 vanishing; PASS
+```
+
+Quadratic extension fields use explicit nonsquare moduli, so the tests cover the residue-field identities beyond prime fields. The counts test the exact local character sum and parity identities and the zero-Wronskian implication. These are finite arithmetic tests, not a check of the large-field analytic hypothesis.
