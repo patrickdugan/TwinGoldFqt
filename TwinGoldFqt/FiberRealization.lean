@@ -58,10 +58,10 @@ theorem longLabel_degree (n j l : ℕ) (h B Q r : Polynomial K)
   obtain ⟨hQ,hQd⟩ := (mem_monics_iff K k Q).mp hm.2
   have hbase := longBasePoint_spec K B Q h hQ hb.2.2.2
   have hu := residue_natDegree_le K Q.natDegree _ hbase.1
-  have h := canonicalDegreeLabel_le K (j-k) Q (Q*h) (longBasePoint K B Q h).1 r hu hr
+  have hlabel := canonicalDegreeLabel_le K (j-k) Q (Q*h) (longBasePoint K B Q h).1 r hu hr
   change longLabel K h B Q r ≤ _
   change canonicalDegreeLabel K Q (Q*h) (longBasePoint K B Q h).1 r ≤ _
-  rw [hQd] at h
+  rw [hQd] at hlabel
   omega
 
 theorem longLabel_uniform (hq : 2 ≤ fieldSize K) :
@@ -72,7 +72,7 @@ theorem longLabel_uniform (hq : 2 ≤ fieldSize K) :
         (fun r => longLabel K h B Q r = nu)).card : ℝ) ≤
         A*qpow (fieldSize K) (((j-longSmallDegree n l : ℕ) : ℝ)/2+
           (n : ℝ)/4800+(nu : ℝ)) := by
-  obtain ⟨A,hA,hb⟩ := canonicalDegreeLabel_uniform K (1/4800) (by norm_num) hq
+  obtain ⟨A,hA,hbins⟩ := canonicalDegreeLabel_uniform K (1/4800) (by norm_num) hq
   refine ⟨A,hA,?_⟩
   intro n h hh j l hjl B Q hbq nu
   let k := longSmallDegree n l
@@ -89,9 +89,9 @@ theorem longLabel_uniform (hq : 2 ≤ fieldSize K) :
     have h := Polynomial.natDegree_mul_le (p := Q) (q := h)
     have hh' := hh.2
     omega
-  have h := hb n (j-k) nu Q (Q*h) (longBasePoint K B Q h).1 hQ
+  have hcount := hbins n (j-k) nu Q (Q*h) (longBasePoint K B Q h).1 hQ
     (mul_ne_zero hQ.ne_zero hh.1) hdegQ hdegH hu
-  simpa only [longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using h
+  simpa only [longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using hcount
 
 /-- The sum of the two numerator degrees is at most 2n, by applying
 the Wronskian degree bound to an actual point of the derivative fiber. -/
@@ -188,7 +188,7 @@ theorem actualCompleteProduct_bound (p n j l : ℕ) [CharP K p]
     unfold longPrimeSet
     exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inl h₃)))
   unfold actualCompleteProduct
-  have h := completeMean_product K Q B (longBasePoint K B Q h).1
+  have hprod := completeMean_product K Q B (longBasePoint K B Q h).1
     (longBasePoint K B Q h).2 h (longRepresentative K (j-longSmallDegree n l) r)
     (longD1 K h B Q r) (longD2 K n l h B Q r) p hp hodd hbase.2 hQ.ne_zero hh
     (fieldSize_gt_one K).le (longPrimeSet K n l h B Q r) hsub
@@ -197,7 +197,7 @@ theorem actualCompleteProduct_bound (p n j l : ℕ) [CharP K p]
     change (if longD1 K h B Q r = 0 then 0 else _) = _
     rw [if_neg hz]
   rw [hlabel]
-  exact h
+  exact hprod
 
 /-- The classical input is now restricted to regular derivative
 fibers, with the actual local product, actual dimension and puncture
