@@ -367,3 +367,12 @@ Full successful runs: CompleteProduct 49138505365 (162), ArithmeticTail 49138996
 ## Fully verified 323-report baseline
 
 Commit 285f83ee691abc4e5a8b2ef5ca9023dc5ad7b5e1, CI https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49174320649: full successful build, separate module rechecks, independent arithmetic replay, PASS: 323 axiom reports. Includes TotientCRT (3), ConcreteLong (9), FiberRealization (8), EulerArithmetic (6), SingularConvergence (8), GoldbachTransport (10), NormResultant (12), as well as all previous modules. Mathematical hypotheses remain explicit. The Euler proof extension described in TAIL_REPORT.md requires its own full successful CI.
+
+
+## Fully verified Euler and norm-resultant milestones
+
+- d08601120f3a84cc3f5ae5d533ac1899397aadd4, CI 49178065011: PASS 365 standard-only axiom reports, full build and arithmetic replay.
+- c36ea09928ad965b11542c95e18aae05748aa38d, CI 49178140794: PASS 377 standard-only axiom reports (includes 12 EulerValueBox declarations).
+- 14567315155ee77bf468085929f8708aab63f222, CI 49179338463: PASS 337 standard-only axiom reports (includes 4 NormRootBridge and 10 NormRootProduct declarations, on the earlier 323-report base).
+
+The merged candidate contains all of those source modules, with expected 391 reports; CI on the merged commit is required. These counts do not discharge the remaining explicit geometric hypotheses, Pellet descent, or Goldbach analytic transport.

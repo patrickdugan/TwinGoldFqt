@@ -1,0 +1,16 @@
+# Norm-to-root-product bridge candidate
+
+Base: 285f83ee691abc4e5a8b2ef5ca9023dc5ad7b5e1 (full 323-report CI 49174320649). AGENTS.md absent at root, TwinGoldFqt and lean-audit. This branch isolates a possible proof of the resultant descent on the existing Lean 4.19.0/Mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b toolchain from the ongoing Euler repair.
+
+Inspected the pinned Mathlib sources: Mathlib/RingTheory/Norm/Basic.lean provides Algebra.norm_eq_prod_embeddings; Mathlib/RingTheory/AdjoinRoot.lean supplies liftHom, liftHom_mk, liftHom_root, liftHom_eq_algHom and aeval_algHom_eq_zero; Mathlib/FieldTheory/Perfect.lean provides separability of algebraic extensions of perfect fields. Thus the norm-to-root-set bridge can use the quotient's universal property, not a backport of the Sylvester determinant library.
+
+Proposed four audited declarations give the embedding/root equivalence, evaluation of the polynomial representative, product expression for residueNorm and the actual normResultant expressed as a product over the distinct irreducible factors' root sets with their multiplicities. No reciprocity assumption. Still need to identify the concatenated root sets with the complete root multiset (including multiplicities), expand g by its roots, apply the pairwise sign identity from PelletResultant, then handle the discriminant/Frobenius-cycle step. This is a candidate proof script, not yet kernel-checked. No local Lean/Lake; shell git ls-remote cannot resolve github.com; no standalone bundle. Keep author notification withheld.
+
+The active audit branch's main Euler candidate d08601120f3a84cc3f5ae5d533ac1899397aadd4 is independent of this work. The preceding main CI failed only in EulerEvaluation; the ten EulerMajorant, thirteen EulerDecay and seven EulerBoxes reports are clean in that partial build. The full count remains 323 pending the current full audit.
+
+## Root multiset and reciprocity increment
+
+Run 49178487871 failed with three elaboration errors in NormRootBridge: explicit quotient-lift root and evaluation arguments were missing. The repair uses the existing liftHom_eq_algHom, liftHom_root and liftHom_mk with explicit arguments; no statement changes. The new NormRootProduct module proposes ten audited declarations. It uses root multiset multiplication, powers, and the canonical factorization to show the full root product for the actual norm-resultant. The pairwise sign identity applies even when a root is shared. Specialization to an algebraic closure then supplies ClassicalResultantLaws with no remaining input if CI succeeds. The original branch base remains the 323-report baseline; the main Euler branch has independently passed 365 reports, and the signed Euler branch has passed 377 reports. New algebraic proof scripts await CI; the earlier failed reports are not counted. Root and touched-directory AGENTS.md absent. No local Lean or standalone bundle. No author notification.
+
+
+Full run 49179338463 completed successfully: NormRootBridge 4, NormRootProduct 10, total 337 standard-only reports. The code in this commit is taken verbatim into the integrated candidate.

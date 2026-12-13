@@ -1,7 +1,7 @@
 # Completion contract for the upstream draft PR
 
 Branch: research/lean-conditional-audit. Upstream: primitiveprime/TwinGoldFqt, draft PR #1.
-Last fully verified baseline: 285f83ee691abc4e5a8b2ef5ca9023dc5ad7b5e1, CI 49174320649 (323 reports). Always read the live branch and CI before working.
+Last fully verified baseline on the main branch: d08601120f3a84cc3f5ae5d533ac1899397aadd4, CI 49178065011 (365 reports); separate signed-box and norm-resultant branches passed 377 and 337 reports respectively. Always read the live branch and CI before working.
 
 The goal is a reproducible, semantically audited conditional Lean companion of the six-page proof. Full unconditional formalization would additionally require a substantial étale cohomology library. Do not count clean kernel axiom reports as proof of the explicit hypotheses. Keep the upstream manuscript and README unchanged. The author notification/readiness decision belongs after the acceptance gate.
 
@@ -17,3 +17,5 @@ For each iteration, check AGENTS.md if it exists, inspect CI failures, fix the c
 
 
 Current repair frontier: EulerMajorant, EulerDecay, EulerBoxes, EulerEvaluation attempt the complete uniform Euler construction. First check their CI and repair, then verify eulerCoefficientInput_proved and prime_pairs_from_regular_geometric_traces. If successful, keep the full 4.19 baseline and target the actual geometric trace hypotheses with the precise 4.35 portability path in PORTABILITY.md. Use the source-specific statements, not a weaker fixed-shift asymptotic. Keep the Goldbach analytic obligation separate.
+
+The current integrated candidate merges only the previously green Euler and norm-resultant developments. Verify its complete CI, then repair and integrate the separate PelletCycles/PelletDescent candidate if green. The actual norm-resultant reciprocity is verified; avoid reintroducing ClassicalResultantLaws as an assumption when specializing to normResultant. Geometry and Goldbach remain separate.
