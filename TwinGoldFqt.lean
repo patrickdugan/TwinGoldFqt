@@ -9,3 +9,5 @@ import TwinGoldFqt.MissingWeight
 import TwinGoldFqt.TraceInterfaces
 import TwinGoldFqt.BinomialTail
 import TwinGoldFqt.LongDivisor
+import TwinGoldFqt.DerivativeFibers
+import TwinGoldFqt.SquareCongruence
