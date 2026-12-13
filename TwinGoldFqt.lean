@@ -35,3 +35,4 @@ import TwinGoldFqt.EulerArithmetic
 import TwinGoldFqt.SingularConvergence
 import TwinGoldFqt.GoldbachTransport
 import TwinGoldFqt.NormResultant
+import TwinGoldFqt.EulerMajorant
