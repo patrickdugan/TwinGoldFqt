@@ -1,0 +1,114 @@
+// Independent resultant/Pellet/Wronskian sign replay over prime fields.
+// Run with node lean-audit/resultant_check.js. No dependencies.
+function mod(x,p) { return ((x%p)+p)%p; }
+function inv(x,p) {
+  for(let y=1;y<p;y++) if(mod(x*y,p)===1) return y;
+  throw Error("zero inverse");
+}
+function trim(a,p) { a=a.map(x=>mod(x,p)); while(a.length && !a.at(-1)) a.pop(); return a; }
+function add(a,b,p) { return trim(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||0)+(b[i]||0)),p); }
+function neg(a,p) { return trim(a.map(x=>-x),p); }
+function mul(a,b,p) {
+  if(!a.length||!b.length) return [];
+  let c=Array(a.length+b.length-1).fill(0);
+  for(let i=0;i<a.length;i++) for(let j=0;j<b.length;j++) c[i+j]+=a[i]*b[j];
+  return trim(c,p);
+}
+function deriv(a,p) { return trim(a.slice(1).map((x,i)=>x*(i+1)),p); }
+function rem(a,b,p) {
+  a=a.slice();
+  while(a.length>=b.length) {
+    let t=Array(a.length-b.length).fill(0).concat([mod(a.at(-1)*inv(b.at(-1),p),p)]);
+    a=add(a,neg(mul(t,b,p),p),p);
+  }
+  return a;
+}
+function quotient(a,b,p) {
+  let q=[];
+  while(a.length>=b.length) {
+    let t=Array(a.length-b.length).fill(0).concat([mod(a.at(-1)*inv(b.at(-1),p),p)]);
+    q=add(q,t,p); a=add(a,neg(mul(t,b,p),p),p);
+  }
+  if(a.length) throw Error("nonexact division");
+  return q;
+}
+function det(a,p) {
+  let d=1;
+  for(let i=0;i<a.length;i++) {
+    let j=i; while(j<a.length && !a[j][i]) j++;
+    if(j===a.length) return 0;
+    if(i!==j){ [a[i],a[j]]=[a[j],a[i]]; d=-d; }
+    let u=a[i][i]; d=mod(d*u,p);
+    for(j=i+1;j<a.length;j++) {
+      let t=mod(a[j][i]*inv(u,p),p);
+      for(let k=i;k<a.length;k++) a[j][k]=mod(a[j][k]-t*a[i][k],p);
+    }
+  }
+  return mod(d,p);
+}
+// Sylvester determinant, conventional Res(f,g)=lc(f)^deg(g) prod_{f(alpha)=0} g(alpha).
+function res(f,g,p) {
+  if(!f.length) throw Error("zero first polynomial excluded");
+  if(!g.length) return f.length===1 ? 1 : 0;
+  let n=f.length-1,m=g.length-1, a=[];
+  for(let i=0;i<m;i++) a.push(Array.from({length:n+m},(_,j)=>f[n-j+i]||0));
+  for(let i=0;i<n;i++) a.push(Array.from({length:n+m},(_,j)=>g[m-j+i]||0));
+  return det(a,p);
+}
+function* monics(d,p) {
+  for(let v=0;v<p**d;v++){
+    let a=[],x=v;
+    for(let i=0;i<d;i++){a.push(x%p);x=Math.floor(x/p);}
+    yield a.concat([1]);
+  }
+}
+function factors(f,p) {
+  let a=f.slice(),out=[];
+  for(let d=1;2*d<=a.length-1;d++) for(let g of monics(d,p)) {
+    let e=0;
+    while(a.length>=g.length && !rem(a,g,p).length) {a=quotient(a,g,p);e++;}
+    if(e) out.push([g,e]);
+  }
+  if(a.length>1) out.push([a,1]);
+  return out;
+}
+function chi(x,p) {
+  x=mod(x,p); if(!x) return 0;
+  for(let i=1;i<p;i++) if(mod(i*i,p)===x) return 1;
+  return -1;
+}
+function sgn(n){return n%2 ? -1:1;}
+function requireEqual(a,b,tag){if(a!==b) throw Error(tag+": "+a+" != "+b);}
+function run() {
+  let rows=[];
+  for(const [p,maxN] of [[3,4],[5,3],[7,2]]) {
+    let pell=0,regular=0,zero=0,constant=0,degreeDrop=0;
+    for(let n=1;n<=maxN;n++) for(let f of monics(n,p)){
+      let fs=factors(f,p),mu=fs.some(([,e])=>e>1)?0:sgn(fs.length);
+      requireEqual(mu,sgn(n)*chi(sgn(n*(n-1)/2)*res(f,deriv(f,p),p),p),"Pellet");
+      pell++;
+      for(let m=0;m<=2;m++) for(let Q of monics(m,p)){
+        let u=rem(f,Q,p);
+        let ru=res(Q,u,p);
+        if(!ru) continue;
+        let D=add(mul(Q,deriv(f,p),p),neg(mul(deriv(Q,p),f,p),p),p);
+        if(!D.length){requireEqual(mu,0,"zero Wronskian");zero++;continue;}
+        if(D.length===1) constant++;
+        if(deriv(f,p).length<n) degreeDrop++;
+        let denom=mod(sgn(n*m)*ru,p);
+        requireEqual(res(f,Q,p),denom,"denominator");
+        let scalar=mod(sgn(n*(D.length-1))*inv(denom,p),p);
+        requireEqual(res(f,deriv(f,p),p),mod(scalar*res(D,f,p),p),"Wronskian resultant");
+        requireEqual(mu,sgn(n)*chi(sgn(n*(n-1)/2)*scalar,p)*chi(res(D,f,p),p),"family character");
+        regular++;
+      }
+    }
+    rows.push({p,pell,regular,zero,constant,degreeDrop});
+  }
+  // A nonmonic first polynomial cannot use the monic reduction rule:
+  // Res(2X+1,X)=-1, Res(2X+1,-1/2)=-1/2 over F_5.
+  requireEqual(res([1,2],[0,1],5),4,"nonmonic resultant");
+  requireEqual(res([1,2],[2],5),2,"nonmonic remainder resultant");
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify(run()));

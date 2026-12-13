@@ -19,16 +19,17 @@ jobs:
         run: |
           python3 lean-audit/crt_check.py
           python3 lean-audit/local_means_check.py
+          node lean-audit/resultant_check.js
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
       - name: Recheck proof modules and expose axiom dependencies
         shell: bash
         run: |
           set -euo pipefail
           lake build
-          for module in Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant DivisorAssembly; do
+          for module in Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant ResultantNormalization DivisorAssembly; do
             lake env lean "TwinGoldFqt/$module.lean" 2>&1 | tee "$module.log"
             if grep -E 'sorryAx|declaration uses .sorry.' "$module.log"; then
               exit 1
             fi
           done
-          python3 lean-audit/check_axioms.py Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant DivisorAssembly
+          python3 lean-audit/check_axioms.py Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant ResultantNormalization DivisorAssembly

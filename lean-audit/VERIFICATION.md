@@ -352,3 +352,9 @@ PASS: 139 axiom reports
 ## Local polynomial factor baseline
 
 Commit 29739a67e93861f419594a35a09e26f649c82b6b, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49137025468: 154 axiom reports passed, full build and independent replay successful. Initial CompleteProduct run 49137316597 failed on finite dependent product enumeration; five CRT declarations had clean reports. Commit 04b7bf7f1aedc28b256bc3940bcbfdcf972440fe adds the missing DecidableEq parameter and explicit sum function. The subsequent arithmetic extension is provisional pending CI.
+
+## Independent resultant normalization replay
+
+Base: 228ea322a4b2dd4f1501190089778a54d244211c. The independent, dependency-free Sylvester determinant replay in resultant_check.js executed in a JavaScript isolate before publication. Over F_3, F_5, F_7 respectively: 120, 155, 56 Pellet checks; 1077, 3875, 2744 regular Wronskians; 3, 0, 0 zero Wronskians; 33, 25, 49 constant nonzero numerators; 240, 0, 0 derivative degree drops. The nonmonic counterexample in F_5 checks Res(2X+1,X)=4 versus Res(2X+1,2)=2. No unconditional reduction modulo a nonmonic first polynomial is used. These finite checks do not establish the classical identities in Lean or the geometric estimates.
+
+ResultantNormalization.lean derives the fixed denominator and both resultant swap signs from separately stated classical resultant laws, and the pointwise Mobius character identity conditional on Pellet. It also attempts the assumption-free pointwise affine character normalization on actual residue fields, including zero and arbitrary multiplicity. Source references: Carmon–Rudnick (1.5), Bhargava–Ivanyos–Mittal–Saxena Definition 2.5 and Lemma 3.3, GKZ Chapter 12 product formula (1.3). The classical resultant descent and the Frobenius cycle-count/discriminant identification remain open; the Lean increment is provisional until its own CI passes. No fresh manuscript rendering was available.
