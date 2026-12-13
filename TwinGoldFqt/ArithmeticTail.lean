@@ -77,7 +77,9 @@ theorem vonMangoldt_le_degree (f : Polynomial K) (hf : f ≠ 0) :
     _ ≤ (primeDivisors K f).sum (fun P => (P.natDegree : ℝ)) := by
       apply Finset.sum_le_sum
       intro P _
-      split_ifs <;> positivity
+      split_ifs
+      · exact le_rfl
+      · positivity
     _ ≤ _ := by exact_mod_cast hd
 
 theorem vonMangoldt_nonzero_power (f : Polynomial K)
@@ -224,18 +226,20 @@ theorem squarefree_monic_product (C : Polynomial K) (hm : C.Monic) (hs : Squaref
   classical
   have h := factor_product K C
   rw [hm.leadingCoeff,map_one,one_mul,factorSupport_eq_primeDivisors K C hm.ne_zero] at h
-  rw [← h]
-  apply Finset.prod_congr rfl
-  intro P hp
-  have hnodup := (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mp hs
-  have hp' : P ∈ normalizedFactors C := by
-    have ht : P ∈ factorSupport K C := by
-      rw [factorSupport_eq_primeDivisors K C hm.ne_zero]
-      exact hp
-    exact Multiset.mem_toFinset.mp ht
-  have hc := Multiset.count_eq_one_of_mem hnodup hp'
-  change P = P ^ (normalizedFactors C).count P
-  rw [hc,pow_one]
+  calc
+    _ = ∏ P ∈ primeDivisors K C, P ^ factorMultiplicity K C P := by
+      apply Finset.prod_congr rfl
+      intro P hp
+      have hnodup := (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mp hs
+      have hp' : P ∈ normalizedFactors C := by
+        have ht : P ∈ factorSupport K C := by
+          rw [factorSupport_eq_primeDivisors K C hm.ne_zero]
+          exact hp
+        exact Multiset.mem_toFinset.mp ht
+      have hc := Multiset.count_eq_one_of_mem hnodup hp'
+      change P = P ^ (normalizedFactors C).count P
+      rw [hc,pow_one]
+    _ = C := h
 
 def monicDivisors (f : Polynomial K) : Finset (Polynomial K) := by
   classical
@@ -257,10 +261,18 @@ theorem monicDivisors_mem (f C : Polynomial K) (hf : f ≠ 0) :
 
 /-- Squarefree monic divisors correspond bijectively to subsets
 of the distinct monic prime divisors. -/
-theorem squarefree_divisor_image (f : Polynomial K) (hf : f ≠ 0) :
-    ((monicDivisors K f).filter Squarefree) =
-      ((primeDivisors K f).powerset).image (fun t => ∏ P ∈ t,P) := by
+def squarefreeDivisors (f : Polynomial K) : Finset (Polynomial K) := by
   classical
+  exact (monicDivisors K f).filter Squarefree
+
+def subsetProducts (f : Polynomial K) : Finset (Polynomial K) := by
+  classical
+  exact ((primeDivisors K f).powerset).image (fun t => ∏ P ∈ t,P)
+
+theorem squarefree_divisor_image (f : Polynomial K) (hf : f ≠ 0) :
+    squarefreeDivisors K f = subsetProducts K f := by
+  classical
+  unfold squarefreeDivisors subsetProducts
   ext C
   rw [Finset.mem_filter,Finset.mem_image]
   constructor
@@ -286,16 +298,17 @@ theorem mobius_log_support (f : Polynomial K) (hf : f ≠ 0) :
       if (primeDivisors K f).card = 1 then
         (primeDivisors K f).sum (fun P => (P.natDegree : ℝ)) else 0 := by
   classical
-  have hs : (∑ C ∈ (monicDivisors K f).filter Squarefree,
+  have hs : (∑ C ∈ squarefreeDivisors K f,
         mobius K C * (C.natDegree : ℝ)) =
       ∑ C ∈ monicDivisors K f, mobius K C * (C.natDegree : ℝ) := by
+    unfold squarefreeDivisors
     rw [Finset.sum_filter]
     apply Finset.sum_congr rfl
     intro C _
     by_cases h : Squarefree C
     · simp [h]
     · simp [h,mobius]
-  rw [← hs,squarefree_divisor_image K f hf,Finset.sum_image]
+  rw [← hs,squarefree_divisor_image K f hf,subsetProducts,Finset.sum_image]
   · have he : ∀ t ∈ (primeDivisors K f).powerset,
         mobius K (∏ P ∈ t,P) * ((∏ P ∈ t,P).natDegree : ℝ) =
         (-1 : ℝ)^t.card * t.sum (fun P => (P.natDegree : ℝ)) := by
