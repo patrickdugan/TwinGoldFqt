@@ -29,3 +29,4 @@ import TwinGoldFqt.ShortTail
 import TwinGoldFqt.EulerTail
 import TwinGoldFqt.LongReindex
 import TwinGoldFqt.TotientCRT
+import TwinGoldFqt.ConcreteLong
