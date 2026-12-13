@@ -6,7 +6,7 @@ by convolution with the constant monic-count sequence. -/
 namespace TwinGoldFqt
 open UniqueFactorizationMonoid
 noncomputable section
-local attribute [instance] Classical.propDecidable
+attribute [local instance] Classical.propDecidable
 variable (K : Type*) [Field K] [Fintype K]
 
 theorem sum_divisors_by_degree (n : ℕ) (f : Polynomial K)
