@@ -45,3 +45,4 @@ import TwinGoldFqt.NormRootBridge
 import TwinGoldFqt.NormRootProduct
 import TwinGoldFqt.PelletDescent
 import TwinGoldFqt.PelletLocalTransport
+import TwinGoldFqt.FiberPointwise
