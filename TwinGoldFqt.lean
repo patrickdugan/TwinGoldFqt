@@ -11,3 +11,4 @@ import TwinGoldFqt.BinomialTail
 import TwinGoldFqt.LongDivisor
 import TwinGoldFqt.DerivativeFibers
 import TwinGoldFqt.SquareCongruence
+import TwinGoldFqt.SmallFactors

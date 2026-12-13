@@ -118,3 +118,22 @@ PASS: 51 axiom reports
 ## First Proposition 2 build (partial)
 
 Commit eb3c460f69ea88bcfe1e92da97385b9d4ab7f00e, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49124577804. Nine of eleven printed LongDivisor declarations had clean axiom reports; the last rewrite in long_fiber_uniform failed because qpow q 1 has a real exponent rather than a cast natural exponent. That theorem and proposition_two_conditional had error-recovery sorryAx. Commit c042017d81e9f94c9d9fab1586bd5b2b06ff07c7 replaces the rewrite with Real.rpow_one. The repaired revision requires its own successful CI.
+
+## Conditional Proposition 2 passed
+
+Commit c042017d81e9f94c9d9fab1586bd5b2b06ff07c7, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49125639271. Full build and separate module checks succeeded at the exact stated longSaving, conditional on LongExpansionInput.
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+TraceInterfaces: 8 audited declarations, standard axioms only
+BinomialTail: 3 audited declarations, standard axioms only
+LongDivisor: 11 audited declarations, standard axioms only
+PASS: 62 axiom reports
+```
