@@ -341,7 +341,10 @@ theorem long_fiber_uniform (q : ℝ) (p : ℕ) (hp : 3 ≤ p)
     _ ≤ L * A * qpow q (z + 1) + tailConstant q p * qpow q z :=
       add_le_add (mul_le_mul_of_nonneg_left (qpow_mono q hq1.le hmain) (mul_nonneg hL hA))
         (mul_le_mul_of_nonneg_left (qpow_mono q hq1.le herr) hC)
-    _ = _ := by rw [qpow_add q _ _ hq0, qpow_nat q 1]; simp; ring
+    _ = _ := by
+      have hqone : qpow q 1 = q := Real.rpow_one q
+      rw [qpow_add q _ _ hq0, hqone]
+      ring
 
 /-- Group the two divisor-expansion cases by j,k and then by B,Q.
 All coefficient signs may depend on the individual B,Q pair. -/
