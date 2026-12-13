@@ -44,3 +44,4 @@ import TwinGoldFqt.PelletCycles
 import TwinGoldFqt.NormRootBridge
 import TwinGoldFqt.NormRootProduct
 import TwinGoldFqt.PelletDescent
+import TwinGoldFqt.PelletLocalTransport

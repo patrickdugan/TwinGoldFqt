@@ -43,8 +43,8 @@ theorem normResultant_map_of_split (f g : Polynomial K) (hf : f ≠ 0)
     algebraMap K L (normResultant K f g) =
       (algebraMap K L f.leadingCoeff)^g.natDegree * rootValueProd K L f g := by
   let E := AlgebraicClosure L
-  letI : Algebra K E := ((algebraMap L E).comp (algebraMap K L)).toAlgebra
-  letI : IsScalarTower K L E := IsScalarTower.of_algebraMap_eq' rfl
+  -- Mathlib supplies the compatible restricted scalar actions on AlgebraicClosure L.
+  letI : IsScalarTower K L E := inferInstance
   apply (algebraMap L E).injective
   rw [map_mul,map_pow,rootValueProd_map_of_split K L E f g hs]
   simp only [← IsScalarTower.algebraMap_apply K L E]
@@ -88,7 +88,7 @@ theorem derivative_at_numbering (f : Polynomial K) (hf : f.Monic)
       ((Finset.univ : Finset (Fin f.natDegree)).erase i).val.map r := by
     rw [aroots_numbering K L f hsep e,Finset.erase_val]
     exact (Multiset.map_erase r hr i Finset.univ.val).symm
-  change aeval (r i) f.derivative = ∏ j ∈ Finset.univ.erase i,r i-r j
+  change aeval (r i) f.derivative = ∏ j ∈ Finset.univ.erase i, (r i - r j)
   rw [Polynomial.aeval_root_derivative_of_splits hf hs hroot,he,Multiset.map_map] <;> rfl
 
 /-- Pair the two ordered differences for each unordered pair. This
@@ -109,12 +109,15 @@ theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
   have hconst : (∏ i : Fin f.natDegree,(-1 : L)^(Finset.Ioi i).card) =
       (-1 : L)^(f.natDegree*(f.natDegree-1)/2) := by
     rw [Finset.prod_pow_eq_pow_sum,hcount]
-  have hsq : (∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i,(r j-r i)^2) =
-      (∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i,r j-r i)^2 := by
-    rw [Finset.prod_pow]
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [Finset.prod_pow]
+  have hsq : (∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i, (r j - r i)^2) =
+      (∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i, (r j - r i))^2 := by
+    calc
+      _ = ∏ i : Fin f.natDegree, (∏ j ∈ Finset.Ioi i, (r j - r i))^2 := by
+        apply Finset.prod_congr rfl
+        intro i _
+        exact Finset.prod_pow (Finset.Ioi i) 2 (fun j => r j - r i)
+      _ = _ := Finset.prod_pow Finset.univ 2 (fun i : Fin f.natDegree =>
+        ∏ j ∈ Finset.Ioi i, (r j - r i))
   calc
     _ = ∏ i : Fin f.natDegree, f.derivative.eval₂ (algebraMap K L) (r i) := by
       unfold rootValueProd
