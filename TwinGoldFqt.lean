@@ -19,3 +19,4 @@ import TwinGoldFqt.DerivativeNumerator
 import TwinGoldFqt.LocalMeans
 import TwinGoldFqt.ResidueCharacters
 import TwinGoldFqt.CompleteProduct
+import TwinGoldFqt.ArithmeticTail

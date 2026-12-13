@@ -348,3 +348,7 @@ LocalMeans: 15 audited declarations, standard axioms only
 ResidueCharacters: 12 audited declarations, standard axioms only
 PASS: 139 axiom reports
 ```
+
+## Local polynomial factor baseline
+
+Commit 29739a67e93861f419594a35a09e26f649c82b6b, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49137025468: 154 axiom reports passed, full build and independent replay successful. Initial CompleteProduct run 49137316597 failed on finite dependent product enumeration; five CRT declarations had clean reports. Commit 04b7bf7f1aedc28b256bc3940bcbfdcf972440fe adds the missing DecidableEq parameter and explicit sum function. The subsequent arithmetic extension is provisional pending CI.
