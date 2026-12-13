@@ -11,21 +11,21 @@ namespace TwinGoldFqt
 
 noncomputable section
 
-theorem normalized_product_mean {ι : Type*} [Fintype ι]
+theorem normalized_product_mean {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : ι → Type*) [∀ i, Fintype (L i)] (u : ∀ i, L i → ℝ) :
     (∑ x : (∀ i, L i), ∏ i, u i (x i)) / (Fintype.card (∀ i, L i) : ℝ) =
       ∏ i, (∑ x : L i, u i x) / (Fintype.card (L i) : ℝ) := by
   classical
   rw [← Fintype.prod_sum u,Fintype.card_pi,Nat.cast_prod,Finset.prod_div_distrib]
 
-theorem normalized_product_mean_equiv {ι U : Type*} [Fintype ι] [Fintype U]
+theorem normalized_product_mean_equiv {ι U : Type*} [Fintype ι] [DecidableEq ι] [Fintype U]
     (L : ι → Type*) [∀ i, Fintype (L i)] (e : U ≃ (∀ i, L i))
     (u : ∀ i, L i → ℝ) :
     (∑ x : U, ∏ i, u i (e x i)) / (Fintype.card U : ℝ) =
       ∏ i, (∑ x : L i, u i x) / (Fintype.card (L i) : ℝ) := by
   classical
   have he : (∑ x : U, ∏ i, u i (e x i)) =
-      ∑ x : (∀ i, L i), ∏ i, u i (x i) := e.sum_comp _
+      ∑ x : (∀ i, L i), ∏ i, u i (x i) := e.sum_comp (fun x : (∀ i, L i) => ∏ i, u i (x i))
   rw [he,Fintype.card_congr e,normalized_product_mean L u]
 
 variable (K : Type*) [Field K] [Fintype K]
