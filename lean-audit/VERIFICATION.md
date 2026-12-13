@@ -57,3 +57,22 @@ The PropositionOne extension has its own CI run. Its interfaces are mathematical
 ## Exact-rate first build (partial)
 
 Commit 2db8565718aa6385b96e7c89949a92f385d338b8, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099802077. All five analytic statements (paper_base_large, paper_delta_properties, multiplicity_envelope, rate_identity, progression_rate) had clean standard axiom reports. Three elaboration errors in unit-residue nonemptiness, the real norm coercion and decidability in the final assembly affected four reports. Commit b23939c396833219c4e386bf8e8f1574189d49d5 repairs these three sites. This is not a passing build for the whole extension.
+
+## Conditional Proposition 1 passed
+
+Commit b23939c396833219c4e386bf8e8f1574189d49d5, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099928928. Full build and individual module checks succeeded, including proposition_one_of_inputs at the exact paper delta.
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+PASS: 35 axiom reports
+```
+
+## Missing-weight extension (first attempt)
+
+Commit 17656a97637c727e99bebae5db19989379d5172a, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49100082048. The first build failed at the natDegree-of-product rewrite in distinct_divisor_degree_bound, leaving four reported declarations with recovery sorryAx. The primeDivisor_properties report was clean. The follow-up uses the fully specified degree-product equality. Consult its own CI before claiming the degree bound is verified.

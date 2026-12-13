@@ -35,8 +35,10 @@ theorem distinct_divisor_degree_bound (s : Finset (Polynomial K))
   have hprod : (∏ P ∈ s, P) ∣ g := by
     exact Finset.prod_dvd_of_coprime (s := id) hpair (fun P hP => (h P hP).2.2)
   have hdeg := Polynomial.natDegree_le_of_dvd hprod hg
-  rw [Polynomial.natDegree_prod_of_monic (fun P hP => (h P hP).1)] at hdeg
-  exact hdeg
+  have heq : (∏ P ∈ s, P).natDegree = s.sum (fun P => P.natDegree) :=
+    Polynomial.natDegree_prod_of_monic (s := s) (f := fun P => P)
+      (fun P hP => (h P hP).1)
+  exact heq ▸ hdeg
 
 theorem missingWeight_bounds (n : ℕ) (g : Polynomial K) (hg : g ≠ 0) :
     0 ≤ missingWeight K n g ∧ missingWeight K n g ≤ (g.natDegree : ℝ) := by
