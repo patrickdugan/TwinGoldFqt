@@ -122,7 +122,10 @@ theorem smallInt_cast_inj (hodd : ringChar L ≠ 2) (a b : ℤ)
   obtain ⟨hal,hau⟩ := abs_le.mp ha
   obtain ⟨hbl,hbu⟩ := abs_le.mp hb
   have hne := Ring.neg_one_ne_one_of_char_ne_two hodd
-  interval_cases a <;> interval_cases b <;> norm_num at he ⊢ <;> tauto
+  have ha0 : a = -1 ∨ a = 0 ∨ a = 1 := by omega
+  have hb0 : b = -1 ∨ b = 0 ∨ b = 1 := by omega
+  rcases ha0 with rfl | rfl | rfl <;> rcases hb0 with rfl | rfl | rfl <;>
+    norm_num at he ⊢ <;> tauto
 
 end Character
 
