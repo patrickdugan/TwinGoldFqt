@@ -809,7 +809,8 @@ theorem longExpansion_of_actual_input (p : ℕ) [CharP K p] (hp : 3 ≤ p)
         apply Finset.sum_congr rfl
         intro l _
         dsimp only [G]
-        rw [longEligiblePairs_sum] <;> rfl
+        exact congrArg (fun x : ℝ => (j : ℝ)*(l : ℝ)*x)
+          (longEligiblePairs_sum K n j (longSmallDegree n l) h (fun B Q => g (j,l) (B,Q)))
 
 #print axioms longEnum_sum
 #print axioms longEligiblePairs_sum
