@@ -97,7 +97,9 @@ theorem degree_bin_uniform (eta : ℝ) (heta : 0 < eta) (hq : 2 ≤ fieldSize K)
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hf (by positivity))
         (pow_nonneg hq0.le _)
     _ ≤ (q^nu*q)*(C*qpow q (eta*(n : ℝ)))*qpow q ((d : ℝ)/2+1) :=
-      mul_le_mul_of_nonneg_left hpow (by positivity)
+      mul_le_mul_of_nonneg_left hpow
+        (mul_nonneg (mul_nonneg (pow_nonneg hq0.le _) hq0.le)
+          (mul_nonneg hC (qpow_nonneg q _ hq0.le)))
     _ = (q^2*C) * qpow q ((d : ℝ)/2+eta*(n : ℝ)+(nu : ℝ)) := by
       have hqone : qpow q 1 = q := Real.rpow_one q
       have hh : qpow q ((d : ℝ)/2+eta*(n : ℝ)+(nu : ℝ)) =
