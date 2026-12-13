@@ -196,6 +196,7 @@ theorem actualCompleteProduct_bound (p n j l : ℕ) [CharP K p]
     unfold longLabel canonicalDegreeLabel
     change (if longD1 K h B Q r = 0 then 0 else _) = _
     rw [if_neg hz]
+    rfl
   rw [hlabel]
   exact hprod
 
@@ -301,6 +302,9 @@ theorem actualLongInput_of_regular_traces (p : ℕ) [CharP K p] (hp : p.Prime)
         intro W hW
         obtain ⟨hWm,hWr⟩ := Finset.mem_filter.mp hW
         exact long_zero_weight K n j l h B Q W r hh hjl hbq' hWm hWr hz
+      change (Finset.range (longPunctureCount K n l h B Q r+1)).sum (a r) =
+        (derivativeFiber K d r).sum (longAffineWeight K n l h B Q) /
+          fieldSize K^fiberDim p d
       simp [a,hvr,hsum]
 
 theorem prime_pairs_from_regular_traces (p : ℕ) [CharP K p]

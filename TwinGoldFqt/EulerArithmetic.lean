@@ -29,7 +29,9 @@ theorem norm_product (s : Finset (Polynomial K))
     primeNorm K (∏ P ∈ s,P) = ∏ P ∈ s,primeNorm K P := by
   classical
   unfold primeNorm
-  rw [Polynomial.natDegree_prod_of_monic (s := s) (f := id) hm]
+  have hd : (∏ P ∈ s,P).natDegree = s.sum (fun P => P.natDegree) :=
+    Polynomial.natDegree_prod_of_monic (s := s) (f := fun P => P) hm
+  rw [hd]
   rw [Finset.prod_pow_eq_pow_sum]
 
 theorem eulerDivisorWeight_prime_product (h : Polynomial K)
