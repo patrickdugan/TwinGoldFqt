@@ -203,5 +203,274 @@ theorem residue_odd_mean_bound (P : Polynomial K) [Fact P.Monic] [Fact (Irreduci
 #print axioms residue_inverse_card
 #print axioms residue_odd_mean_bound
 
+/-! Realization of the local shapes from the actual polynomial data.
+The resultant step must identify the Möbius trace function with
+these factors (up to a constant of absolute value at most one).
+Here the roots, exponent parities, exceptional primes, and complete
+product estimate are derived from explicit polynomial inputs. -/
+
+theorem primeDivisor_mem_iff (P g : Polynomial K) (hg : g ≠ 0)
+    (hp : P.Monic) (hi : Irreducible P) :
+    P ∈ primeDivisors K g ↔ P ∣ g := by
+  classical
+  constructor
+  · intro h
+    exact (primeDivisor_properties K g P h).2.2
+  · intro hd
+    have hdeg := Polynomial.natDegree_le_of_dvd hd hg
+    unfold primeDivisors
+    exact Finset.mem_biUnion.mpr ⟨P.natDegree, Finset.mem_range.mpr (by omega),
+      Finset.mem_filter.mpr ⟨(mem_monics_iff K _ _).mpr ⟨hp,rfl⟩,hi,hd⟩⟩
+
+theorem multiplicity_positive_iff (D P : Polynomial K) (hD : D ≠ 0)
+    (hp : P.Monic) (hi : Irreducible P) :
+    0 < factorMultiplicity K D P ↔ P ∣ D := by
+  classical
+  have hs : 0 < factorMultiplicity K D P ↔ P ∈ factorSupport K D := by
+    unfold factorMultiplicity factorSupport
+    rw [Multiset.count_pos, Multiset.mem_toFinset]
+  rw [hs, factorSupport_eq_primeDivisors K D hD]
+  exact primeDivisor_mem_iff K P D hD hp hi
+
+/-- A prime dividing the affine coefficient contributes a constant
+rather than a variable character. A zero multiplicity omits a factor. -/
+def localExponent (D A P : Polynomial K) : ℕ := by
+  classical
+  exact if P ∣ A then 0 else factorMultiplicity K D P
+
+theorem localExponent_positive_iff (D A P : Polynomial K) (hD : D ≠ 0)
+    (hp : P.Monic) (hi : Irreducible P) :
+    0 < localExponent K D A P ↔ P ∣ D ∧ ¬ P ∣ A := by
+  classical
+  unfold localExponent
+  by_cases ha : P ∣ A
+  · simp [ha]
+  · simp only [if_neg ha, ha, not_false_eq_true, and_true]
+    exact multiplicity_positive_iff K D P hD hp hi
+
+theorem ordinary_prime_data (Q h D P : Polynomial K)
+    (hQ : Q ≠ 0) (hh : h ≠ 0)
+    (hP : P ∈ ordinaryFactors K (Q*h) D) :
+    P.Monic ∧ Irreducible P ∧ factorMultiplicity K D P % 2 = 1 ∧
+      ¬ P ∣ Q ∧ ¬ P ∣ h := by
+  classical
+  have ho := Finset.mem_filter.mp hP
+  have hs := Finset.mem_filter.mp ho.1
+  have hp := factorSupport_monic_prime K D P hs.1
+  have hd : ¬ P ∣ Q*h := fun hd =>
+    ho.2 ((primeDivisor_mem_iff K P (Q*h) (mul_ne_zero hQ hh) hp.1
+      hp.2.irreducible).mpr hd)
+  exact ⟨hp.1,hp.2.irreducible,hs.2,
+    fun h => hd (dvd_mul_of_dvd_left h _),
+    fun h => hd (dvd_mul_of_dvd_right h _)⟩
+
+/-- The shift root for r+u/A+s^p. We choose the pth root of r+u/A
+and negate it, so the variable factor has the form chi(s-root).
+When A vanishes the exponent is zero and this parameter is unused. -/
+def residueShiftRoot (P A u r : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) : AdjoinRoot P :=
+  -Classical.choose (residue_pth_root K P p hp
+    (AdjoinRoot.mk P r + AdjoinRoot.mk P u / AdjoinRoot.mk P A))
+
+theorem residueShiftRoot_spec (P A u r : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) :
+    (-residueShiftRoot K P A u r p hp)^p =
+      AdjoinRoot.mk P r + AdjoinRoot.mk P u / AdjoinRoot.mk P A := by
+  unfold residueShiftRoot
+  rw [neg_neg]
+  exact Classical.choose_spec (residue_pth_root K P p hp _)
+
+theorem residueShiftRoot_distinct (P Q B u v h r : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (hrel : Q*v-B*u=h)
+    (hQ : ¬ P ∣ Q) (hB : ¬ P ∣ B) (hh : ¬ P ∣ h) :
+    residueShiftRoot K P Q u r p hp ≠ residueShiftRoot K P B v r p hp := by
+  intro he
+  have hd := residue_distinct_affine K P Q B u v h hrel hQ hB hh (AdjoinRoot.mk P r)
+  apply hd
+  rw [← residueShiftRoot_spec K P Q u r p hp,
+    ← residueShiftRoot_spec K P B v r p hp,he]
+
+theorem residueShiftRoot_power (P A u r : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (s : AdjoinRoot P) :
+    (s-residueShiftRoot K P A u r p hp)^p =
+      s^p + (AdjoinRoot.mk P r + AdjoinRoot.mk P u / AdjoinRoot.mk P A) := by
+  letI : Fact p.Prime := ⟨hp⟩
+  have hchar := residue_ringChar K P p hp
+  letI : CharP (AdjoinRoot P) p := hchar ▸ (ringChar.charP (AdjoinRoot P))
+  rw [sub_eq_add_neg,add_pow_char,residueShiftRoot_spec K P A u r p hp]
+
+/-- The actual affine form vanishes exactly at its shift root if the
+coefficient is nonzero modulo P. -/
+theorem residue_affine_zero_iff (P A u r : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (hA : ¬ P ∣ A) (s : AdjoinRoot P) :
+    AdjoinRoot.mk P u + AdjoinRoot.mk P A * (AdjoinRoot.mk P r + s^p) = 0
+      ↔ s = residueShiftRoot K P A u r p hp := by
+  have ha : AdjoinRoot.mk P A ≠ 0 := fun hz => hA (AdjoinRoot.mk_eq_zero.mp hz)
+  have he : AdjoinRoot.mk P u + AdjoinRoot.mk P A * (AdjoinRoot.mk P r + s^p) =
+      AdjoinRoot.mk P A * (s-residueShiftRoot K P A u r p hp)^p := by
+    rw [residueShiftRoot_power K P A u r p hp]
+    field_simp
+    <;> ring
+  rw [he,mul_eq_zero]
+  simp [ha,pow_eq_zero_iff hp.ne_zero,sub_eq_zero]
+
+/-- At a coefficient prime the affine value is a nonzero constant.
+The coprimality assumption supplies nonvanishing of the intercept. -/
+theorem residue_affine_constant (P A u r : Polynomial K) [Fact (Irreducible P)]
+    (hc : IsCoprime A u) (hA : P ∣ A) (x : AdjoinRoot P) :
+    AdjoinRoot.mk P u + AdjoinRoot.mk P A*(AdjoinRoot.mk P r+x) = AdjoinRoot.mk P u
+      ∧ AdjoinRoot.mk P u ≠ 0 := by
+  have ha : AdjoinRoot.mk P A = 0 := AdjoinRoot.mk_eq_zero.mpr hA
+  refine ⟨by rw [ha,zero_mul,add_zero],?_⟩
+  intro hu
+  obtain ⟨a,b,hab⟩ := hc
+  have he := congrArg (AdjoinRoot.mk P) hab
+  simp only [map_add,map_mul,map_one,ha,hu,mul_zero,add_zero] at he
+  exact zero_ne_one he
+
+/-- The local weight on the residue field with actual roots, the
+multiplicities of the two derivative numerators, and the shift
+exclusion at primes dividing h. -/
+def familyLocalMean (P Q B u v h r D1 D2 : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) : ℝ := by
+  classical
+  let a := residueShiftRoot K P Q u r p hp
+  let b := residueShiftRoot K P B v r p hp
+  exact localMean (AdjoinRoot P) a b
+    (localExponent K D1 Q P) (localExponent K D2 B P)
+    (if P ∣ h then some a else none)
+
+theorem familyLocalMean_abs (P Q B u v h r D1 D2 : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) :
+    |familyLocalMean K P Q B u v h r D1 D2 p hp| ≤ 1 := by
+  unfold familyLocalMean
+  exact localMean_abs _ _ _ _ _ _
+
+/-- At every ordinary odd prime of the first numerator the actual
+local mean saves exactly the inverse residue-field cardinality as an
+upper bound. No root classification or local numerical estimate is
+a hypothesis. -/
+theorem familyLocalMean_ordinary (P Q B u v h r D1 D2 : Polynomial K)
+    [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (hpodd : p ≠ 2)
+    (hrel : Q*v-B*u=h) (hQ : Q ≠ 0) (hh : h ≠ 0)
+    (hP : P ∈ ordinaryFactors K (Q*h) D1) :
+    |familyLocalMean K P Q B u v h r D1 D2 p hp| ≤
+      qpow (fieldSize K) (-(P.natDegree : ℝ)) := by
+  classical
+  obtain ⟨_,_,he,hQp,hhp⟩ := ordinary_prime_data K Q h D1 P hQ hh hP
+  have he' : localExponent K D1 Q P % 2 = 1 := by
+    simpa [localExponent,hQp] using he
+  unfold familyLocalMean
+  dsimp only
+  rw [if_neg hhp]
+  apply residue_odd_mean_bound K P p hp hpodd _ _ _ _ he'
+  intro hf
+  have hBp : ¬ P ∣ B := by
+    intro hd
+    simp [localExponent,hd] at hf
+  exact residueShiftRoot_distinct K P Q B u v h r p hp hrel hQp hBp hhp
+
+/-- Extend the concrete local mean to all polynomials. The product
+uses a finite set of monic irreducibles; outside that set this
+definition is irrelevant. -/
+def completeMeanAt (P Q B u v h r D1 D2 : Polynomial K)
+    (p : ℕ) [CharP K p] (hp : p.Prime) : ℝ := by
+  classical
+  exact if hp' : P.Monic ∧ Irreducible P then
+    letI : Fact P.Monic := ⟨hp'.1⟩
+    letI : Fact (Irreducible P) := ⟨hp'.2⟩
+    familyLocalMean K P Q B u v h r D1 D2 p hp
+  else 1
+
+theorem completeMeanAt_abs (P Q B u v h r D1 D2 : Polynomial K)
+    (p : ℕ) [CharP K p] (hp : p.Prime) :
+    |completeMeanAt K P Q B u v h r D1 D2 p hp| ≤ 1 := by
+  classical
+  unfold completeMeanAt
+  split_ifs with hP
+  · letI : Fact P.Monic := ⟨hP.1⟩
+    letI : Fact (Irreducible P) := ⟨hP.2⟩
+    exact familyLocalMean_abs K P Q B u v h r D1 D2 p hp
+  · norm_num
+
+/-- Complete product estimate for explicit polynomial local data.
+Only the identification of this product with the geometric complete
+trace (and the fiber trace with the Möbius sum) remains an input. -/
+theorem completeMean_product (Q B u v h r D1 D2 : Polynomial K)
+    (p : ℕ) [CharP K p] (hp : p.Prime) (hpodd : p ≠ 2)
+    (hrel : Q*v-B*u=h) (hQ : Q ≠ 0) (hh : h ≠ 0)
+    (hq : 1 ≤ fieldSize K) (S : Finset (Polynomial K))
+    (hs : ordinaryFactors K (Q*h) D1 ⊆ S) :
+    |∏ P ∈ S, completeMeanAt K P Q B u v h r D1 D2 p hp| ≤
+      qpow (fieldSize K) (-((canonicalPart K (Q*h) D1).natDegree : ℝ)) := by
+  classical
+  apply canonical_mean_product_bound K (Q*h) D1 S _ hq hs
+  · intro P _
+    exact completeMeanAt_abs K P Q B u v h r D1 D2 p hp
+  · intro P hP
+    obtain ⟨hm,hi,_,_,_⟩ := ordinary_prime_data K Q h D1 P hQ hh hP
+    unfold completeMeanAt
+    rw [dif_pos (show P.Monic ∧ Irreducible P from ⟨hm,hi⟩)]
+    letI : Fact P.Monic := ⟨hm⟩
+    letI : Fact (Irreducible P) := ⟨hi⟩
+    exact familyLocalMean_ordinary K P Q B u v h r D1 D2 p hp hpodd hrel hQ hh hP
+
+/-- There is at most one puncture from each non-omitted character,
+and at most one extra from the shift. This is an upper count,
+allowing coincident punctures to be counted twice. -/
+def familyPunctureBudget (Q B h D1 D2 P : Polynomial K) : ℕ :=
+  (if 0 < localExponent K D1 Q P then 1 else 0) +
+  (if 0 < localExponent K D2 B P then 1 else 0) +
+  divisorIndicator K h P
+
+theorem familyPunctureBudget_le (Q B h D1 D2 P : Polynomial K)
+    (h1 : D1 ≠ 0) (h2 : D2 ≠ 0) (hm : P.Monic) (hi : Irreducible P) :
+    familyPunctureBudget K Q B h D1 D2 P ≤
+      divisorIndicator K D1 P + divisorIndicator K D2 P + divisorIndicator K h P := by
+  classical
+  have hb (D A : Polynomial K) (hD : D ≠ 0) :
+      (if 0 < localExponent K D A P then 1 else 0) ≤ divisorIndicator K D P := by
+    by_cases he : 0 < localExponent K D A P
+    · have hd := (localExponent_positive_iff K D A P hD hm hi).mp he
+      have hmem := (primeDivisor_mem_iff K P D hD hm hi).mpr hd.1
+      simp [he,divisorIndicator,hmem]
+    · simp [he]
+  unfold familyPunctureBudget
+  exact Nat.add_le_add_right (Nat.add_le_add (hb D1 Q h1) (hb D2 B h2)) _
+
+theorem familyPunctureBudget_total (Q B h D1 D2 : Polynomial K)
+    (h1 : D1 ≠ 0) (h2 : D2 ≠ 0) (hh : h ≠ 0)
+    (S : Finset (Polynomial K)) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P)
+    (n : ℕ) (hdegree : D1.natDegree + D2.natDegree ≤ 2*n)
+    (hshift : h.natDegree < n) :
+    (∑ P ∈ S, familyPunctureBudget K Q B h D1 D2 P * P.natDegree) < 3*n := by
+  apply conductor_bound_from_punctures K D1 D2 h h1 h2 hh n hdegree hshift S _
+  intro P hP
+  exact familyPunctureBudget_le K Q B h D1 D2 P h1 h2 (hS P hP).1 (hS P hP).2
+
+#print axioms primeDivisor_mem_iff
+#print axioms multiplicity_positive_iff
+#print axioms localExponent_positive_iff
+#print axioms ordinary_prime_data
+#print axioms residueShiftRoot_spec
+#print axioms residueShiftRoot_distinct
+#print axioms residueShiftRoot_power
+#print axioms residue_affine_zero_iff
+#print axioms residue_affine_constant
+#print axioms familyLocalMean_abs
+#print axioms familyLocalMean_ordinary
+#print axioms completeMeanAt_abs
+#print axioms completeMean_product
+#print axioms familyPunctureBudget_le
+#print axioms familyPunctureBudget_total
+
 end
 end TwinGoldFqt

@@ -320,3 +320,31 @@ error: ././././TwinGoldFqt/ResidueCharacters.lean:173:6: tactic 'rewrite' failed
 ```
 
 Repair: qualify CharP.ringChar_of_prime_eq_zero, prove the none-case pointwise rather than invoke a nonexistent lemma, and change Real.rpow into the HPow notation before rewriting. This repair requires a new successful CI run.
+
+## Actual residue-field baseline passed
+
+Commit ad81b3ecab916ef11a383fe74ee04a16a0e37209, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49135288513. Full build, independent replay, and all 139 printed standard-axiom reports passed.
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+TraceInterfaces: 8 audited declarations, standard axioms only
+BinomialTail: 3 audited declarations, standard axioms only
+LongDivisor: 11 audited declarations, standard axioms only
+DerivativeFibers: 7 audited declarations, standard axioms only
+SquareCongruence: 3 audited declarations, standard axioms only
+SmallFactors: 4 audited declarations, standard axioms only
+CRTCounting: 8 audited declarations, standard axioms only
+DegreeBins: 5 audited declarations, standard axioms only
+Factorization: 15 audited declarations, standard axioms only
+DerivativeNumerator: 8 audited declarations, standard axioms only
+LocalMeans: 15 audited declarations, standard axioms only
+ResidueCharacters: 12 audited declarations, standard axioms only
+PASS: 139 axiom reports
+```
