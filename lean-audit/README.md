@@ -2,7 +2,7 @@
 
 Source: Jared Duker Lichtman, *A short proof of the twin prime and Goldbach conjectures over F_q[T]*, upstream commit 67d6ad6bf08ec995e388916cc9f79ba55e717019, PDF git blob 4a61c812473e5639a8a7a91c7c482e97a6eceb21. Mathematical transcription was reviewed against the six-page Hexagon v1 rendering (https://hexagonmath.org/pdf/2612.01398v1); identity of the rendered publication and the GitHub PDF bytes has not been established. The original PDF and README are untouched.
 
-**Status: UNBUILT / CONDITIONAL DRAFT.** The local execution environment lacks Lean/Lake and DNS access to GitHub. No compiler success, kernel verification, or complete proof of the manuscript is claimed. The Lean code contains proposed proof scripts; they may need elaboration fixes. No project-specific global axioms or proof placeholders are intended. Mathematical inputs are explicit theorem arguments. In particular, an empty custom-axiom report would not discharge those arguments.
+**Status: PARTIAL KERNEL CHECK / CONDITIONAL DRAFT.** GitHub Actions run 49088757548 compiled Pole and Bounds; their nine printed axiom reports contain only standard Lean axioms or no axioms. Arithmetic failed on two explicit Nat-to-Real casts, repaired in 97458c36c29f571ef225a7f0985cb0b97eacb538. The local execution environment lacks Lean/Lake and DNS access to GitHub. No complete proof of the manuscript is claimed. The Lean code contains proposed proof scripts; they may need elaboration fixes. No project-specific global axioms or proof placeholders are intended. Mathematical inputs are explicit theorem arguments. In particular, an empty custom-axiom report would not discharge those arguments.
 
 ## Reproduction
 
@@ -49,3 +49,9 @@ Review all theorem statements, check the printed axiom reports and reject any oc
 ## Next milestone
 
 Build and fix elaboration, audit statements against the PDF, add mathlib-backed arithmetic correspondence lemmas, then replace the aggregated interfaces with smaller cited geometric and analytic assumptions. Record the axiom dependency graph and exact compiler output. A Goldbach corollary must explicitly use the leading-coefficient and shift transformations, rather than being inferred from the name of the paper.
+
+## Second audit increment (2026-12-13)
+
+The new Correspondence module attempts exact coefficient enumeration, the monic-degree membership equivalence, and cardinality q^n. Progression separates the two inputs of page 3: an arbitrary growth constant from the ordered-root cover, and an explicit trace expansion from the unit group with per-term weight at most n. Grouping equal eigenvalues, bounding the grouped mass, the binomial inequality and the averaging step are now independent proof targets. Absorption proves the general polynomial-factor estimate used in Section 1 and unweights the prime-pair estimate.
+
+These additions require a successful CI run before being described as kernel-checked. Remaining inputs include the geometric construction of both traces, their matching in every extension degree, the Betti bound on the unit groups, the arithmetic mean identity, positivity and cardinality of the unit residue set, uniform rate for Proposition 1 at the manuscript's delta, the Euler tail and the proper-prime-power error. The long-divisor character-sum proof is still open.

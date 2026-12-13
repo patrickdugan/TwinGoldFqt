@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           lake build
-          for module in Pole Bounds Arithmetic; do
+          for module in Pole Bounds Arithmetic Correspondence Progression Absorption; do
             lake env lean "TwinGoldFqt/$module.lean" 2>&1 | tee "$module.log"
             if grep -E 'sorryAx|declaration uses .sorry.' "$module.log"; then
               exit 1
