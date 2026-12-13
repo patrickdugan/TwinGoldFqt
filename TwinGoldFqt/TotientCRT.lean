@@ -102,7 +102,9 @@ theorem squarefree_residue_card (g : Polynomial K)
         _ = _ := by rw [Fintype.card_fun,Fintype.card_fin]
     rw [hcard]
   simp_rw [hP]
-  exact Finset.prod_attach S _
+  change (∏ P ∈ S.attach, (Fintype.card K ^ (P : Polynomial K).natDegree - 1)) =
+    ∏ P ∈ S, (Fintype.card K ^ P.natDegree - 1)
+  exact Finset.prod_attach S (fun P : Polynomial K => Fintype.card K ^ P.natDegree - 1)
 
 theorem squarefree_totient_product (g : Polynomial K)
     (hm : g.Monic) (hs : Squarefree g) :
