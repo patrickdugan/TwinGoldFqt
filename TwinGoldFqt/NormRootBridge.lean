@@ -17,11 +17,12 @@ def adjoinRootEmbeddingEquiv (P : Polynomial K) (hP : P ≠ 0) :
     ⟨hP,AdjoinRoot.aeval_algHom_eq_zero P σ⟩⟩
   invFun x := AdjoinRoot.liftHom P x.val (Polynomial.mem_rootSet.mp x.property).2
   left_inv σ := by
-    apply AdjoinRoot.algHom_ext
-    exact AdjoinRoot.liftHom_root
+    change AdjoinRoot.liftHom P (σ (AdjoinRoot.root P)) _ = σ
+    exact AdjoinRoot.liftHom_eq_algHom P σ
   right_inv x := by
     apply Subtype.ext
-    exact AdjoinRoot.liftHom_root
+    change AdjoinRoot.liftHom P x.val _ (AdjoinRoot.root P) = x.val
+    exact AdjoinRoot.liftHom_root P _
 
 theorem adjoinRoot_embedding_eval (P g : Polynomial K)
     (σ : AdjoinRoot P →ₐ[K] L) :
@@ -32,7 +33,7 @@ theorem adjoinRoot_embedding_eval (P g : Polynomial K)
         (AdjoinRoot.aeval_algHom_eq_zero P σ) (AdjoinRoot.mk P g) :=
       congrArg (fun τ : AdjoinRoot P →ₐ[K] L => τ (AdjoinRoot.mk P g))
         (AdjoinRoot.liftHom_eq_algHom P σ).symm
-    _ = _ := AdjoinRoot.liftHom_mk
+    _ = _ := AdjoinRoot.liftHom_mk P (AdjoinRoot.aeval_algHom_eq_zero P σ)
 
 /-- In an algebraically closed extension, the norm is exactly the
 product over the distinct roots of the monic irreducible modulus.
