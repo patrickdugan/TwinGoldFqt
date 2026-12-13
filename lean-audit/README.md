@@ -1,0 +1,51 @@
+# Conditional Lean audit (draft)
+
+Source: Jared Duker Lichtman, *A short proof of the twin prime and Goldbach conjectures over F_q[T]*, upstream commit 67d6ad6bf08ec995e388916cc9f79ba55e717019, PDF git blob 4a61c812473e5639a8a7a91c7c482e97a6eceb21. Mathematical transcription was reviewed against the six-page Hexagon v1 rendering (https://hexagonmath.org/pdf/2612.01398v1); identity of the rendered publication and the GitHub PDF bytes has not been established. The original PDF and README are untouched.
+
+**Status: UNBUILT / CONDITIONAL DRAFT.** The local execution environment lacks Lean/Lake and DNS access to GitHub. No compiler success, kernel verification, or complete proof of the manuscript is claimed. The Lean code contains proposed proof scripts; they may need elaboration fixes. No project-specific global axioms or proof placeholders are intended. Mathematical inputs are explicit theorem arguments. In particular, an empty custom-axiom report would not discharge those arguments.
+
+## Reproduction
+
+Pinned Lean v4.19.0 and mathlib commit c44e0c8ee63ca166450922a373c7409c5d26b00b.
+
+```sh
+lake update
+lake exe cache get
+lake build
+lake env lean TwinGoldFqt/Pole.lean
+lake env lean TwinGoldFqt/Bounds.lean
+lake env lean TwinGoldFqt/Arithmetic.lean
+```
+
+Review all theorem statements, check the printed axiom reports and reject any occurrence of sorryAx. Retain the generated lake-manifest.json after a successful build for transitive dependency locking.
+
+## Claim correspondence
+
+| Paper location | Lean statement | Scope / open obligations |
+|---|---|---|
+| p. 3, pole argument | spectral_support, first_moment_bound | Finite complex exponential sums with common growth bound. Shift/subtract gives an alternative proof of spectral support; coefficient grouping, trace formulas, bound (4), and multiplicity bound are still inputs. |
+| p. 4, Lemma 1 | hyperplane_betti_bound | Numerical Pascal recurrence and base cases; geometric deletion/restriction and generation by Kummer classes remain open. |
+| p. 4, Lemma 2 | quadric_total_bound | Hockey-stick summation of section-wise bounds; generic flags, specialization/inertia injection, diagonal Kummer splitting and subset counting need formalization. |
+| p. 5–6, Lemma 3 | trace_tail_bound | Cancellation of matching low-degree terms and bounding remaining signed traces; the actual finite field local means, cohomology comparison, weight estimates, and binomial-tail decay remain open. |
+| p. 3, spectral sequence | commuting_scalars_zero | Scalar identity over Q only, not a construction of the Leray spectral sequence or an actual differential. |
+| p. 1 and 5, cutoff | short_dimension_slack, long_dimension_slack | Exact floor and degree slack. |
+| p. 6, derivative fibers | fiber_exponent_slack | Exponent arithmetic before absorbing sublinear errors. |
+| p. 2, Prop. 1 | ShortProgression | Concrete statement only; ordered-root traces, boundary monodromy, unit-group spectral multiplicities, averaging, and exponential absorption need proof. |
+| p. 4, Prop. 2 | LongDivisorEstimate | Concrete statement only; Pellet/resultants, local character means, derivative fibers, counting and absorption need proof. |
+| p. 1–2, Theorem 1 | TheoremOne, theorem_one_of_inputs | Concrete weighted correlation and Euler factors. Conditional assembly uses the exact divisor split, aggregated short error, absorbed long error, and Euler-tail bound at a common positive exponent. These four inputs are not yet established. |
+| p. 6, prime pairs | weighted_pair_count_of_inputs | Conditional weighted conversion using the proper-power error. Division by n², positivity, Goldbach variant and full uniform asymptotic remain open. |
+
+## Priority semantic review
+
+* Verify that coefficient enumeration exactly parametrizes monic degree-n polynomials, and primeDivisors, mobius, vonMangoldt and totient agree with their paper definitions. These correspondence proofs are outstanding. The singular series is an infinite product whose convergence must be proved. Mathlib's totalized product alone does not imply convergence.
+* In (1), if a prime divides both F and h and both weights are nonzero, the two monic degree-n prime powers must be powers of the same prime, hence identical; h ≠ 0 rules this out. Formalize that argument instead of assuming coprimality for general F.
+* Track the field hypothesis CharP K p, q = card K, p odd prime and q > (600 e p)^2 in every geometric interface. Track the stated value of delta and the exact exponent choices. The assembly theorem is intentionally field-agnostic because the four hypotheses carry the analytic work.
+* Proposition 1 requires an s-independent constant for each fixed pair of residue classes, whereas the later progression estimate needs a constant depending only on q. The pole step is designed to remove dependence on the former constant.
+* Lemma 2: verify the constructible sheaf argument proving the special stalk injects into inertia invariants. It is an actual mathematical obligation, not an instance of Pascal's identity.
+* Lemma 3: verify mod-two relative cohomology, lifting via the multiplication-by-two sequence and the t-1 cutoff. The proof uses a finite common degree set and the same weight bound in each degree.
+* Proposition 2: the derivative-fiber parameter is t = ceil(d/p). The product A on p. 6 ranges over primes NOT dividing Qh with odd valuation of D1. These signs/roundings were checked against the rendered pages, since text extraction can corrupt them.
+* Check the summation and averaging constants carefully, including q^(o(n)) uniform in the shift. Do not introduce the desired final asymptotic as an assumed theorem.
+
+## Next milestone
+
+Build and fix elaboration, audit statements against the PDF, add mathlib-backed arithmetic correspondence lemmas, then replace the aggregated interfaces with smaller cited geometric and analytic assumptions. Record the axiom dependency graph and exact compiler output. A Goldbach corollary must explicitly use the leading-coefficient and shift transformations, rather than being inferred from the name of the paper.
