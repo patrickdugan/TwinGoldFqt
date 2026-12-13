@@ -32,3 +32,4 @@ import TwinGoldFqt.TotientCRT
 import TwinGoldFqt.ConcreteLong
 import TwinGoldFqt.FiberRealization
 import TwinGoldFqt.EulerArithmetic
+import TwinGoldFqt.SingularConvergence
