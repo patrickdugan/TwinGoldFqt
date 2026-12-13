@@ -32,7 +32,7 @@ theorem residue_card (P : Polynomial K) [Fact P.Monic] :
 theorem residue_ringChar (P : Polynomial K) [Fact (Irreducible P)]
     (p : ℕ) [CharP K p] (hp : p.Prime) :
     ringChar (AdjoinRoot P) = p := by
-  apply ringChar_of_prime_eq_zero hp
+  apply CharP.ringChar_of_prime_eq_zero hp
   have hz : (p : K) = 0 := CharP.cast_eq_zero K p
   have h := congrArg (algebraMap K (AdjoinRoot P)) hz
   simpa only [map_natCast, map_zero] using h
@@ -144,7 +144,12 @@ theorem localMean_odd_bound (hL : ringChar L ≠ 2) (a b : L)
     (e f : ℕ) (he : e % 2 = 1) (hdist : f % 2 = 1 → a ≠ b) :
     |localMean L a b e f none| ≤ 1 / (Fintype.card L : ℝ) := by
   have hsum : |∑ x : L, localWeight L a b e f none x| ≤ 1 := by
-    simp only [localWeight, Option.none_ne_some, if_false]
+    have hw : ∀ x : L, localWeight L a b e f none x =
+        quadraticChar L (x-a)^e * quadraticChar L (x-b)^f := by
+      intro x
+      unfold localWeight
+      exact if_neg (by simp)
+    simp_rw [hw]
     by_cases hf : f = 0
     · rw [hf]
       simp only [pow_zero,mul_one,odd_single_power_sum L hL a e he]
@@ -169,7 +174,7 @@ theorem residue_inverse_card (P : Polynomial K) [Fact P.Monic] :
   have hq : 0 ≤ fieldSize K := by unfold fieldSize; positivity
   rw [residue_card K P, Nat.cast_pow]
   change 1 / fieldSize K ^ P.natDegree = _
-  unfold qpow
+  change 1 / fieldSize K ^ P.natDegree = fieldSize K ^ (-(P.natDegree : ℝ))
   rw [Real.rpow_neg hq, Real.rpow_natCast, one_div]
 
 /-- Realize the local normalized bound over K[T]/P, with no field-size

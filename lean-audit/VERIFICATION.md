@@ -305,3 +305,18 @@ DerivativeNumerator: 8 audited declarations, standard axioms only
 LocalMeans: 15 audited declarations, standard axioms only
 PASS: 127 axiom reports
 ```
+
+## Residue field repair (run 49132393864)
+
+The prior increment ed8fbd281243319ff46e30e98710e8fa8e71d02d failed to elaborate. Independent finite checks succeeded; the Lean errors were:
+
+```text
+error: ././././TwinGoldFqt/ResidueCharacters.lean:35:8: unknown identifier 'ringChar_of_prime_eq_zero'
+error: ././././TwinGoldFqt/ResidueCharacters.lean:36:2: no goals to be solved
+error: ././././TwinGoldFqt/ResidueCharacters.lean:147:28: unknown constant 'Option.none_ne_some'
+error: ././././TwinGoldFqt/ResidueCharacters.lean:149:4: unsolved goals
+error: ././././TwinGoldFqt/ResidueCharacters.lean:153:12: tactic 'rewrite' failed, did not find instance of the pattern in the target expression
+error: ././././TwinGoldFqt/ResidueCharacters.lean:173:6: tactic 'rewrite' failed, did not find instance of the pattern in the target expression
+```
+
+Repair: qualify CharP.ringChar_of_prime_eq_zero, prove the none-case pointwise rather than invoke a nonexistent lemma, and change Real.rpow into the HPow notation before rewriting. This repair requires a new successful CI run.
