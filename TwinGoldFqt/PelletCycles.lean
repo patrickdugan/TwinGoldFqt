@@ -115,11 +115,10 @@ theorem pellet_frob_perm_apply (f : Polynomial K) (x : f.rootSet L) :
   rw [FiniteField.coe_frobeniusAlgEquivOfAlgebraic]
 
 theorem pellet_frob_perm_pow (f : Polynomial K) (m : ℕ) (x : f.rootSet L) :
-    ((pelletFrobeniusPerm K L f)^m x).val =
+    (((pelletFrobeniusPerm K L f)^m) x).val =
       (FiniteField.frobeniusAlgEquivOfAlgebraic K L ^ m) x.val := by
   unfold pelletFrobeniusPerm
-  rw [← map_pow]
-  rfl
+  rw [← map_pow] <;> rfl
 
 /-- Frobenius orbits agree with the equality classes of minimal
 polynomials, since Frobenius generates the finite-field Galois group. -/
@@ -182,7 +181,7 @@ def pelletCycleEquiv (f : Polynomial K) (hf : f ≠ 0)
     obtain ⟨x,hx⟩ := pellet_exists_root_minpoly K L f hf hs P
     exact ⟨Quotient.mk _ x,Subtype.ext hx⟩
 
-theorem pellet_frob_sign (f : Polynomial K) (hf : f.Monic) (hsep : f.Separable)
+theorem pellet_frob_sign [DecidableEq L] (f : Polynomial K) (hf : f.Monic) (hsep : f.Separable)
     (hs : f.Splits (algebraMap K L)) :
     (sign (pelletFrobeniusPerm K L f) : ℤ) * (-1 : ℤ)^(primeDivisors K f).card =
       (-1 : ℤ)^f.natDegree := by
