@@ -41,7 +41,9 @@ theorem polynomial_absorption (q c d : ℝ) (hq : 1 < q) (hcd : c < d) (k : ℕ)
       have hdexp : Real.rpow q ((1 - d) * (n : ℝ)) =
           Real.exp (Real.log q * ((1 - d) * (n : ℝ))) :=
         Real.rpow_def_of_pos hq0 _
-      rw [div_pow, ← Real.exp_nat_mul, hdexp, Real.exp_add, div_pow, one_pow]
+      have heinv : (1 / e) ^ k = 1 / e ^ k := by
+        simpa only [one_pow] using (div_pow (1 : ℝ) e k)
+      rw [div_pow, ← Real.exp_nat_mul, hdexp, Real.exp_add, heinv]
       ring
     _ ≤ _ := by
       have hcexp : Real.rpow q ((1 - c) * (n : ℝ)) =
