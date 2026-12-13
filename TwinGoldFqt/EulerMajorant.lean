@@ -147,15 +147,17 @@ theorem finite_hWeight_box (h : Polynomial K) (s T : Finset (Polynomial K))
     _ ≤ ∑ a : ↥T → Fin (N+1), w a :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         (fun a _ _ => Finset.prod_nonneg (fun P _ => abs_nonneg _))
-    _ = _ := by
-      unfold w
-      rw [← Fintype.prod_sum]
-      rw [← Finset.prod_attach T]
-      change (∏ P : ↥T, ∑ e : Fin (N+1), |hPowerWeight K h P.val t e.val|) =
-        ∏ P ∈ T.attach, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P.val t e|
-      apply Finset.prod_congr (by ext; simp)
+    _ = ∏ P : ↥T, ∑ e : Fin (N+1), |hPowerWeight K h P.val t e.val| :=
+      (Fintype.prod_sum (fun (P : ↥T) (e : Fin (N+1)) =>
+        |hPowerWeight K h P.val t e.val|)).symm
+    _ = ∏ P : ↥T, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P.val t e| := by
+      apply Finset.prod_congr rfl
       intro P _
       exact Fin.sum_univ_eq_sum_range _ _
+    _ = _ := by
+      change (∏ P ∈ T.attach, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P.val t e|) = _
+      exact Finset.prod_attach T (fun P : Polynomial K =>
+        ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P t e|)
 
 theorem local_hWeight_abs_regular (h P : Polynomial K) (hP : Irreducible P)
     (hd : ¬ P ∣ h) (hq : 2 ≤ fieldSize K) :
@@ -184,7 +186,7 @@ theorem finite_hWeight_local (h P : Polynomial K) (hP : Irreducible P)
     dsimp [v]
     rw [hk,pow_add,pow_one]
     calc
-      _ ≤ t*1 := mul_le_mul_of_nonneg_left (pow_le_one₀ ht (by linarith) _) ht
+      _ ≤ t*1 := mul_le_mul_of_nonneg_left (pow_le_one₀ ht (by linarith)) ht
       _ ≤ _ := by simpa using ht'
   have hv1 : v < 1 := by linarith
   have hsum : (∑ e ∈ Finset.range N,v^(e+1)) ≤ 2*v := by
@@ -195,9 +197,9 @@ theorem finite_hWeight_local (h P : Polynomial K) (hP : Irreducible P)
     have htwo : (1-v)⁻¹ ≤ 2 := by
       rw [← one_div]
       exact (div_le_iff₀ (by linarith)).mpr (by linarith)
-    exact mul_le_mul_of_nonneg_left (he.trans htwo) hv
+    simpa only [mul_comm v 2] using mul_le_mul_of_nonneg_left (he.trans htwo) hv
   have he : (∑ e ∈ Finset.range (N+1), |hPowerWeight K h P t e|) =
-      1+|1+eulerStep K h P|*(∑ e ∈ Finset.range N,v^(e+1)) := by
+      1+|1+eulerStep K h P| * (∑ e ∈ Finset.range N,v^(e+1)) := by
     rw [Finset.sum_range_succ_comm,hPowerWeight_zero,abs_one]
     rw [Finset.mul_sum]
     congr 1
