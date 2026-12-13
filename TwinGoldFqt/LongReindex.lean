@@ -131,7 +131,7 @@ theorem monic_factor_constant_sum (n k : ℕ) (N Q : Polynomial K)
   · obtain ⟨Z,hZ⟩ := hdiv
     have hz := monic_factor_mem K n N Q Z hN hm hZ
     rw [hd] at hz
-    rw [if_pos ⟨Z,hZ⟩,Finset.sum_eq_single Z]
+    rw [if_pos (show Q ∣ N from ⟨Z,hZ⟩),Finset.sum_eq_single Z]
     · rw [if_pos hZ]
     · intro Z' _ hne
       exact if_neg (fun he => hne (mul_left_cancel₀ hm.ne_zero (he.symm.trans hZ)))
@@ -221,6 +221,47 @@ theorem long_case_degree (n j k : ℕ) (hj : j ≤ n)
 #print axioms complementary_divisor_sum
 #print axioms long_double_sum_reindex
 #print axioms long_case_degree
+
+/-- The second Möbius-logarithm expansion with the exact split on
+the degree l of the original divisor L. In the lower branch Q=L;
+in the upper branch Z=L and Q is the complementary divisor.
+Both branches have k ≤ n/2 and the upper branch has k < n/2
+in the real-degree sense (2*k < n). -/
+theorem second_mangoldt_two_cases (n : ℕ) (N : Polynomial K)
+    (hN : N ∈ monics K n) :
+    vonMangoldt K N = -(∑ l ∈ Finset.range (n+1),
+      if l ≤ n/2 then
+        ∑ Q ∈ monics K l, ∑ Z ∈ monics K (n-l),
+          if N=Q*Z then mobius K Q * (l : ℝ) else 0
+      else
+        ∑ Q ∈ monics K (n-l), ∑ Z ∈ monics K l,
+          if N=Q*Z then mobius K Z * (l : ℝ) else 0) := by
+  classical
+  rw [mobius_log_identity K N ((mem_monics_iff K n N).mp hN).1,
+    sum_divisors_by_degree K n N hN]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro l hl
+  have hln : l ≤ n := by have := Finset.mem_range.mp hl; omega
+  have hdeg : (∑ L ∈ monics K l, if L ∣ N then
+      mobius K L * (L.natDegree : ℝ) else 0) =
+      ∑ L ∈ monics K l, if L ∣ N then mobius K L * (l : ℝ) else 0 := by
+    apply Finset.sum_congr rfl
+    intro L hL
+    rw [((mem_monics_iff K l L).mp hL).2]
+  rw [hdeg]
+  by_cases hlow : l ≤ n/2
+  · rw [if_pos hlow]
+    apply Finset.sum_congr rfl
+    intro Q hQ
+    exact (monic_factor_constant_sum K n l N Q hN hQ
+      (mobius K Q * (l : ℝ))).symm
+  · rw [if_neg hlow]
+    have he := complementary_divisor_sum K n (n-l) N hN
+      (by omega) (fun Z => mobius K Z * (l : ℝ))
+    simpa only [show n-(n-l)=l by omega] using he
+
+#print axioms second_mangoldt_two_cases
 
 end
 end TwinGoldFqt
