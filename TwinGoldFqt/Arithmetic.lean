@@ -44,7 +44,7 @@ def mobius (f : Polynomial K) : ℝ := by
 
 def totient (g : Polynomial K) : ℝ := by
   classical
-  exact ((residues K g.natDegree).filter (fun a => IsCoprime a g)).card
+  exact (((residues K g.natDegree).filter (fun a => IsCoprime a g)).card : ℝ)
 
 def fieldSize : ℝ := Fintype.card K
 
@@ -67,7 +67,7 @@ def correlation (n : ℕ) (h : Polynomial K) : ℝ :=
 
 def pairCount (n : ℕ) (h : Polynomial K) : ℝ := by
   classical
-  exact ((monics K n).filter (fun F => Irreducible F ∧ Irreducible (F + h))).card
+  exact (((monics K n).filter (fun F => Irreducible F ∧ Irreducible (F + h))).card : ℝ)
 
 def admissible (n : ℕ) (h : Polynomial K) : Prop :=
   h ≠ 0 ∧ h.natDegree < n
