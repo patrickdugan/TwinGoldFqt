@@ -36,10 +36,10 @@ theorem possibleProperPowers_card (n : ℕ) :
   calc
     _ ≤ ∑ P ∈ lowDegreeMonics K n, ((Finset.range (n+1)).image (fun e => P^e)).card :=
       Finset.card_biUnion_le
-    _ ≤ ∑ _P ∈ lowDegreeMonics K n, n+1 := by
+    _ ≤ ∑ _P ∈ lowDegreeMonics K n, (n+1) := by
       apply Finset.sum_le_sum
       intro P _
-      exact Finset.card_image_le.trans_eq (Finset.card_range _)
+      exact Finset.card_image_le.trans (le_of_eq (Finset.card_range _))
     _ = (lowDegreeMonics K n).card*(n+1) := by simp [nsmul_eq_mul]
     _ ≤ ((n/2+1)*Fintype.card K^(n/2))*(n+1) :=
       Nat.mul_le_mul_right _ (lowDegreeMonics_card K n)

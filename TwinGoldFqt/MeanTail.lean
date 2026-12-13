@@ -63,7 +63,7 @@ theorem total_vonMangoldt (n : ℕ) (hn : 0 < n) :
     intro j _
     simp only [Finset.sum_const,nsmul_eq_mul,mul_one,monics_card,Nat.cast_pow]
     unfold mobiusDegreeSum fieldSize
-    rw [Finset.sum_mul,Finset.mul_sum]
+    rw [Finset.mul_sum,Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro C hc
     have hd := ((mem_monics_iff K j C).mp hc).2
@@ -149,9 +149,10 @@ theorem omitted_weight_identity (n : ℕ) (h : Polynomial K)
     have hr := primeDivisor_properties K h R (Finset.mem_filter.mp hR).1
     have hpos (S : Polynomial K) (hS : S ∈ omittedPrimeSet K n h) : 0 < n/S.natDegree := by
       have ht := Nat.div_mul_cancel (Finset.mem_filter.mp hS).2
-      by_contra hzero
-      rw [Nat.eq_zero_of_not_pos hzero,zero_mul] at ht
-      omega
+      by_cases hz : n/S.natDegree = 0
+      · rw [hz,zero_mul] at ht
+        omega
+      · exact Nat.pos_of_ne_zero hz
     have hset : primeDivisors K (encode P) = primeDivisors K (encode R) := congrArg (primeDivisors K) hEq
     dsimp [encode] at hset
     rw [prime_power_support K P hp.1 hp.2.1 _ (hpos P hP),
@@ -163,12 +164,14 @@ theorem omitted_weight_identity (n : ℕ) (h : Polynomial K)
     have hfm := Finset.mem_filter.mp h0.1
     have hdeg := ((mem_monics_iff K n f).mp hfm.1).2
     rw [← hpe,hm.natDegree_pow] at hdeg
-    have hdvd : P.natDegree ∣ n := ⟨e,by omega⟩
+    have hdvd : P.natDegree ∣ n := ⟨e,hdeg.symm.trans (Nat.mul_comm e _)⟩
     have hp : P ∣ h := by
-      by_contra hnd
-      apply hfm.2
-      rw [← hpe]
-      exact (coprime_prime_power_iff K P h hi e he).mpr hnd
+      by_cases hd : P ∣ h
+      · exact hd
+      · exfalso
+        apply hfm.2
+        rw [← hpe]
+        exact (coprime_prime_power_iff K P h hi e he).mpr hd
     have hk : n/P.natDegree = e := by
       rw [← hdeg,Nat.mul_div_cancel _ hi.natDegree_pos]
     exact ⟨P,Finset.mem_filter.mpr ⟨(primeDivisor_mem_iff K P h hh hm hi).mpr hp,hdvd⟩,
@@ -177,9 +180,10 @@ theorem omitted_weight_identity (n : ℕ) (h : Polynomial K)
     have hp := primeDivisor_properties K h P (Finset.mem_filter.mp hP).1
     have ht := Nat.div_mul_cancel (Finset.mem_filter.mp hP).2
     have hk : 0 < n/P.natDegree := by
-      by_contra hzero
-      rw [Nat.eq_zero_of_not_pos hzero,zero_mul] at ht
-      omega
+      by_cases hz : n/P.natDegree = 0
+      · rw [hz,zero_mul] at ht
+        omega
+      · exact Nat.pos_of_ne_zero hz
     exact (vonMangoldt_power K P hp.1 hp.2.1 _ hk).symm
 
 theorem omitted_weight_le_degree (n : ℕ) (h : Polynomial K)
@@ -226,7 +230,7 @@ theorem residue_remainder_unique (g f a : Polynomial K) (hg : g.Monic)
   rw [he]
   apply (Polynomial.modByMonic_eq_self_iff hg).mpr
   rw [Polynomial.degree_eq_natDegree hg.ne_zero]
-  exact Polynomial.degree_lt_iff_coeff_zero.mpr ((mem_residues_iff K _ a).mp ha)
+  exact (Polynomial.degree_lt_iff_coeff_zero a g.natDegree).mpr ((mem_residues_iff K _ a).mp ha)
 
 /-- Partition the progressions over actual unit residues. -/
 theorem progression_mean_partition (n : ℕ) (g : Polynomial K) (hg : g.Monic) :
