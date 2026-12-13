@@ -17,3 +17,4 @@ import TwinGoldFqt.DegreeBins
 import TwinGoldFqt.Factorization
 import TwinGoldFqt.DerivativeNumerator
 import TwinGoldFqt.LocalMeans
+import TwinGoldFqt.ResidueCharacters

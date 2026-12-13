@@ -1,0 +1,202 @@
+import TwinGoldFqt.LocalMeans
+
+/-!
+Actual residue fields for monic irreducible P, with cardinality
+q^deg(P), and their one- and two-root quadratic character means.
+This module does not assume a point count for the residue field.
+-/
+namespace TwinGoldFqt
+
+noncomputable section
+
+variable (K : Type*) [Field K] [Fintype K]
+
+def residueEquiv (P : Polynomial K) (hm : P.Monic) :
+    AdjoinRoot P ≃ (Fin P.natDegree → K) :=
+  (AdjoinRoot.powerBasisAux' hm).equivFun.toEquiv
+
+local instance residueFintype (P : Polynomial K) [Fact P.Monic] :
+    Fintype (AdjoinRoot P) :=
+  Fintype.ofEquiv (Fin P.natDegree → K) (residueEquiv K P Fact.out).symm
+
+local instance residueDecidableEq (P : Polynomial K) :
+    DecidableEq (AdjoinRoot P) := Classical.decEq _
+
+theorem residue_card (P : Polynomial K) [Fact P.Monic] :
+    Fintype.card (AdjoinRoot P) = Fintype.card K ^ P.natDegree := by
+  calc
+    _ = Fintype.card (Fin P.natDegree → K) :=
+      Fintype.card_congr (residueEquiv K P Fact.out)
+    _ = _ := by rw [Fintype.card_fun, Fintype.card_fin]
+
+theorem residue_ringChar (P : Polynomial K) [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) :
+    ringChar (AdjoinRoot P) = p := by
+  apply ringChar_of_prime_eq_zero hp
+  have hz : (p : K) = 0 := CharP.cast_eq_zero K p
+  have h := congrArg (algebraMap K (AdjoinRoot P)) hz
+  simpa only [map_natCast, map_zero] using h
+
+theorem residue_eq_zero_iff (P a : Polynomial K) :
+    AdjoinRoot.mk P a = 0 ↔ P ∣ a := AdjoinRoot.mk_eq_zero
+
+/-- The actual local root parameters are pth roots of r+a/B.
+This existence theorem uses perfectness of the finite residue field. -/
+theorem residue_pth_root (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (x : AdjoinRoot P) :
+    ∃ y : AdjoinRoot P, y ^ p = x := by
+  letI : Fact p.Prime := ⟨hp⟩
+  have hchar := residue_ringChar K P p hp
+  letI : CharP (AdjoinRoot P) p := hchar ▸ (ringChar.charP (AdjoinRoot P))
+  exact ⟨(frobeniusEquiv (AdjoinRoot P) p).symm x,
+    frobeniusEquiv_symm_pow_p (AdjoinRoot P) p x⟩
+
+/-- The two affine forms have distinct roots in the residue field
+whenever the prime divides none of Q, B, h. The relation is exactly
+Q*v-B*u=h in equation (5). -/
+theorem residue_distinct_affine (P Q B u v h : Polynomial K)
+    [Fact (Irreducible P)] (hrel : Q*v-B*u=h)
+    (hQ : ¬ P ∣ Q) (hB : ¬ P ∣ B) (hh : ¬ P ∣ h)
+    (r : AdjoinRoot P) :
+    r + AdjoinRoot.mk P u / AdjoinRoot.mk P Q ≠
+      r + AdjoinRoot.mk P v / AdjoinRoot.mk P B := by
+  let e := AdjoinRoot.mk P
+  have hq : e Q ≠ 0 := fun hz => hQ (AdjoinRoot.mk_eq_zero.mp hz)
+  have hb : e B ≠ 0 := fun hz => hB (AdjoinRoot.mk_eq_zero.mp hz)
+  have hhn : e h ≠ 0 := fun hz => hh (AdjoinRoot.mk_eq_zero.mp hz)
+  have he : e Q * e v - e B * e u = e h := by
+    rw [← map_mul, ← map_mul, ← map_sub, hrel]
+  intro heq
+  have hf : e u / e Q = e v / e B := add_left_cancel heq
+  have hm := (div_eq_div_iff hq hb).mp hf
+  apply hhn
+  rw [← he]
+  calc
+    e Q * e v - e B * e u = e v * e Q - e u * e B := by ring
+    _ = 0 := sub_eq_zero.mpr hm.symm
+
+theorem residue_distinct_pth_roots (P : Polynomial K) [Fact (Irreducible P)]
+    (p : ℕ) (a b x y : AdjoinRoot P)
+    (hab : a ≠ b) (hx : x ^ p = a) (hy : y ^ p = b) : x ≠ y := by
+  intro h
+  apply hab
+  rw [← hx, ← hy, h]
+
+section LocalShapes
+variable (L : Type*) [Field L] [Fintype L] [DecidableEq L]
+
+/-- Complete local function with an optional shift-excluded point.
+Positive even exponents retain the zero at their root. Exponent
+zero omits the entire factor, including its zero. -/
+def localWeight (a b : L) (e f : ℕ) (extra : Option L) (x : L) : ℤ :=
+  if extra = some x then 0 else
+    quadraticChar L (x-a)^e * quadraticChar L (x-b)^f
+
+def localMean (a b : L) (e f : ℕ) (extra : Option L) : ℝ :=
+  (∑ x : L, (localWeight L a b e f extra x : ℝ)) / (Fintype.card L : ℝ)
+
+theorem localWeight_abs (a b : L) (e f : ℕ) (extra : Option L) (x : L) :
+    |localWeight L a b e f extra x| ≤ 1 := by
+  unfold localWeight
+  split_ifs
+  · simp
+  · rw [abs_mul, abs_pow, abs_pow]
+    have h1 : |quadraticChar L (x-a)| ^ e ≤ 1 := by
+      simpa only [one_pow] using pow_le_pow_left₀ (abs_nonneg _) (quadratic_abs_le_one L (x-a)) e
+    have h2 : |quadraticChar L (x-b)| ^ f ≤ 1 := by
+      simpa only [one_pow] using pow_le_pow_left₀ (abs_nonneg _) (quadratic_abs_le_one L (x-b)) f
+    exact (mul_le_mul h1 h2 (pow_nonneg (abs_nonneg _) _) zero_le_one).trans (by norm_num)
+
+theorem localMean_abs (a b : L) (e f : ℕ) (extra : Option L) :
+    |localMean L a b e f extra| ≤ 1 := by
+  have hp : 0 < (Fintype.card L : ℝ) := by exact_mod_cast Fintype.card_pos
+  have hsum : |∑ x : L, (localWeight L a b e f extra x : ℝ)| ≤
+      (Fintype.card L : ℝ) := by
+    calc
+      _ ≤ ∑ x : L, |(localWeight L a b e f extra x : ℝ)| := by
+        simpa only [Real.norm_eq_abs] using norm_sum_le
+          (Finset.univ : Finset L) (fun x => (localWeight L a b e f extra x : ℝ))
+      _ ≤ ∑ _x : L, (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro x _
+        exact_mod_cast localWeight_abs L a b e f extra x
+      _ = _ := by simp
+  unfold localMean
+  rw [abs_div,abs_of_pos hp]
+  exact (div_le_iff₀ hp).mpr (by simpa using hsum)
+
+theorem odd_single_power_sum (hL : ringChar L ≠ 2) (a : L)
+    (e : ℕ) (he : e % 2 = 1) :
+    (∑ x : L, quadraticChar L (x-a)^e) = 0 := by
+  have he0 : 0 < e := by omega
+  have hpoint : ∀ x : L, quadraticChar L (x-a)^e = quadraticChar L (x-a) := by
+    intro x
+    rw [character_positive_power L _ e he0, he]
+    by_cases hx : x-a = 0
+    · rw [if_pos hx, hx, quadraticChar_zero]
+    · simp [hx]
+  simp_rw [hpoint]
+  exact single_character_sum L hL a
+
+/-- At an ordinary odd prime (outside the shift/coefficient exception)
+one has no extra puncture and two odd roots must be distinct. -/
+theorem localMean_odd_bound (hL : ringChar L ≠ 2) (a b : L)
+    (e f : ℕ) (he : e % 2 = 1) (hdist : f % 2 = 1 → a ≠ b) :
+    |localMean L a b e f none| ≤ 1 / (Fintype.card L : ℝ) := by
+  have hsum : |∑ x : L, localWeight L a b e f none x| ≤ 1 := by
+    simp only [localWeight, Option.none_ne_some, if_false]
+    by_cases hf : f = 0
+    · rw [hf]
+      simp only [pow_zero,mul_one,odd_single_power_sum L hL a e he]
+      norm_num
+    · by_cases hpar : f % 2 = 1
+      · rw [odd_odd_local_sum L hL a b (hdist hpar) e f he hpar]
+        norm_num
+      · exact odd_even_local_sum L hL a b e f he (Nat.pos_of_ne_zero hf) (by omega)
+  have h := normalized_complete_mean L (localWeight L a b e f none) hsum
+  unfold localMean
+  have heq : ((∑ x : L, localWeight L a b e f none x) : ℝ) =
+      ∑ x : L, (localWeight L a b e f none x : ℝ) := by push_cast; rfl
+  rw [← heq]
+  exact h
+
+end LocalShapes
+
+/-- The inverse norm of an actual prime is exactly q^(-deg P). -/
+theorem residue_inverse_card (P : Polynomial K) [Fact P.Monic] :
+    1 / (Fintype.card (AdjoinRoot P) : ℝ) =
+      qpow (fieldSize K) (-(P.natDegree : ℝ)) := by
+  have hq : 0 ≤ fieldSize K := by unfold fieldSize; positivity
+  rw [residue_card K P, Nat.cast_pow]
+  change 1 / fieldSize K ^ P.natDegree = _
+  unfold qpow
+  rw [Real.rpow_neg hq, Real.rpow_natCast, one_div]
+
+/-- Realize the local normalized bound over K[T]/P, with no field-size
+or character-sum hypothesis at this prime. The exponent and root
+classification are supplied by the Wronskian/resultant step. -/
+theorem residue_odd_mean_bound (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
+    (p : ℕ) [CharP K p] (hp : p.Prime) (hodd : p ≠ 2)
+    (a b : AdjoinRoot P) (e f : ℕ) (he : e % 2 = 1)
+    (hdist : f % 2 = 1 → a ≠ b) :
+    |localMean (AdjoinRoot P) a b e f none| ≤
+      qpow (fieldSize K) (-(P.natDegree : ℝ)) := by
+  have hc : ringChar (AdjoinRoot P) ≠ 2 := by rw [residue_ringChar K P p hp]; exact hodd
+  rw [← residue_inverse_card K P]
+  exact localMean_odd_bound (AdjoinRoot P) hc a b e f he hdist
+
+#print axioms residue_card
+#print axioms residue_ringChar
+#print axioms residue_eq_zero_iff
+#print axioms residue_pth_root
+#print axioms residue_distinct_affine
+#print axioms residue_distinct_pth_roots
+#print axioms localWeight_abs
+#print axioms localMean_abs
+#print axioms odd_single_power_sum
+#print axioms localMean_odd_bound
+#print axioms residue_inverse_card
+#print axioms residue_odd_mean_bound
+
+end
+end TwinGoldFqt

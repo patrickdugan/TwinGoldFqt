@@ -269,3 +269,39 @@ Quadratic extension fields use explicit nonsquare moduli, so the tests cover the
 ## First local means build
 
 Commit 2bcc9f3239bc424f592ec3267294d2ffd3925035, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49131189541. Twelve of fifteen LocalMeans reports had standard axioms only, including the single-root, punctured, two-root and normalized local means and the canonical product bound. The three others had recovery sorryAx due to the inferred zero degree type in omega and missing Decidable instances in the puncture statements. The divisorIndicator definition and an explicit natDegree=0 proof repair these sites. Consult the new CI for the repaired status.
+
+## Complete local-mean baseline
+
+Commit aa1048f928b8d201fda0f9b03ce9695ba0252404, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49131456989. Full build, independent replay, and all 127 printed standard-axiom reports passed.
+
+```text
+sign congruences: 96 cases, 1968 nonempty classes, 9160 solutions; PASS
+derivative and fixed-A counts: 96 cases, 2136 derivatives, 2129 nonzero D, 1843 part bins; PASS
+F_3: 3 single sums, 60 exponent-pair sums, 72 powers; PASS
+F_5: 5 single sums, 180 exponent-pair sums, 200 powers; PASS
+F_7: 7 single sums, 364 exponent-pair sums, 392 powers; PASS
+F_9: 9 single sums, 612 exponent-pair sums, 648 powers; PASS
+F_25: 25 single sums, 4900 exponent-pair sums, 5000 powers; PASS
+F_3: 1080 coprime Wronskians, 3 vanishing; PASS
+F_5: 19500 coprime Wronskians, 0 vanishing; PASS
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+TraceInterfaces: 8 audited declarations, standard axioms only
+BinomialTail: 3 audited declarations, standard axioms only
+LongDivisor: 11 audited declarations, standard axioms only
+DerivativeFibers: 7 audited declarations, standard axioms only
+SquareCongruence: 3 audited declarations, standard axioms only
+SmallFactors: 4 audited declarations, standard axioms only
+CRTCounting: 8 audited declarations, standard axioms only
+DegreeBins: 5 audited declarations, standard axioms only
+Factorization: 15 audited declarations, standard axioms only
+DerivativeNumerator: 8 audited declarations, standard axioms only
+LocalMeans: 15 audited declarations, standard axioms only
+PASS: 127 axiom reports
+```
