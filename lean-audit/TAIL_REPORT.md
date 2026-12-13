@@ -51,3 +51,34 @@ Lean still needs the actual totient/CRT unit equivalence, the finite coefficient
 * Geometric verification is the main substantive library blocker. The pinned Mathlib has no ready-made formal theory of the étale cohomology, Grothendieck-Lefschetz trace, Deligne weights and specialization results used here. A finite spectral packet can model their consequences but cannot supply the missing theorems. The geometric hypotheses must be tied to the actual schemes and coefficient systems with exact references and individually audited statements; this is not achieved by accepting LongExpansionInput as a certificate.
 * Reproduce using the pinned Lake manifest and workflow. Check clean source tree, all modules compiled, all printed dependencies allowlisted, independent small-field and resultant replays. No use of a successful arithmetic test as proof of an asymptotic or of geometry.
 * Author notification and marking ready remain blocked. Required: full CI green for the final revision, constructive long-block indexing and geometry audit, Euler construction, Pellet descent/cycles, Goldbach variant, final statement/dependency review. No external notification or merge is authorized by this report.
+
+## December 13 UTC: long-divisor arithmetic increment
+
+Live baseline ae7f03e53876023f03706435b739bafc55829117, CI 49140963529: success, all 243 axiom reports passed, independent arithmetic enumeration passed. The pinned PDF blob was decoded again; pp. 4–5 explicitly split the second divisor L at deg L <= n/2, setting Q=L in the first branch and Z=L in the second. The equality boundary belongs only to the first branch. Q=1 gives u=0. The new LongReindex declarations in f83a308ee09d48c346af151fb595ab6a842e1fe7 and 3e31b47182cd829f1306a7c924b0e3d480df60b9 prove the proposed coprimality implication, fixed monic factor sum, complementary-divisor sum, weighted affine (C,Z) reindex, degree range, and second Mangoldt expansion. They are submitted for CI; they are not yet counted as verified. The second expansion retains the original divisor degree l, with k=l or k=n-l. This still needs the outer sum exchange and construction of actual derivative-fiber packets; it does not discharge LongExpansionInput.
+
+Independent finite replay (same JS function appended to resultant_check.js; executed in a JS isolate before commit):
+
+```json
+[
+  {
+    "p": 3,
+    "second": 2004,
+    "blocks": 227,
+    "pairs": 2048,
+    "constantQ": 42,
+    "tie": 115,
+    "upper": 112
+  },
+  {
+    "p": 5,
+    "second": 3710,
+    "blocks": 141,
+    "pairs": 1944,
+    "constantQ": 32,
+    "tie": 18,
+    "upper": 123
+  }
+]
+```
+
+second counts original divisor degree terms; blocks counts eligible fixed (n,h,j,k,B,Q); pairs counts direct (C,Z) solutions surviving C-coprimality; constantQ counts Q=1 blocks; tie counts 2k=n; upper counts 2k<n, where the complementary high-degree branch exists. Both weights mu(C) and mu(C)mu(Z) are compared pointwise on the exact pair sets. This is a finite independent test, not evidence of the geometric comparison. Run node lean-audit/resultant_check.js to replay. The existing workflow already runs that file. Current environment has no Lean executable and cannot resolve github.com via shell; the connector writes and CI are the reproducibility route. Full current CI remains required, with separate eventual geometric and Euler proof obligations. No author notification or ready transition.

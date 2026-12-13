@@ -112,3 +112,85 @@ function run() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify(run()));
+
+// Independent replay of the degree-half second Mangoldt expansion and affine pair bijection.
+function longReplay() {
+  const rows=[];
+  function coprime(a,b,p) {
+    while(b.length) [a,b]=[b,rem(a,b,p)];
+    return a.length===1;
+  }
+  for(const [p,maxN,affineN] of [[3,5,4],[5,4,3]]) {
+    const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
+    const muMemo=new Map();
+    function mu(f) {
+      const key=f.join(",");
+      if(!muMemo.has(key)){
+        const fs=factors(f,p);
+        muMemo.set(key,fs.some(([,e])=>e>1)?0:(fs.length%2?-1:1));
+      }
+      return muMemo.get(key);
+    }
+    let second=0,blocks=0,pairs=0,constantQ=0,tie=0,upper=0;
+    for(let n=1;n<=maxN;n++) for(const N of cache[n]){
+      let lambda=0;
+      const fs=factors(N,p);
+      if(fs.length===1) lambda=fs[0][0].length-1;
+      let lower=0,high=0;
+      for(let l=0;l<=n;l++){
+        let direct=0,split=0;
+        for(const L of cache[l]) if(!rem(N,L,p).length) direct+=l*mu(L);
+        const k=Math.min(l,n-l);
+        for(const Q of cache[k]) if(!rem(N,Q,p).length){
+          const Z=quotient(N,Q,p);
+          requireEqual(Z.length-1,n-k,"complement degree");
+          split+=l*mu(l<=Math.floor(n/2)?Q:Z);
+        }
+        requireEqual(split,direct,"second divisor term");
+        if(l<=Math.floor(n/2)) lower+=split; else high+=split;
+        second++;
+      }
+      requireEqual(-(lower+high),lambda,"second Mangoldt expansion");
+    }
+    for(let n=1;n<=affineN;n++){
+      const shifts=[[1],[2],...(n>=2?[[0,1],[1,1]]:[]),...(n>=3?[[1,0,1]]:[])];
+      for(const h of shifts) for(let j=Math.floor(101*n/200)+1;j<=n;j++){
+        for(let k=0;k<=Math.floor(n/2);k++){
+          const d=j-k;
+          if(!(k<j && n<200*d && d<=n)) throw Error("W degree");
+          let eligible=0;
+          for(const B of cache[n-j]) for(const Q of cache[k]){
+            if(!coprime(B,h,p)||!coprime(Q,h,p)||!coprime(B,Q,p))continue;
+            eligible++;blocks++;
+            if(k===0)constantQ++;
+            if(2*k===n)tie++;else upper++;
+            const us=cache[k].map(f=>trim(f.slice(0,-1),p)).filter(u=>!rem(add(h,mul(B,u,p),p),Q,p).length);
+            requireEqual(us.length,1,"unique residue u");
+            const u=us[0],v=quotient(add(h,mul(B,u,p),p),Q,p);
+            const direct=[],affine=[];
+            for(const C of cache[j]){
+              if(!coprime(C,h,p))continue;
+              const N=add(h,mul(B,C,p),p);
+              if(rem(N,Q,p).length)continue;
+              const Z=quotient(N,Q,p);
+              direct.push([C.join(","),Z.join(","),mu(C),mu(C)*mu(Z)].join("|"));
+            }
+            for(const W of cache[d]){
+              const C=add(u,mul(Q,W,p),p),Z=add(v,mul(B,W,p),p);
+              requireEqual(C.length-1,j,"C degree");
+              requireEqual(Z.length-1,n-k,"Z degree");
+              requireEqual(add(h,mul(B,C,p),p).join(","),mul(Q,Z,p).join(","),"affine equation");
+              if(coprime(C,h,p))affine.push([C.join(","),Z.join(","),mu(C),mu(C)*mu(Z)].join("|"));
+            }
+            requireEqual(JSON.stringify(affine.sort()),JSON.stringify(direct.sort()),"weighted pair bijection");
+            pairs+=direct.length;
+          }
+          if(eligible>p**(n-d))throw Error("pair bound");
+        }
+      }
+    }
+    rows.push({p,second,blocks,pairs,constantQ,tie,upper});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({longReplay:longReplay()}));
