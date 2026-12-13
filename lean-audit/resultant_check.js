@@ -277,3 +277,35 @@ function outerFiberReplay() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({outerFiberReplay:outerFiberReplay()}));
+
+ // Direct Goldbach counts and proper-power discrepancy, including h=0.
+function goldbachReplay() {
+  const rows=[];
+  for(const [p,maxN] of [[3,4],[5,3],[7,2]]) {
+    let targets=0,pairs=0,exceptional=0,nonTwin=0,maxError=0,witness=null;
+    for(let n=1;n<=maxN;n++) {
+      const fs=[...monics(n,p)];
+      const data=new Map(fs.map(f=>{const fac=factors(f,p);return [f.join(","),{prime:fac.length===1&&fac[0][1]===1,lambda:fac.length===1?fac[0][0].length-1:0}];}));
+      for(const monic of fs) {
+        const h=trim(monic.slice(0,-1),p),target=h.concat(Array(n-h.length).fill(0),[2]);
+        let count=0,weighted=0,exc=0,twin=0;
+        for(const f of fs) {
+          const g=add(target,neg(f,p),p),x=data.get(f.join(",")),y=data.get(g.join(","));
+          if(!y)throw Error("Goldbach partner not monic");
+          requireEqual(add(target,neg(g,p),p).join(","),f.join(","),"Goldbach involution");
+          count+=Number(x.prime&&y.prime); weighted+=x.lambda*y.lambda;
+          exc+=Number((x.lambda&&!x.prime)||(y.lambda&&!y.prime))?1:0;
+          const t=data.get(add(f,h,p).join(","));
+          twin+=Number(x.prime&&t.prime);pairs++;
+        }
+        const err=weighted-n*n*count;
+        if(err<0||err>n*n*exc||exc>2*(n+1)**2*p**Math.floor(n/2)||err>8*n**4*p**Math.floor(n/2))throw Error("Goldbach proper-power bound");
+        maxError=Math.max(maxError,err);exceptional+=exc;targets++;
+        if(count!==twin){nonTwin++;if(!witness&&h.length)witness={n,h,count,twin};}
+      }
+    }
+    rows.push({p,targets,pairs,exceptional,maxError,nonTwin,witness});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachReplay:goldbachReplay()}));
