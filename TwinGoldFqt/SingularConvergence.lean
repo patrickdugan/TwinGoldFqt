@@ -146,7 +146,6 @@ theorem singularLog_summable (h : Polynomial K) (hh : h ≠ 0) :
   apply hp
   rw [singularFactor_regular K h P hh hnot]
   congr 1
-  ring
 
 /-- A genuine convergent, strictly positive Euler product. -/
 theorem singularSeries_convergent_pos (h : Polynomial K) (hh : h ≠ 0)
