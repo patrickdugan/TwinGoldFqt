@@ -221,3 +221,31 @@ PASS: 89 axiom reports
 ## First canonical factorization build
 
 Commit 7c40f03647ba3fb20cb006e671557437bb38277b, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49129133592. Eleven of fifteen Factorization reports were clean. The two elaboration failures were rewriting a lambda identity map as Multiset.map id, and an omega goal whose applied lambda was not beta-reduced. Four dependent reports contained error-recovery sorryAx. Commit 9f308d4310fd4938dfd29bcec81bd4c07a13905d repairs these failures; its successful build is not assumed here.
+
+## Canonical factorization and derivative numerator passed
+
+Commit abe09ff63f5cc4b7811d135420fd74feb320dc51, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49129389159. Full build, independent replay and all 112 standard-axiom reports passed.
+
+```text
+sign congruences: 96 cases, 1968 nonempty classes, 9160 solutions; PASS
+derivative and fixed-A counts: 96 cases, 2136 derivatives, 2129 nonzero D, 1843 part bins; PASS
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+TraceInterfaces: 8 audited declarations, standard axioms only
+BinomialTail: 3 audited declarations, standard axioms only
+LongDivisor: 11 audited declarations, standard axioms only
+DerivativeFibers: 7 audited declarations, standard axioms only
+SquareCongruence: 3 audited declarations, standard axioms only
+SmallFactors: 4 audited declarations, standard axioms only
+CRTCounting: 8 audited declarations, standard axioms only
+DegreeBins: 5 audited declarations, standard axioms only
+Factorization: 15 audited declarations, standard axioms only
+DerivativeNumerator: 8 audited declarations, standard axioms only
+PASS: 112 axiom reports
+```
