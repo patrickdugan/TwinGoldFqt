@@ -5,6 +5,7 @@ cases. The degree-j C variable has one unique degree-(j-k) W variable.
 The secondary Z variable is then forced by Q Z - B C = h. -/
 namespace TwinGoldFqt
 noncomputable section
+attribute [local instance] Classical.propDecidable
 variable (K : Type*) [Field K] [Fintype K]
 
 theorem long_base_solution (B Q h : Polynomial K) (hm : Q.Monic)

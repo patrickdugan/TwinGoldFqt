@@ -102,6 +102,7 @@ theorem euler_uniform_of_coefficients (H : EulerCoefficientInput K) :
     unfold shortMain mainTerm eulerDerivativeCoeff eulerCoeff
     dsimp [q,k]
     ring
+  change |shortMain K n h-mainTerm K n h| ≤ _
   rw [hf,abs_mul,abs_neg,abs_of_nonneg (pow_nonneg hq0.le _)]
   have hb : 0 ≤ qpow q (-(k : ℝ)/4) := qpow_nonneg q _ hq0.le
   have hcoef := hbound n h hh
