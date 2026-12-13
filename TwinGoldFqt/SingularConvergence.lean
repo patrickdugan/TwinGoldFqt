@@ -83,7 +83,7 @@ theorem singularDeviation_summable :
   have hr : 0 ≤ q⁻¹^2 := by positivity
   have hqr : fieldSize K*(q⁻¹^2) < 1 := by
     change q*(q⁻¹^2) < 1
-    rw [show q*(q⁻¹^2)=q⁻¹ by field_simp]
+    rw [show q*(q⁻¹^2)=q⁻¹ by field_simp <;> ring]
     exact inv_lt_one_of_one_lt₀ hq
   have hs := (monicDecay_summable K (q⁻¹^2) hr hqr).mul_left 4
   apply Summable.of_nonneg_of_le (singularDeviation_nonneg K) _ hs
@@ -94,7 +94,7 @@ theorem singularDeviation_summable :
     let Q := primeNorm K P
     have hQ : 2 ≤ Q := hq2.trans (primeNorm_ge_q K P hP.2)
     have hQ0 : 0 < Q := by linarith
-    have hQ1 : 0 < (Q-1)^2 := by positivity
+    have hQ1 : 0 < (Q-1)^2 := pow_pos (by linarith) _
     have he : (q⁻¹^2)^P.natDegree = (Q^2)⁻¹ := by
       dsimp [Q,primeNorm,q]
       rw [← pow_mul,Nat.mul_comm 2 _,pow_mul,inv_pow,inv_pow]
@@ -137,6 +137,8 @@ theorem singularLog_summable (h : Polynomial K) (hh : h ≠ 0) :
   classical
   have hs := Real.summable_log_one_add_of_summable (singularDeviation_summable K).neg
   apply hs.congr_cofinite
+  change ∀ᶠ P : Polynomial K in Filter.cofinite,
+    Real.log (1 + -singularDeviation K P) = Real.log (singularFactor K h P)
   rw [Filter.eventually_cofinite]
   apply Set.Finite.subset (primeDivisors K h).finite_toSet
   intro P hp
