@@ -415,3 +415,42 @@ function goldbachDiagonalReplay() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachDiagonalReplay:goldbachDiagonalReplay()}));
+
+ // Independent replay of Goldbach divisor expansion and short progression.
+function goldbachDivisorReplay() {
+  const rows=[];
+  for(const [p,maxN] of [[3,4],[5,3],[7,2]]) {
+    let targets=0,divisorTerms=0,progressions=0,constantModuli=0;
+    const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
+    const cp=(a,b)=>{while(b.length)[a,b]=[b,rem(a,b,p)];return a.length===1;};
+    const mu=f=>{const a=factors(f,p);return a.every(([,e])=>e===1)?sgn(a.length):0;};
+    const lam=f=>{const a=factors(f,p);return a.length===1?a[0][0].length-1:0;};
+    for(let n=1;n<=maxN;n++) for(const a of cache[n]) {
+      const T=a.slice(); T[n]=2;
+      let direct=0,expanded=0;
+      for(const f of cache[n])if(cp(f,T)) direct+=lam(f)*lam(add(T,neg(f,p),p));
+      for(let j=0;j<=n;j++){
+        let term=0;
+        for(const C of cache[j]){
+          let s=0,prog=0;
+          for(const B of cache[n-j]){
+            const G=add(T,neg(mul(C,B,p),p),p);
+            if(G.length!==n+1||G[n]!==1)throw Error("reflected progression not monic");
+            s+=lam(G);
+            if(cp(C,T)&&cp(B,T))term-=j*mu(C)*lam(G);
+          }
+          for(const G of cache[n])if(!rem(add(G,neg(T,p),p),C,p).length)prog+=lam(G);
+          requireEqual(s,prog,"Goldbach reflected progression");
+          progressions++;
+          if(j===0)constantModuli++;
+        }
+        expanded+=term;divisorTerms++;
+      }
+      requireEqual(direct,expanded,"Goldbach coprime divisor expansion");
+      targets++;
+    }
+    rows.push({p,targets,divisorTerms,progressions,constantModuli});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachDivisorReplay:goldbachDivisorReplay()}));
