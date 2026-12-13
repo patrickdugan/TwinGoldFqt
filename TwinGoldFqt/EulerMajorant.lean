@@ -153,7 +153,7 @@ theorem finite_hWeight_box (h : Polynomial K) (s T : Finset (Polynomial K))
     _ = ∏ P : ↥T, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P.val t e| := by
       apply Finset.prod_congr rfl
       intro P _
-      exact Fin.sum_univ_eq_sum_range _ _
+      exact Fin.sum_univ_eq_sum_range (fun e : ℕ => |hPowerWeight K h P.val t e|) (N+1)
     _ = _ := by
       change (∏ P ∈ T.attach, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P.val t e|) = _
       exact Finset.prod_attach T (fun P : Polynomial K =>
@@ -200,7 +200,7 @@ theorem finite_hWeight_local (h P : Polynomial K) (hP : Irreducible P)
     simpa only [mul_comm v 2] using mul_le_mul_of_nonneg_left (he.trans htwo) hv
   have he : (∑ e ∈ Finset.range (N+1), |hPowerWeight K h P t e|) =
       1+|1+eulerStep K h P| * (∑ e ∈ Finset.range N,v^(e+1)) := by
-    rw [Finset.sum_range_succ_comm,hPowerWeight_zero,abs_one]
+    rw [Finset.sum_range_succ',hPowerWeight_zero,abs_one,add_comm]
     rw [Finset.mul_sum]
     congr 1
     apply Finset.sum_congr rfl
@@ -219,7 +219,7 @@ theorem finite_hWeight_local (h P : Polynomial K) (hP : Irreducible P)
     have hregular := local_hWeight_abs_regular K h P hP hd hq
     have hnon : 0 ≤ (∑ e ∈ Finset.range N,v^(e+1)) :=
       Finset.sum_nonneg (fun _ _ => pow_nonneg hv _)
-    have hprod := mul_le_mul hregular hsum hnon (by positivity : 0 ≤ 2/primeNorm K P)
+    have hprod := mul_le_mul hregular hsum hnon (div_nonneg (by norm_num : (0:ℝ) ≤ 2) (by have := primeNorm_ge_q K P hP; linarith))
     have hscale : (2/primeNorm K P)*(2*v)=4*(t/fieldSize K)^P.natDegree := by
       unfold primeNorm
       dsimp [v]
