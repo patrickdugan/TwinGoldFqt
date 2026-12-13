@@ -589,5 +589,233 @@ theorem longDegreeIndices_weight (n j l : ℕ)
 #print axioms longDegreeIndices_card
 #print axioms longDegreeIndices_weight
 
+
+/-- Canonical finite enumeration, including empty index sets. -/
+def longEnum {α : Type*} (s : Finset α) : Fin s.card ≃ ↥s :=
+  s.equivFin.symm
+
+theorem longEnum_sum {α : Type*} (s : Finset α) (w : α → ℝ) :
+    (∑ i : Fin s.card, w (longEnum s i).val) = s.sum w := by
+  classical
+  apply Finset.sum_bij (fun i _ => (longEnum s i).val)
+  · intro i _
+    exact (longEnum s i).property
+  · intro i _ j _ he
+    exact (longEnum s).injective (Subtype.ext he)
+  · intro x hx
+    refine ⟨(longEnum s).symm ⟨x,hx⟩,Finset.mem_univ _,?_⟩
+    exact congrArg Subtype.val ((longEnum s).apply_symm_apply ⟨x,hx⟩)
+  · intros
+    rfl
+
+/-- Flatten the eligible pairs without introducing or deleting a term. -/
+theorem longEligiblePairs_sum (n j k : ℕ) (h : Polynomial K)
+    (w : Polynomial K → Polynomial K → ℝ) :
+    (longEligiblePairs K n j k h).sum (fun bq => w bq.1 bq.2) =
+      ∑ B ∈ coprimeMonics K (n-j) h,
+        ∑ Q ∈ (monics K k).filter (fun Q => IsCoprime Q h ∧ IsCoprime B Q),
+          w B Q := by
+  classical
+  unfold longEligiblePairs coprimeMonics
+  rw [Finset.sum_filter,Finset.product_eq_sprod,Finset.sum_product]
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro B _
+  by_cases hb : IsCoprime B h
+  · rw [if_pos hb,Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro Q _
+    simp only [hb,true_and]
+  · rw [if_neg hb]
+    apply Finset.sum_eq_zero
+    intro Q _
+    simp [hb]
+
+/-- Local data for the particular normalized polynomial sum.
+The dimension and number of derivatives are derived below.
+Trace comparison, local mean and squarefree-degree distribution
+are still mathematical inputs; this structure asserts no W-sum bound. -/
+structure ActualLongFiberData (p n d : ℕ) (A : ℝ)
+    (w : Polynomial K → ℝ) where
+  degreeA : Polynomial K → ℕ
+  conductor : Polynomial K → ℕ
+  traceA : Polynomial K → ℕ → ℝ
+  traceB : Polynomial K → ℕ → ℝ
+  degreeBound : ∀ r ∈ derivativeValues K d, degreeA r ≤ 2*n
+  conductorBound : ∀ r ∈ derivativeValues K d, conductor r ≤ 3*n
+  traceMatch : ∀ r ∈ derivativeValues K d, ∀ i ∈ Finset.range (conductor r+1),
+    i < fiberDim p d-1 → traceA r i = traceB r i
+  weightA : ∀ r ∈ derivativeValues K d, ∀ i ∈ Finset.range (conductor r+1),
+    |traceA r i| ≤ (Nat.choose (conductor r) i : ℝ)*(1/Real.sqrt (fieldSize K))^i
+  weightB : ∀ r ∈ derivativeValues K d, ∀ i ∈ Finset.range (conductor r+1),
+    |traceB r i| ≤ (Nat.choose (conductor r) i : ℝ)*(1/Real.sqrt (fieldSize K))^i
+  localMean : ∀ r ∈ derivativeValues K d,
+    |(Finset.range (conductor r+1)).sum (traceB r)| ≤
+      qpow (fieldSize K) (-(degreeA r : ℝ))
+  degreeCount : ∀ k ≤ 2*n,
+    (((derivativeValues K d).filter (fun r => degreeA r = k)).card : ℝ) ≤
+      A*qpow (fieldSize K) ((d : ℝ)/2+(n : ℝ)/4800+(k : ℝ))
+  normalized : ∀ r ∈ derivativeValues K d,
+    (Finset.range (conductor r+1)).sum (traceA r) =
+      (derivativeFiber K d r).sum w / fieldSize K ^ fiberDim p d
+
+def actualLongFiberPacket (p n d : ℕ) (A : ℝ)
+    (w : Polynomial K → ℝ) (D : ActualLongFiberData K p n d A w) :
+    LongFiberPacket where
+  t := fiberDim p d
+  count := (derivativeValues K d).card
+  degreeA i := D.degreeA (longEnum (derivativeValues K d) i).val
+  conductor i := D.conductor (longEnum (derivativeValues K d) i).val
+  traceA i := D.traceA (longEnum (derivativeValues K d) i).val
+  traceB i := D.traceB (longEnum (derivativeValues K d) i).val
+
+theorem actualLongFiberPacket_value (p n d : ℕ) (A : ℝ)
+    (w : Polynomial K → ℝ) (D : ActualLongFiberData K p n d A w) :
+    (actualLongFiberPacket K p n d A w D).value (fieldSize K) =
+      fieldSize K ^ fiberDim p d * ∑ r ∈ derivativeValues K d,
+        (derivativeFiber K d r).sum w / fieldSize K ^ fiberDim p d := by
+  classical
+  unfold LongFiberPacket.value LongFiberPacket.normalized
+  dsimp only [actualLongFiberPacket]
+  congr 1
+  rw [← longEnum_sum (derivativeValues K d)]
+  apply Finset.sum_congr rfl
+  intro i _
+  exact D.normalized _ (longEnum (derivativeValues K d) i).property
+
+theorem actualLongFiberPacket_valid (p n d : ℕ) [CharP K p]
+    (hp : 3 ≤ p) (hd : 0 < d) (A : ℝ) (w : Polynomial K → ℝ)
+    (D : ActualLongFiberData K p n d A w) :
+    LongFiberValid (fieldSize K) p n d A (actualLongFiberPacket K p n d A w D) := by
+  classical
+  obtain ⟨ht,htd,hdt,htceil⟩ := fiberDim_bounds p d hp hd
+  let e := longEnum (derivativeValues K d)
+  refine ⟨ht,htd,hdt,htceil,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  · change ((derivativeValues K d).card : ℝ) ≤ fieldSize K ^ (d-fiberDim p d)
+    rw [derivative_values_card K p d hp]
+    simp [fieldSize]
+  · intro i
+    exact D.degreeBound _ (e i).property
+  · intro i
+    exact D.conductorBound _ (e i).property
+  · intro i
+    exact D.traceMatch _ (e i).property
+  · intro i
+    exact D.weightA _ (e i).property
+  · intro i
+    exact D.weightB _ (e i).property
+  · intro i
+    exact D.localMean _ (e i).property
+  · intro k hk
+    change (((Finset.univ : Finset (Fin (derivativeValues K d).card)).filter
+      (fun i => D.degreeA (e i).val = k)).card : ℝ) ≤ _
+    have hc : ((Finset.univ : Finset (Fin (derivativeValues K d).card)).filter
+        (fun i => D.degreeA (e i).val = k)).card ≤
+        ((derivativeValues K d).filter (fun r => D.degreeA r = k)).card := by
+      apply Finset.card_le_card_of_injOn (fun i => (e i).val)
+      · intro i hi
+        exact Finset.mem_filter.mpr ⟨(e i).property,(Finset.mem_filter.mp hi).2⟩
+      · intro i _ j _ he
+        exact e.injective (Subtype.ext he)
+    have hc' : (((Finset.univ : Finset (Fin (derivativeValues K d).card)).filter
+        (fun i => D.degreeA (e i).val = k)).card : ℝ) ≤
+        ((derivativeValues K d).filter (fun r => D.degreeA r = k)).card := by
+      exact_mod_cast hc
+    exact hc'.trans (D.degreeCount k hk)
+
+/-- Replace the global existential expansion by actual local data
+at each eligible polynomial pair, using the original degree l. -/
+def ActualLongInput (p : ℕ) : Prop :=
+  ∃ A : ℝ, 0 ≤ A ∧ ∀ n h, admissible K n h →
+    ∀ j l, (j,l) ∈ longDegreeIndices n →
+    ∀ bq ∈ longEligiblePairs K n j (longSmallDegree n l) h,
+      Nonempty (ActualLongFiberData K p n (j-longSmallDegree n l) A
+        (longAffineWeight K n l h bq.1 bq.2))
+
+/-- Construct all block records from the actual eligible indices.
+Only the per-derivative data remain supplied by the caller. -/
+theorem longExpansion_of_actual_input (p : ℕ) [CharP K p] (hp : 3 ≤ p)
+    (H : ActualLongInput K p) : LongExpansionInput K p := by
+  classical
+  obtain ⟨A,hA,H⟩ := H
+  refine ⟨A,hA,?_⟩
+  intro n h hh
+  let I := longDegreeIndices n
+  let P := fun jl : ↥I => longEligiblePairs K n jl.val.1
+    (longSmallDegree n jl.val.2) h
+  let D := fun jl : ↥I => jl.val.1-longSmallDegree n jl.val.2
+  let F : (jl : ↥I) → ↥(P jl) → LongFiberPacket := fun jl bq =>
+    actualLongFiberPacket K p n (D jl) A
+      (longAffineWeight K n jl.val.2 h bq.val.1 bq.val.2)
+      (Classical.choice (H n h hh jl.val.1 jl.val.2 jl.property bq.val bq.property))
+  let B : ↥I → LongBlock := fun jl =>
+    { d := D jl
+      count := (P jl).card
+      weight := fun _ => (jl.val.1 : ℝ)*(jl.val.2 : ℝ)
+      fibers := fun i => F jl (longEnum (P jl) i) }
+  have hn : 0 < n := by have := hh.2; omega
+  refine ⟨I.card,fun i => B (longEnum I i),longDegreeIndices_card n hn,?_,?_⟩
+  · intro i
+    let jl := longEnum I i
+    have hjl := Finset.mem_product.mp jl.property
+    have hj := Finset.mem_filter.mp hjl.1
+    have hjn : jl.val.1 ≤ n := by have := Finset.mem_range.mp hj.1; omega
+    have hln : jl.val.2 ≤ n := by have := Finset.mem_range.mp hjl.2; omega
+    have hk := longSmallDegree_le n jl.val.2 hln
+    obtain ⟨hkj,hdlow,hdhigh⟩ := long_case_degree n jl.val.1
+      (longSmallDegree n jl.val.2) hjn hj.2 hk
+    have hd : 0 < D jl := by dsimp [D]; omega
+    refine ⟨hdlow,hdhigh,?_,?_,?_⟩
+    · change ((P jl).card : ℝ) ≤ fieldSize K ^ (n-D jl)
+      unfold fieldSize
+      exact_mod_cast longEligiblePairs_card K n jl.val.1
+        (longSmallDegree n jl.val.2) h hjn hkj.le
+    · intro _
+      exact longDegreeIndices_weight n jl.val.1 jl.val.2 hjn hln
+    · intro b
+      exact actualLongFiberPacket_valid K p n (D jl) hp hd A _ _
+  · rw [longPart_actual_fibers K p n h hh.2]
+    symm
+    -- Use a total arithmetic summand outside the subtype before
+    -- dropping the membership witnesses from the two enumerations.
+    let g := fun (jl : ℕ × ℕ) (bq : Polynomial K × Polynomial K) =>
+      fieldSize K ^ fiberDim p (jl.1-longSmallDegree n jl.2) *
+        ∑ r ∈ derivativeValues K (jl.1-longSmallDegree n jl.2),
+          (derivativeFiber K (jl.1-longSmallDegree n jl.2) r).sum
+            (longAffineWeight K n jl.2 h bq.1 bq.2) /
+            fieldSize K ^ fiberDim p (jl.1-longSmallDegree n jl.2)
+    let G := fun jl : ℕ × ℕ =>
+      (jl.1 : ℝ)*(jl.2 : ℝ) *
+        (longEligiblePairs K n jl.1 (longSmallDegree n jl.2) h).sum (g jl)
+    calc
+      _ = ∑ i : Fin I.card, G (longEnum I i).val := by
+        apply Finset.sum_congr rfl
+        intro i _
+        let jl := longEnum I i
+        change (B jl).value (fieldSize K) = G jl.val
+        unfold LongBlock.value
+        dsimp only [B,G]
+        rw [Finset.mul_sum,← longEnum_sum (P jl)]
+        apply Finset.sum_congr rfl
+        intro b _
+        congr 1
+        exact actualLongFiberPacket_value K p n (D jl) A _ _
+      _ = I.sum G := longEnum_sum I G
+      _ = _ := by
+        dsimp [I,longDegreeIndices]
+        rw [Finset.product_eq_sprod,Finset.sum_product]
+        apply Finset.sum_congr rfl
+        intro j _
+        apply Finset.sum_congr rfl
+        intro l _
+        dsimp only [G]
+        rw [longEligiblePairs_sum] <;> rfl
+
+#print axioms longEnum_sum
+#print axioms longEligiblePairs_sum
+#print axioms actualLongFiberPacket_value
+#print axioms actualLongFiberPacket_valid
+#print axioms longExpansion_of_actual_input
+
 end
 end TwinGoldFqt

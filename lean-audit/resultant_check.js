@@ -203,16 +203,16 @@ function outerFiberReplay() {
     const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
     const mu=f=>{const fs=factors(f,p);return fs.some(([,e])=>e>1)?0:sgn(fs.length);};
     const lambda=f=>{const fs=factors(f,p);return fs.length===1?fs[0][0].length-1:0;};
-    let terms=0,blocks=0,fibers=0,zero=0,midpoint=0,longParts=0,pairCaps=0,weightCaps=0;
+    let terms=0,blocks=0,fibers=0,zero=0,midpoint=0,longParts=0,pairCaps=0,weightCaps=0,packetChecks=0,emptyBlocks=0;
     for(let n=1;n<=maxN;n++) for(const h of [[1],[2],...(n>1?[[0,1],[1,1]]:[])]) {
-      let originalLong=0,assembledLong=0,indexCount=0;
+      let originalLong=0,assembledLong=0,indexCount=0; const blockRecords=[];
       for(let j=Math.floor(101*n/200)+1;j<=n;j++) {
         let original=0,total=0;
         for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p))
           original-=j*mu(C)*lambda(add(h,mul(B,C,p),p));
         for(let l=0;l<=n;l++) {
           const k=Math.min(l,n-l),d=j-k,t=Math.ceil(d/p);
-          let direct=0,reordered=0,eligible=0;
+          let direct=0,reordered=0,eligible=0; const packetRecords=[];
           indexCount++;
           if(!(k<=Math.floor(n/2) && d>0 && n<200*d && d<=n && j*l<=n*n))throw Error("degree block budget");
           for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p)) {
@@ -244,10 +244,21 @@ function outerFiberReplay() {
               fibers++;
             }
             requireEqual(normalized,wsum,"outer weighted fiber partition");
+            const nums=[...bins.values()].reverse().map(bin=>BigInt(bin.sum));
+            // Common denominator p^t is exact; cancel only after summation.
+            const den=BigInt(p)**BigInt(t);
+            const scaled=den*nums.reduce((a,b)=>a+b,0n);
+            requireEqual(scaled/den,BigInt(wsum),"indexed packet value");
+            packetRecords.push(scaled/den);packetChecks++;
             reordered+=normalized;blocks++;
             if(2*l===n)midpoint++;
           }
           if(eligible>p**(n-d))throw Error("degree block pair budget");
+          requireEqual(packetRecords.length,eligible,"indexed packet count");
+          if(!eligible)emptyBlocks++;
+          const blockValue=BigInt(j*l)*packetRecords.reverse().reduce((a,b)=>a+b,0n);
+          requireEqual(blockValue,BigInt(j*l*direct),"indexed block value");
+          blockRecords.push(blockValue);
           pairCaps++;
           requireEqual(reordered,direct,"outer factor exchange");
           total+=j*l*reordered;terms++;
@@ -257,9 +268,11 @@ function outerFiberReplay() {
       }
       if(indexCount>2*n*n)throw Error("outer index budget");
       requireEqual(assembledLong,originalLong,"full longPart");
+      requireEqual(blockRecords.length,indexCount,"indexed block count");
+      requireEqual(blockRecords.reverse().reduce((a,b)=>a+b,0n),BigInt(originalLong),"indexed longPart");
       longParts++;
     }
-    rows.push({p,terms,blocks,fibers,zero,midpoint,longParts,pairCaps,weightCaps});
+    rows.push({p,terms,blocks,fibers,zero,midpoint,longParts,pairCaps,weightCaps,packetChecks,emptyBlocks});
   }
   return rows;
 }
