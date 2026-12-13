@@ -153,7 +153,8 @@ theorem short_uniform_of_progression (delta : ℝ) (hd : 0 < delta)
     have hj' : j ≤ cutoff n := by have := Finset.mem_range.mp hj; omega
     have hjn : j ≤ n := by unfold cutoff at hj'; omega
     by_cases hj0 : j = 0
-    · simp [e,hj0,mul_nonneg, hR,hA]
+    · simp only [e,hj0,Nat.cast_zero,neg_zero,zero_mul,abs_zero]
+      exact mul_nonneg (mul_nonneg (by positivity) (by positivity)) hR
     · have hcount : ((coprimeMonics K j h).card : ℝ) ≤ q^j := by
         have hc : (coprimeMonics K j h).card ≤ (monics K j).card :=
           Finset.card_filter_le _ _
@@ -168,7 +169,8 @@ theorem short_uniform_of_progression (delta : ℝ) (hd : 0 < delta)
           ((coprimeMonics K j h).card : ℝ)*B := by
         calc
           _ ≤ (coprimeMonics K j h).sum (fun C => |mobius K C*(shortInner K n j h C-q^n/totient K C)|) := by
-            simpa only [Real.norm_eq_abs] using norm_sum_le (coprimeMonics K j h) _
+            simpa only [Real.norm_eq_abs] using norm_sum_le (coprimeMonics K j h)
+              (fun C => mobius K C*(shortInner K n j h C-q^n/totient K C))
           _ ≤ (coprimeMonics K j h).sum (fun _ => B) :=
             Finset.sum_le_sum (fun C hC => short_weighted_inner_bound K delta A hA hprog n j h C hh hC
               (by omega) hj')
@@ -190,8 +192,9 @@ theorem short_uniform_of_progression (delta : ℝ) (hd : 0 < delta)
         _ ≤ (j : ℝ)*(q^j*B) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcount hB) (by positivity)
         _ ≤ (j : ℝ)*((A+(n : ℝ))*R) := mul_le_mul_of_nonneg_left he2 (by positivity)
-        _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_right hjr
-          (mul_nonneg (by positivity) hR)
+        _ ≤ _ := by
+          rw [mul_assoc]
+          exact mul_le_mul_of_nonneg_right hjr (mul_nonneg (by positivity) hR)
   rw [hsum]
   have hcut : cutoff n ≤ n := by unfold cutoff; omega
   have hcutr : ((cutoff n : ℕ) : ℝ)+1 ≤ 2*(n : ℝ) := by
