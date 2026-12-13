@@ -31,3 +31,4 @@ import TwinGoldFqt.LongReindex
 import TwinGoldFqt.TotientCRT
 import TwinGoldFqt.ConcreteLong
 import TwinGoldFqt.FiberRealization
+import TwinGoldFqt.EulerArithmetic
