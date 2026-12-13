@@ -29,11 +29,18 @@ theorem binomialTilt (M t : ℕ) (x z : ℝ) (hx : 0 ≤ x)
       apply Finset.sum_le_sum
       intro i hi
       have h := (Finset.mem_filter.mp hi).2
+      have hdec : (x / z) ^ i ≤ (x / z) ^ (t - 1) := by
+        obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h
+        rw [hk, pow_add]
+        calc
+          _ ≤ (x / z) ^ (t - 1) * (1 : ℝ) ^ k :=
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hratio hratio1 k)
+              (pow_nonneg hratio _)
+          _ = _ := by simp
       rw [he]
       calc
         _ = (x / z) ^ i * ((M.choose i : ℝ) * z ^ i) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right
-          (pow_le_pow_right_of_le_one hratio hratio1 h) (by positivity)
+        _ ≤ _ := mul_le_mul_of_nonneg_right hdec (by positivity)
     _ ≤ (Finset.range (M + 1)).sum
         (fun i => (x / z) ^ (t - 1) * ((M.choose i : ℝ) * z ^ i)) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)

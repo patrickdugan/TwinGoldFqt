@@ -92,3 +92,7 @@ PropositionOne: 9 audited declarations, standard axioms only
 MissingWeight: 5 audited declarations, standard axioms only
 PASS: 40 axiom reports
 ```
+
+## Trace and binomial-tail extension (first attempt)
+
+Commit c295c5fd80a17be0830d306300b660452fd5733c, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49108719973. All previous modules built/replayed with clean reports. Five new trace-packet reports were clean; the structure definitions lacked explicit field instances and produced recovery sorryAx in dependent statements. BinomialTail used a lemma name absent from the pinned Mathlib. The follow-up supplies field instances and proves exponent antitonicity directly. A passing build for these repaired modules has yet to be confirmed.

@@ -93,7 +93,7 @@ theorem baseTrace_of_residue (S : ResidueTrace K) (h : ResidueBaseIdentity K S) 
 
 /-- The low packet is the signed trace from degrees i <= D+1.
 The high trace comes from all remaining compact-support degrees. -/
-structure RootTraceData (K : Type*) where
+structure RootTraceData (K : Type*) [Field K] where
   low : ℕ → Polynomial K → Polynomial K → TracePacket
   high : ℕ → Polynomial K → Polynomial K → ℕ → ℂ
 
@@ -145,7 +145,7 @@ theorem rootCover_of_geometric_inputs (S : ResidueTrace K) (T : RootTraceData K)
 
 /-- The unit-group packet contains the signed j-weighted trace terms
 from the Leray E2 page. Its count includes multiplicities. -/
-structure UnitTraceData (K : Type*) where
+structure UnitTraceData (K : Type*) [Field K] where
   packet : ℕ → Polynomial K → Polynomial K → TracePacket
   betti : ℕ → Polynomial K → Polynomial K → ℕ
 
