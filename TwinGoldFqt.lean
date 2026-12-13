@@ -21,3 +21,4 @@ import TwinGoldFqt.ResidueCharacters
 import TwinGoldFqt.CompleteProduct
 import TwinGoldFqt.ArithmeticTail
 import TwinGoldFqt.PelletResultant
+import TwinGoldFqt.DivisorAssembly
