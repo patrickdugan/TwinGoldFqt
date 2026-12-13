@@ -197,7 +197,7 @@ theorem eulerDerivative_sum_eq_singular (h : Polynomial K) (hh : h ≠ 0)
     rw [Real.norm_eq_abs]
     unfold eulerWeightedDerivative
     calc
-      _ = |eulerDerivativeCoeff K h j|*1 := by ring
+      _ = |eulerDerivativeCoeff K h j| * 1 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left
         (Real.one_le_rpow (fieldSize_gt_one K).le (by positivity)) (abs_nonneg _)
   have hlast : Tendsto (fun N : ℕ => (N:ℝ)*eulerHCoeff K h N) atTop (𝓝 0) := by
