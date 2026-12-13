@@ -8,3 +8,4 @@ import TwinGoldFqt.PropositionOne
 import TwinGoldFqt.MissingWeight
 import TwinGoldFqt.TraceInterfaces
 import TwinGoldFqt.BinomialTail
+import TwinGoldFqt.LongDivisor
