@@ -1,7 +1,7 @@
 # Completion contract for the upstream draft PR
 
 Branch: research/lean-conditional-audit. Upstream: primitiveprime/TwinGoldFqt, draft PR #1.
-Last fully verified baseline: aa1048f928b8d201fda0f9b03ce9695ba0252404, CI 49131456989 (127 reports). Next revision adds ResidueCharacters; its run determines status. Always read the live branch and CI before working.
+Last fully verified baseline: 191ce8b7ada27ab5bfae1a06b7c78508b945b5c9, CI 49148228854 (253 reports). Always read the live branch and CI before working.
 
 The goal is a reproducible, semantically audited conditional Lean companion of the six-page proof. Full unconditional formalization would additionally require a substantial étale cohomology library. Do not count clean kernel axiom reports as proof of the explicit hypotheses. Keep the upstream manuscript and README unchanged. The author notification/readiness decision belongs after the acceptance gate.
 

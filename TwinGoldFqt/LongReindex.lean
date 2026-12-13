@@ -1,4 +1,5 @@
 import TwinGoldFqt.MeanTail
+import TwinGoldFqt.DerivativeFibers
 
 /-! The affine Diophantine parametrization used in both long-divisor
 cases. The degree-j C variable has one unique degree-(j-k) W variable.
@@ -328,6 +329,264 @@ theorem long_coprime_affine_sum (n j k : ℕ) (B Q h u v : Polynomial K)
 
 #print axioms long_factor_exchange
 #print axioms long_coprime_affine_sum
+
+/-- Index the smaller factor by the original second-divisor degree l.
+The midpoint occurs exactly once, in the lower branch. -/
+def longSmallDegree (n l : ℕ) : ℕ :=
+  if l ≤ n/2 then l else n-l
+
+def longSecondWeight (n l : ℕ) (Q Z : Polynomial K) : ℝ :=
+  if l ≤ n/2 then mobius K Q else mobius K Z
+
+theorem longSmallDegree_le (n l : ℕ) (hl : l ≤ n) :
+    longSmallDegree n l ≤ n/2 := by
+  unfold longSmallDegree
+  split_ifs <;> omega
+
+theorem second_mangoldt_compact (n : ℕ) (N : Polynomial K)
+    (hN : N ∈ monics K n) :
+    vonMangoldt K N = -(∑ l ∈ Finset.range (n+1),
+      (l : ℝ) * ∑ Q ∈ monics K (longSmallDegree n l),
+        ∑ Z ∈ monics K (n-longSmallDegree n l),
+          if N=Q*Z then longSecondWeight K n l Q Z else 0) := by
+  classical
+  rw [second_mangoldt_two_cases K n N hN]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro l hl
+  have hln : l ≤ n := by have := Finset.mem_range.mp hl; omega
+  by_cases hlow : l ≤ n/2
+  · simp only [longSmallDegree,longSecondWeight,if_pos hlow,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro Q _
+    apply Finset.sum_congr rfl
+    intro Z _
+    split_ifs <;> ring
+  · simp only [longSmallDegree,longSecondWeight,if_neg hlow,
+      show n-(n-l)=l by omega,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro Q _
+    apply Finset.sum_congr rfl
+    intro Z _
+    split_ifs <;> ring
+
+/-- The signed double Mobius expansion of the actual divisorTerm,
+including the original j*l coefficient. No trace data are used. -/
+theorem divisorTerm_factor_blocks (n j : ℕ) (h : Polynomial K)
+    (hj : j ≤ n) (hh : h.natDegree < n) :
+    divisorTerm K n j h =
+      ∑ l ∈ Finset.range (n+1), (j : ℝ) * (l : ℝ) *
+        ∑ B ∈ coprimeMonics K (n-j) h,
+          ∑ Q ∈ (monics K (longSmallDegree n l)).filter
+            (fun Q => IsCoprime Q h ∧ IsCoprime B Q),
+            ∑ C ∈ coprimeMonics K j h,
+              ∑ Z ∈ monics K (n-longSmallDegree n l),
+                if h+B*C=Q*Z then mobius K C * longSecondWeight K n l Q Z else 0 := by
+  classical
+  let w := fun (l : ℕ) (C B : Polynomial K) =>
+    ∑ Q ∈ monics K (longSmallDegree n l),
+      ∑ Z ∈ monics K (n-longSmallDegree n l),
+        if h+B*C=Q*Z then longSecondWeight K n l Q Z else 0
+  have hm : ∀ C ∈ coprimeMonics K j h, ∀ B ∈ coprimeMonics K (n-j) h,
+      vonMangoldt K (h+C*B) = -(∑ l ∈ Finset.range (n+1), (l : ℝ) * w l C B) := by
+    intro C hC B hB
+    have hprod := monic_mul_mem K j (n-j) C B
+      (Finset.mem_filter.mp hC).1 (Finset.mem_filter.mp hB).1
+    rw [Nat.add_sub_of_le hj] at hprod
+    have hN : h+C*B ∈ monics K n := by
+      simpa only [add_comm] using monic_shift K n (C*B) h hprod hh
+    simpa only [w,mul_comm B C] using second_mangoldt_compact K n (h+C*B) hN
+  unfold divisorTerm
+  calc
+    _ = -(j : ℝ) * ∑ C ∈ coprimeMonics K j h, mobius K C *
+        ∑ B ∈ coprimeMonics K (n-j) h,
+          -(∑ l ∈ Finset.range (n+1), (l : ℝ) * w l C B) := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro C hC
+      congr 1
+      exact Finset.sum_congr rfl (hm C hC)
+    _ = (j : ℝ) * ∑ C ∈ coprimeMonics K j h,
+        ∑ B ∈ coprimeMonics K (n-j) h, ∑ l ∈ Finset.range (n+1),
+          (l : ℝ) * (mobius K C * w l C B) := by
+      simp only [Finset.sum_neg_distrib,mul_neg,neg_mul,neg_neg,Finset.mul_sum,
+        mul_assoc,mul_left_comm,mul_comm]
+    _ = (j : ℝ) * ∑ C ∈ coprimeMonics K j h,
+        ∑ l ∈ Finset.range (n+1), ∑ B ∈ coprimeMonics K (n-j) h,
+          (l : ℝ) * (mobius K C * w l C B) := by
+      congr 1
+      apply Finset.sum_congr rfl
+      intro C _
+      exact Finset.sum_comm
+    _ = (j : ℝ) * ∑ l ∈ Finset.range (n+1),
+        ∑ C ∈ coprimeMonics K j h, ∑ B ∈ coprimeMonics K (n-j) h,
+          (l : ℝ) * (mobius K C * w l C B) := by
+      congr 1
+      exact Finset.sum_comm
+    _ = ∑ l ∈ Finset.range (n+1), (j : ℝ) * (l : ℝ) *
+        ∑ C ∈ coprimeMonics K j h, ∑ B ∈ coprimeMonics K (n-j) h,
+          ∑ Q ∈ monics K (longSmallDegree n l),
+            ∑ Z ∈ monics K (n-longSmallDegree n l),
+              if h+B*C=Q*Z then mobius K C * longSecondWeight K n l Q Z else 0 := by
+      simp only [w,Finset.mul_sum,mul_ite,mul_zero,mul_assoc,mul_left_comm,mul_comm]
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro l _
+      rw [long_factor_exchange K n j (longSmallDegree n l) h
+        (fun _ Q C Z => mobius K C * longSecondWeight K n l Q Z)]
+
+/-- A total choice of the affine base point; the fallback branch
+is unreachable on the actual eligible B,Q pairs. -/
+def longBasePoint (B Q h : Polynomial K) : Polynomial K × Polynomial K := by
+  classical
+  exact if H : ∃ u v : Polynomial K, u ∈ residues K Q.natDegree ∧ Q*v-B*u=h then
+    (Classical.choose H, Classical.choose (Classical.choose_spec H))
+  else (0,0)
+
+theorem longBasePoint_spec (B Q h : Polynomial K) (hm : Q.Monic)
+    (hc : IsCoprime B Q) :
+    (longBasePoint K B Q h).1 ∈ residues K Q.natDegree ∧
+      Q*(longBasePoint K B Q h).2-B*(longBasePoint K B Q h).1=h := by
+  classical
+  have H := long_base_solution K B Q h hm hc
+  unfold longBasePoint
+  rw [dif_pos H]
+  exact Classical.choose_spec (Classical.choose_spec H)
+
+def longAffineWeight (n l : ℕ) (h B Q W : Polynomial K) : ℝ :=
+  let u := (longBasePoint K B Q h).1
+  let v := (longBasePoint K B Q h).2
+  if IsCoprime (u+Q*W) h then
+    mobius K (u+Q*W) * longSecondWeight K n l Q (v+B*W)
+  else 0
+
+/-- Every summand uses the actual affine polynomial and the
+correct branch's second Mobius weight. -/
+theorem longAffineWeight_abs (n l : ℕ) (h B Q W : Polynomial K) :
+    |longAffineWeight K n l h B Q W| ≤ 1 := by
+  classical
+  unfold longAffineWeight
+  dsimp only
+  split_ifs with hc
+  · rw [abs_mul]
+    have h₁ := mobius_abs_le_one K ((longBasePoint K B Q h).1+Q*W)
+    have h₂ : |longSecondWeight K n l Q ((longBasePoint K B Q h).2+B*W)| ≤ 1 := by
+      unfold longSecondWeight
+      split_ifs <;> exact mobius_abs_le_one K _
+    calc
+      _ ≤ 1 * 1 := mul_le_mul h₁ h₂ (abs_nonneg _) (by norm_num)
+      _ = _ := by norm_num
+  · simp
+
+/-- The actual long part as a finite sum over j,l,B,Q and the
+normalized derivative fibers of monic W. Only geometric analysis
+of these specific weights remains at the fiber interface. -/
+theorem longPart_actual_fibers (p n : ℕ) [CharP K p] (h : Polynomial K)
+    (hh : h.natDegree < n) :
+    longPart K n h =
+      ∑ j ∈ (Finset.range (n+1)).filter (fun j => cutoff n < j),
+        ∑ l ∈ Finset.range (n+1), (j : ℝ) * (l : ℝ) *
+          ∑ B ∈ coprimeMonics K (n-j) h,
+            ∑ Q ∈ (monics K (longSmallDegree n l)).filter
+              (fun Q => IsCoprime Q h ∧ IsCoprime B Q),
+              fieldSize K ^ fiberDim p (j-longSmallDegree n l) *
+                ∑ r ∈ derivativeValues K (j-longSmallDegree n l),
+                  (derivativeFiber K (j-longSmallDegree n l) r).sum
+                    (longAffineWeight K n l h B Q) /
+                    fieldSize K ^ fiberDim p (j-longSmallDegree n l) := by
+  classical
+  unfold longPart
+  apply Finset.sum_congr rfl
+  intro j hj
+  obtain ⟨hjr,hcut⟩ := Finset.mem_filter.mp hj
+  have hjn : j ≤ n := by have := Finset.mem_range.mp hjr; omega
+  rw [divisorTerm_factor_blocks K n j h hjn hh]
+  apply Finset.sum_congr rfl
+  intro l hl
+  have hln : l ≤ n := by have := Finset.mem_range.mp hl; omega
+  let k := longSmallDegree n l
+  have hk : k ≤ n/2 := longSmallDegree_le n l hln
+  have hkj : k < j := (long_case_degree n j k hjn hcut hk).1
+  congr 1
+  apply Finset.sum_congr rfl
+  intro B hB
+  apply Finset.sum_congr rfl
+  intro Q hQ
+  obtain ⟨hQm,hQh,hBQ⟩ := Finset.mem_filter.mp hQ
+  obtain ⟨hm,hd⟩ := (mem_monics_iff K k Q).mp hQm
+  have hb := longBasePoint_spec K B Q h hm hBQ
+  rw [hd] at hb
+  rw [long_coprime_affine_sum K n j k B Q h
+    (longBasePoint K B Q h).1 (longBasePoint K B Q h).2
+    (Finset.mem_filter.mp hB).1 hQm hb.1 hBQ hjn hkj hh hb.2
+    (fun C Z => mobius K C * longSecondWeight K n l Q Z)]
+  change (monics K (j-k)).sum (longAffineWeight K n l h B Q) = _
+  exact derivative_normalized_partition K p (j-k) (longAffineWeight K n l h B Q)
+
+#print axioms longSmallDegree_le
+#print axioms second_mangoldt_compact
+#print axioms divisorTerm_factor_blocks
+#print axioms longBasePoint_spec
+#print axioms longAffineWeight_abs
+#print axioms longPart_actual_fibers
+
+/-- The exact eligible B,Q indexing set, with the three source
+coprimality restrictions and no further deletions. -/
+def longEligiblePairs (n j k : ℕ) (h : Polynomial K) :
+    Finset (Polynomial K × Polynomial K) := by
+  classical
+  exact ((monics K (n-j)).product (monics K k)).filter (fun bq =>
+    IsCoprime bq.1 h ∧ IsCoprime bq.2 h ∧ IsCoprime bq.1 bq.2)
+
+theorem longEligiblePairs_card (n j k : ℕ) (h : Polynomial K)
+    (hj : j ≤ n) (hk : k ≤ j) :
+    (longEligiblePairs K n j k h).card ≤ Fintype.card K ^ (n-(j-k)) := by
+  classical
+  unfold longEligiblePairs
+  calc
+    _ ≤ ((monics K (n-j)).product (monics K k)).card :=
+      Finset.card_le_card (Finset.filter_subset _ _)
+    _ = _ := by
+      rw [Finset.card_product,monics_card,monics_card,← pow_add]
+      congr 1
+      omega
+
+/-- The (j,l) index set includes zero coefficients and the
+midpoint only once, and has at most 2*n^2 blocks. -/
+def longDegreeIndices (n : ℕ) : Finset (ℕ × ℕ) :=
+  ((Finset.range (n+1)).filter (fun j => cutoff n < j)).product
+    (Finset.range (n+1))
+
+theorem longDegreeIndices_card (n : ℕ) (hn : 0 < n) :
+    (longDegreeIndices n).card ≤ 2*n^2 := by
+  classical
+  unfold longDegreeIndices
+  rw [Finset.card_product,Finset.card_range]
+  have hs : ((Finset.range (n+1)).filter (fun j => cutoff n < j)) ⊆
+      (Finset.range (n+1)).erase 0 := by
+    intro j hj
+    obtain ⟨hr,hj⟩ := Finset.mem_filter.mp hj
+    exact Finset.mem_erase.mpr ⟨by omega,hr⟩
+  have hc := Finset.card_le_card hs
+  rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (by omega : 0 < n+1)),
+    Finset.card_range] at hc
+  calc
+    _ ≤ n*(n+1) := Nat.mul_le_mul_right _ (by omega)
+    _ ≤ n*(2*n) := Nat.mul_le_mul_left _ (by omega)
+    _ = _ := by ring
+
+theorem longDegreeIndices_weight (n j l : ℕ)
+    (hj : j ≤ n) (hl : l ≤ n) :
+    |(j : ℝ) * (l : ℝ)| ≤ (n : ℝ)^2 := by
+  rw [abs_of_nonneg (by positivity)]
+  calc
+    _ ≤ (n : ℝ) * (n : ℝ) :=
+      mul_le_mul (by exact_mod_cast hj) (by exact_mod_cast hl) (by positivity) (by positivity)
+    _ = _ := by ring
+
+#print axioms longEligiblePairs_card
+#print axioms longDegreeIndices_card
+#print axioms longDegreeIndices_weight
 
 end
 end TwinGoldFqt

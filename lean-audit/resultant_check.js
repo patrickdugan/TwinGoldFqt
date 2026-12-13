@@ -203,20 +203,24 @@ function outerFiberReplay() {
     const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
     const mu=f=>{const fs=factors(f,p);return fs.some(([,e])=>e>1)?0:sgn(fs.length);};
     const lambda=f=>{const fs=factors(f,p);return fs.length===1?fs[0][0].length-1:0;};
-    let terms=0,blocks=0,fibers=0,zero=0,midpoint=0;
+    let terms=0,blocks=0,fibers=0,zero=0,midpoint=0,longParts=0,pairCaps=0,weightCaps=0;
     for(let n=1;n<=maxN;n++) for(const h of [[1],[2],...(n>1?[[0,1],[1,1]]:[])]) {
+      let originalLong=0,assembledLong=0,indexCount=0;
       for(let j=Math.floor(101*n/200)+1;j<=n;j++) {
         let original=0,total=0;
         for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p))
           original-=j*mu(C)*lambda(add(h,mul(B,C,p),p));
         for(let l=0;l<=n;l++) {
           const k=Math.min(l,n-l),d=j-k,t=Math.ceil(d/p);
-          let direct=0,reordered=0;
+          let direct=0,reordered=0,eligible=0;
+          indexCount++;
+          if(!(k<=Math.floor(n/2) && d>0 && n<200*d && d<=n && j*l<=n*n))throw Error("degree block budget");
           for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p)) {
             const N=add(h,mul(B,C,p),p);
             for(const L of cache[l]) if(!rem(N,L,p).length) direct+=mu(C)*mu(L);
           }
           for(const B of cache[n-j]) if(cp(B,h,p)) for(const Q of cache[k]) if(cp(Q,h,p)&&cp(B,Q,p)) {
+            eligible++;
             const u=cache[k].map(f=>trim(f.slice(0,-1),p)).find(a=>!rem(add(h,mul(B,a,p),p),Q,p).length);
             if(u===undefined)throw Error("missing u");
             const v=quotient(add(h,mul(B,u,p),p),Q,p);
@@ -225,6 +229,8 @@ function outerFiberReplay() {
             for(const W of cache[d]) {
               const C=add(u,mul(Q,W,p),p),Z=add(v,mul(B,W,p),p);
               const w=cp(C,h,p)?mu(C)*mu(l<=Math.floor(n/2)?Q:Z):0;
+              if(Math.abs(w)>1)throw Error("affine weight budget");
+              weightCaps++;
               const key=deriv(W,p).join(",");
               const bin=bins.get(key)||{count:0,sum:0};
               bin.count++;bin.sum+=w;bins.set(key,bin);wsum+=w;
@@ -241,13 +247,19 @@ function outerFiberReplay() {
             reordered+=normalized;blocks++;
             if(2*l===n)midpoint++;
           }
+          if(eligible>p**(n-d))throw Error("degree block pair budget");
+          pairCaps++;
           requireEqual(reordered,direct,"outer factor exchange");
           total+=j*l*reordered;terms++;
         }
         requireEqual(total,original,"full long divisor degree");
+        originalLong+=original;assembledLong+=total;
       }
+      if(indexCount>2*n*n)throw Error("outer index budget");
+      requireEqual(assembledLong,originalLong,"full longPart");
+      longParts++;
     }
-    rows.push({p,terms,blocks,fibers,zero,midpoint});
+    rows.push({p,terms,blocks,fibers,zero,midpoint,longParts,pairCaps,weightCaps});
   }
   return rows;
 }
