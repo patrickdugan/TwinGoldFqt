@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 ALLOW = {"propext", "Classical.choice", "Quot.sound"}
-EXPECTED = re.compile(r"^#print axioms ([A-Za-z0-9_]+)\s*$", re.M)
+EXPECTED = re.compile(r"^#print axioms ([A-Za-z0-9_.]+)\s*$", re.M)
 REPORT = re.compile(
-    r"'(TwinGoldFqt\.[A-Za-z0-9_]+)' "
+    r"'(TwinGoldFqt\.[A-Za-z0-9_.]+)' "
     r"(?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])"
 )
 
