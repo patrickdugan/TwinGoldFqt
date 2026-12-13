@@ -26,3 +26,4 @@ import TwinGoldFqt.ResultantNormalization
 import TwinGoldFqt.MeanTail
 import TwinGoldFqt.PrimePairs
 import TwinGoldFqt.ShortTail
+import TwinGoldFqt.EulerTail
