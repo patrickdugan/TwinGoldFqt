@@ -23,3 +23,4 @@ import TwinGoldFqt.ArithmeticTail
 import TwinGoldFqt.PelletResultant
 import TwinGoldFqt.DivisorAssembly
 import TwinGoldFqt.ResultantNormalization
+import TwinGoldFqt.MeanTail

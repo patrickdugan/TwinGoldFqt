@@ -6,6 +6,7 @@ by convolution with the constant monic-count sequence. -/
 namespace TwinGoldFqt
 open UniqueFactorizationMonoid
 noncomputable section
+local attribute [instance] Classical.propDecidable
 variable (K : Type*) [Field K] [Fintype K]
 
 theorem sum_divisors_by_degree (n : ℕ) (f : Polynomial K)
@@ -116,7 +117,7 @@ theorem mobius_divisor_sum (f : Polynomial K) (hm : f.Monic) :
         simp [factorSupport]
       simp [hD]
     · have hn : (primeDivisors K f).Nonempty := by
-        by_contra hnot
+        by_contra! hnot
         have hempty := Finset.not_nonempty_iff_eq_empty.mp hnot
         have hF := factor_product K f
         rw [hm.leadingCoeff,map_one,one_mul,factorSupport_eq_primeDivisors K f hf,
@@ -209,11 +210,10 @@ theorem monics_zero_eq_one : monics K 0 = {1} := by
   rw [mem_monics_iff,Finset.mem_singleton]
   constructor
   · rintro ⟨hm,hd⟩
-    exact hm.eq_one_of_isUnit (by
-      obtain ⟨a,ha⟩ := Polynomial.natDegree_eq_zero.mp hd
-      rw [ha] at hm ⊢
-      have h : a = 1 := by simpa [Polynomial.Monic] using hm
-      simp [h])
+    obtain ⟨a,ha⟩ := Polynomial.natDegree_eq_zero.mp hd
+    rw [← ha] at hm ⊢
+    have h : a = 1 := by simpa [Polynomial.Monic] using hm
+    simp [h]
   · rintro rfl
     simp
 
