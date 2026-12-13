@@ -132,7 +132,7 @@ theorem eulerBox_sum_exact (h : Polynomial K) (T : Finset (Polynomial K)) (N : �
     _ = ∏ P : ↥T, ∑ e ∈ Finset.range (N+1), hPowerWeight K h P.val t e := by
       apply Finset.prod_congr rfl
       intro P _
-      exact Fin.sum_univ_eq_sum_range _ _
+      exact Fin.sum_univ_eq_sum_range (fun e : ℕ => hPowerWeight K h P.val t e) (N+1)
     _ = _ := Finset.prod_coe_sort T _
 
 /-- A box covering all primes through M and all exponents through N
@@ -213,7 +213,7 @@ theorem eulerBox_tail (h : Polynomial K) (hh : h ≠ 0) (hq : 4 ≤ fieldSize K)
   have ht2 : (fieldSize K)⁻¹=t*t := by
     calc
       _ = (fieldSize K*t*t)*(fieldSize K)⁻¹ := by rw [hc,one_mul]
-      _ = _ := by field_simp [hq0.ne']
+      _ = _ := by field_simp [hq0.ne'] <;> ring
   have hsub : L ⊆ S := euler_low_degree_subset_box K T M N hMN hcover
   have hm : ∀ f ∈ S, f.Monic := fun f hf =>
     eulerBox_member_monic K T N (fun P hP => (hT P hP).1) f hf
@@ -224,7 +224,7 @@ theorem eulerBox_tail (h : Polynomial K) (hh : h ≠ 0) (hq : 4 ≤ fieldSize K)
     apply hl
     exact Finset.mem_biUnion.mpr ⟨f.natDegree,Finset.mem_range.mpr hn,
       (mem_monics_iff K _ _).mpr ⟨hm f hs,rfl⟩⟩
-  have hpoint : ∀ f ∈ S\L, |w f| ≤ |eulerHWeight K h f*t^f.natDegree|*t^(M+1) := by
+  have hpoint : ∀ f ∈ S\L, |w f| ≤ |eulerHWeight K h f*t^f.natDegree| * t^(M+1) := by
     intro f hf
     have hp : t^f.natDegree ≤ t^(M+1) := by
       obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le (hdeg f hf)
@@ -244,7 +244,7 @@ theorem eulerBox_tail (h : Polynomial K) (hh : h ≠ 0) (hq : 4 ≤ fieldSize K)
   rw [he]
   calc
     _ ≤ ∑ f ∈ S\L, |w f| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ f ∈ S\L, |eulerHWeight K h f*t^f.natDegree|*t^(M+1) :=
+    _ ≤ ∑ f ∈ S\L, |eulerHWeight K h f*t^f.natDegree| * t^(M+1) :=
       Finset.sum_le_sum hpoint
     _ = (∑ f ∈ S\L, |eulerHWeight K h f*t^f.natDegree|)*t^(M+1) := by
       rw [Finset.sum_mul]

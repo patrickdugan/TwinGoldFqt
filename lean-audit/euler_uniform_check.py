@@ -69,3 +69,55 @@ def run(q, N):
 if __name__ == '__main__':
     print(run(5,4))
     print(run(7,3))
+
+
+
+def signed_box_check(q, M, N):
+    # M=1 keeps exact independent exponent enumeration small.
+    primes = list(monics(q, 1))
+    assert M <= 1 <= N
+    t = F(1, 2)
+    tau = 1/(q*t)
+    targets = [(1,), (0,1), (0,0,1), (0,1,1), (1,0,1)]
+    checks = 0
+    for h in targets:
+        polynomials = {}
+        for es in product(range(N+1), repeat=len(primes)):
+            f = (1,)
+            c = F(1)
+            for p, e in zip(primes, es):
+                for _ in range(e):
+                    f = mul(q,f,p)
+                if e and not divides(q,p,h):
+                    c *= -F(1,q-1)
+            assert f not in polynomials
+            polynomials[f] = c
+        checks += 1
+        assert len(polynomials) == (N+1)**len(primes)
+        checks += 1
+        low = {f for j in range(M+1) for f in monics(q,j)}
+        assert low <= polynomials.keys()
+        checks += 1
+        box_signed = sum(c*F(1,q)**(len(f)-1) for f,c in polynomials.items())
+        prod_signed = F(1)
+        prod_mass = F(1)
+        for p in primes:
+            c = F(1) if divides(q,p,h) else -F(1,q-1)
+            prod_signed *= 1+c*sum((F(1,q)**e for e in range(1,N+1)),F(0))
+            prod_mass *= 1+abs(c)*sum((t**e for e in range(1,N+1)),F(0))
+        assert box_signed == prod_signed
+        checks += 1
+        mass = sum(abs(c)*t**(len(f)-1) for f,c in polynomials.items())
+        assert mass == prod_mass
+        checks += 1
+        low_signed = sum(polynomials[f]*F(1,q)**(len(f)-1) for f in low)
+        assert abs(box_signed-low_signed) <= tau**(M+1)*mass
+        checks += 1
+    return dict(q=q,M=M,N=N,box=(N+1)**len(primes),targets=len(targets),checks=checks)
+
+
+if __name__ == '__main__':
+    print(signed_box_check(5,1,1))
+    print(signed_box_check(5,1,2))
+    print(signed_box_check(7,1,1))
+    print(signed_box_check(7,1,2))
