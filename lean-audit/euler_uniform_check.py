@@ -71,7 +71,6 @@ if __name__ == '__main__':
     print(run(7,3))
 
 
-
 def signed_box_check(q, M, N):
     # M=1 keeps exact independent exponent enumeration small.
     primes = list(monics(q, 1))
