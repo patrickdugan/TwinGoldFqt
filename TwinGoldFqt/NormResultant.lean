@@ -99,7 +99,8 @@ theorem normResultant_repeated_factor (f : Polynomial K) (hf : f.Monic)
       exact ((hP.2.irreducible.isCoprime_or_dvd f.derivative).resolve_right (hnot P hm)).pow_left
     have he := factor_product K f
     rw [hf.leadingCoeff,map_one,one_mul] at he
-    exact he ▸ hcop
+    rw [he] at hcop
+    exact hcop
   obtain ⟨P,hP,hd⟩ := hD
   obtain ⟨hm,hi,hdiv⟩ := primeDivisor_properties K f P hP
   exact normResultant_zero_of_common_prime K f f.derivative P hf.ne_zero hm hi hdiv hd
@@ -118,8 +119,8 @@ variable (L : Type*) [Field L] [Fintype L] [DecidableEq L]
 theorem smallInt_cast_inj (hodd : ringChar L ≠ 2) (a b : ℤ)
     (ha : |a| ≤ 1) (hb : |b| ≤ 1) (he : (a : L) = (b : L)) :
     a=b := by
-  have ha' := abs_le.mp ha
-  have hb' := abs_le.mp hb
+  obtain ⟨hal,hau⟩ := abs_le.mp ha
+  obtain ⟨hbl,hbu⟩ := abs_le.mp hb
   have hne := Ring.neg_one_ne_one_of_char_ne_two hodd
   interval_cases a <;> interval_cases b <;> norm_num at he ⊢ <;> tauto
 
@@ -132,8 +133,13 @@ theorem norm_character_exponent (q Q : ℕ)
   have he := Nat.div_mul_cancel hd
   have hq' : q-1=2*(q/2) := by omega
   have hQ' : Q-1=2*(Q/2) := by omega
-  rw [hq',hQ'] at he
-  nlinarith
+  have h2 : 2 * (((Q-1)/(q-1))*(q/2)) = 2*(Q/2) := by
+    calc
+      _ = ((Q-1)/(q-1)) * (2*(q/2)) := by ring
+      _ = ((Q-1)/(q-1)) * (q-1) := congrArg (fun z : ℕ => ((Q-1)/(q-1))*z) hq'.symm
+      _ = Q-1 := he
+      _ = _ := hQ'
+  omega
 
 section NormCharacter
 variable (L : Type*) [Field L] [Fintype L] [DecidableEq L] [Algebra K L]
