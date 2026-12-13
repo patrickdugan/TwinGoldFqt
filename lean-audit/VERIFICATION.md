@@ -265,3 +265,7 @@ F_5: 19500 coprime Wronskians, 0 vanishing; PASS
 ```
 
 Quadratic extension fields use explicit nonsquare moduli, so the tests cover the residue-field identities beyond prime fields. The counts test the exact local character sum and parity identities and the zero-Wronskian implication. These are finite arithmetic tests, not a check of the large-field analytic hypothesis.
+
+## First local means build
+
+Commit 2bcc9f3239bc424f592ec3267294d2ffd3925035, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49131189541. Twelve of fifteen LocalMeans reports had standard axioms only, including the single-root, punctured, two-root and normalized local means and the canonical product bound. The three others had recovery sorryAx due to the inferred zero degree type in omega and missing Decidable instances in the puncture statements. The divisorIndicator definition and an explicit natDegree=0 proof repair these sites. Consult the new CI for the repaired status.

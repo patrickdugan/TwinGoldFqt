@@ -187,8 +187,8 @@ theorem zero_wronskian_mobius (f B : Polynomial K)
     rw [hz] at hcop
     have hu := isCoprime_zero_right.mp hcop
     have hu' := Polynomial.isUnit_iff_degree_eq_zero.mp hu
-    have hzero := Polynomial.natDegree_eq_of_degree_eq_some hu'
-    omega
+    have hzero : f.natDegree = 0 := Polynomial.natDegree_eq_of_degree_eq_some hu'
+    exact (Nat.ne_of_gt hf) hzero
   unfold mobius
   simp [hsf]
 
@@ -264,7 +264,7 @@ theorem puncture_degree_budget (D1 D2 h : Polynomial K)
   have hb (g : Polynomial K) (hg : g ≠ 0) :
       (∑ P ∈ S, divisorIndicator K g P * P.natDegree) ≤
         g.natDegree := by
-    have he : (∑ P ∈ S, (if P ∈ primeDivisors K g then 1 else 0) * P.natDegree) =
+    have he : (∑ P ∈ S, divisorIndicator K g P * P.natDegree) =
         (S.filter (fun P => P ∈ primeDivisors K g)).sum (fun P => P.natDegree) := by
       rw [Finset.sum_filter]
       apply Finset.sum_congr rfl
