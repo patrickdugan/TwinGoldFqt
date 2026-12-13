@@ -803,7 +803,7 @@ theorem longExpansion_of_actual_input (p : ℕ) [CharP K p] (hp : 3 ≤ p)
       _ = I.sum G := longEnum_sum I G
       _ = _ := by
         dsimp [I,longDegreeIndices]
-        rw [Finset.product_eq_sprod,Finset.sum_product]
+        rw [Finset.sum_product]
         apply Finset.sum_congr rfl
         intro j _
         apply Finset.sum_congr rfl
