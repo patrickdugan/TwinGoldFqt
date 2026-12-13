@@ -12,3 +12,4 @@ import TwinGoldFqt.LongDivisor
 import TwinGoldFqt.DerivativeFibers
 import TwinGoldFqt.SquareCongruence
 import TwinGoldFqt.SmallFactors
+import TwinGoldFqt.CRTCounting

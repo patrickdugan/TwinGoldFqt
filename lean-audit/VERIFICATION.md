@@ -137,3 +137,7 @@ BinomialTail: 3 audited declarations, standard axioms only
 LongDivisor: 11 audited declarations, standard axioms only
 PASS: 62 axiom reports
 ```
+
+## Derivative and square congruence extension (partial)
+
+Commit efc75dd96cdf5a793eb8edc61c5149c25f2f5af7, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49126227333. DerivativeFibers and SquareCongruence both built: seven plus three standard-only axiom reports. SmallFactors failed at the explicit finset argument to filter_card_add_filter_neg_card_eq_card, with three recovery sorryAx reports. Its smallMonics_card_le report was clean. Commit 168e2512c282aa71e957826ef36f7d12f92bf397 fixes the implicit argument. The 62-report baseline remains fully verified.
