@@ -138,8 +138,9 @@ theorem pellet_sameCycle_iff (f : Polynomial K) (x y : f.rootSet L) :
     obtain ⟨m,hm⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow K L).2 g
     have he : ((pelletFrobeniusPerm K L f)^m.val) x = y := by
       apply Subtype.ext
-      rw [pellet_frob_perm_pow K L f m.val x,hm]
-      exact hg
+      rw [pellet_frob_perm_pow K L f m.val x]
+      change (FiniteField.frobeniusAlgEquivOfAlgebraic K L ^ m.val) = g at hm
+      exact (congrArg (fun a : L ≃ₐ[K] L => a x.val) hm).trans hg
     exact ⟨(m.val : ℤ),by simpa only [zpow_natCast] using he⟩
 
 theorem pellet_root_minpoly_mem (f : Polynomial K) (hf : f ≠ 0)
