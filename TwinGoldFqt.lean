@@ -37,3 +37,4 @@ import TwinGoldFqt.GoldbachTransport
 import TwinGoldFqt.NormResultant
 import TwinGoldFqt.NormRootBridge
 import TwinGoldFqt.NormRootProduct
+import TwinGoldFqt.PelletLocalTransport
