@@ -141,3 +141,40 @@ PASS: 62 axiom reports
 ## Derivative and square congruence extension (partial)
 
 Commit efc75dd96cdf5a793eb8edc61c5149c25f2f5af7, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49126227333. DerivativeFibers and SquareCongruence both built: seven plus three standard-only axiom reports. SmallFactors failed at the explicit finset argument to filter_card_add_filter_neg_card_eq_card, with three recovery sorryAx reports. Its smallMonics_card_le report was clean. Commit 168e2512c282aa71e957826ef36f7d12f92bf397 fixes the implicit argument. The 62-report baseline remains fully verified.
+
+## Complete 76-report arithmetic baseline
+
+Commit 168e2512c282aa71e957826ef36f7d12f92bf397, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49126933451. Full build and separate axiom rechecks passed.
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+TraceInterfaces: 8 audited declarations, standard axioms only
+BinomialTail: 3 audited declarations, standard axioms only
+LongDivisor: 11 audited declarations, standard axioms only
+DerivativeFibers: 7 audited declarations, standard axioms only
+SquareCongruence: 3 audited declarations, standard axioms only
+SmallFactors: 4 audited declarations, standard axioms only
+PASS: 76 axiom reports
+```
+
+## First CRT build (partial)
+
+Commit dd5f2a052c2d54af6d3558e31e75371d85ec5aa8, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49127084254. Two CRTCounting statements had clean axiom reports; six had recovery sorryAx. Errors involved dependent rewriting of Q and the cardinality of product finsets. The follow-up replaces dependent rewrites by equality calc blocks and uses the notation of the card_product theorem. These repairs and DegreeBins require a new successful build.
+
+## Independent arithmetic enumeration
+
+Local pure-Python run, using crt_check.py (Git blob 580fe0b6b2832cacfdc644eb195dfe6250c1e91c, SHA256 6cfee19eea21ece95f3f642ca1276fc8c3cefca38eecc8ab0e46728ccf24f6fc):
+
+```text
+sign congruences: 96 cases, 1968 nonempty classes, 9160 solutions; PASS
+derivative and fixed-A counts: 96 cases, 2136 derivatives, 2129 nonzero D, 1843 part bins; PASS
+```
+
+This independent enumeration uses only prime fields of orders 3 and 5 and small polynomials, deliberately outside the large-q hypothesis. It checks the arithmetic identities, sign-code injection and finite bounds. It is not a replacement for the general proof or a verification of the analytic estimates.

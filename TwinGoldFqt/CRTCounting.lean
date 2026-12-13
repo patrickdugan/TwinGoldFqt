@@ -24,8 +24,10 @@ structure PrimePowerFactorization (Q : Polynomial K) where
 
 theorem primePower_dvd (Q : Polynomial K) (F : PrimePowerFactorization K Q)
     (P : Polynomial K) (hP : P ∈ F.primes) : P ^ F.exponent P ∣ Q := by
-  rw [← F.product_eq]
-  exact Finset.dvd_prod_of_mem (fun P => P ^ F.exponent P) hP
+  calc
+    P ^ F.exponent P ∣ ∏ R ∈ F.primes, R ^ F.exponent R :=
+      Finset.dvd_prod_of_mem (fun P => P ^ F.exponent P) hP
+    _ = Q := F.product_eq
 
 theorem primePower_primes_subset (Q : Polynomial K) (hQ : Q ≠ 0)
     (F : PrimePowerFactorization K Q) : F.primes ⊆ primeDivisors K Q := by
@@ -72,7 +74,11 @@ theorem local_sign_of_congruences (Q C V Y Y0 : Polynomial K)
   have hdiv : P ^ (2 * F.exponent P) ∣ Q ^ 2 := by
     obtain ⟨U, hU⟩ := primePower_dvd K Q F P hP
     refine ⟨U ^ 2, ?_⟩
-    rw [hU, mul_pow, show 2 * F.exponent P = F.exponent P * 2 by omega, pow_mul]
+    calc
+      Q ^ 2 = (P ^ F.exponent P * U) ^ 2 :=
+        congrArg (fun x : Polynomial K => x ^ 2) hU
+      _ = P ^ (2 * F.exponent P) * U ^ 2 := by
+        rw [mul_pow, show 2 * F.exponent P = F.exponent P * 2 by omega, pow_mul]
   have hdiff : Q ^ 2 ∣ C * (Y ^ 2 - Y0 ^ 2) := by
     convert dvd_sub hY hY0 using 1 <;> ring
   exact square_congruence_sign P C Y Y0 hp hsq (F.exponent P)
@@ -120,7 +126,7 @@ theorem quadratic_congruence_count (Q C V : Polynomial K)
   by_cases hs : S.Nonempty
   · obtain ⟨Y0,h0⟩ := hs
     let T : Finset ((F.primes → Bool) × Polynomial K) :=
-      Finset.univ.product (residues K (d/2+1))
+      Finset.univ ×ˢ residues K (d/2+1)
     let enc : Polynomial K → ((F.primes → Bool) × Polynomial K) :=
       fun Y => (signCode K Q F Y0 Y, Y /ₘ Q)
     have hm : ∀ Y ∈ S, enc Y ∈ T := by
@@ -191,7 +197,7 @@ theorem fixed_A_count (Q H A V : Polynomial K) (hQ : Q.Monic)
       (2^(primeDivisors K Q).card * Fintype.card K^(d/2+1)) := by
   classical
   let T : Finset (K × Finset (Polynomial K)) :=
-    Finset.univ.product (primeDivisors K H).powerset
+    Finset.univ ×ˢ (primeDivisors K H).powerset
   let f : Polynomial K → K × Finset (Polynomial K) := fun r => (D.scalar r,D.exceptional r)
   let N := 2^(primeDivisors K Q).card * Fintype.card K^(d/2+1)
   have hm : ∀ r ∈ S, f r ∈ T := by
