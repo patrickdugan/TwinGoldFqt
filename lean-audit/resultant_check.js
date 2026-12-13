@@ -454,3 +454,82 @@ function goldbachDivisorReplay() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachDivisorReplay:goldbachDivisorReplay()}));
+
+// Signed exponent boxes, local geometric sums and Abel telescoping.
+function eulerBoxReplay() {
+  function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a;}
+  function rat(a,b=1n){if(!b)throw Error("zero denominator");if(b<0n){a=-a;b=-b;}let g=gcd(a,b);return [a/g,b/g];}
+  function plus([a,b],[c,d]){return rat(a*d+b*c,b*d);}
+  function times([a,b],[c,d]){return rat(a*c,b*d);}
+  function minus(a,b){return plus(a,[-b[0],b[1]]);}
+  function abs([a,b]){return [a<0n?-a:a,b];}
+  function le([a,b],[c,d]){return a*d<=b*c;}
+  function eq(a,b,tag){requireEqual(a.join("/"),b.join("/"),tag);}
+  const rows=[];
+  for(const p of [3,5,7,11]){
+    const ps=[...monics(1,p)].slice(0,3);
+    ps.push(...[...monics(2,p)].filter(f=>factors(f,p).length===1&&factors(f,p)[0][1]===1).slice(0,2));
+    let boxes=0,points=0,localBounds=0,abel=0;
+    for(const h of [[1],ps[0],mul(ps[0],ps[1],p),mul(ps[0],ps[3],p)]) {
+      for(let N=0;N<=3;N++){
+        let signed=rat(1n),absolute=rat(1n),major=rat(1n);
+        const local=(P,e,t)=>{
+          if(!e)return rat(1n);
+          let d=P.length-1,Q=BigInt(p)**BigInt(d);
+          let b=rem(h,P,p).length?rat(-1n,Q-1n):rat(1n);
+          return times(b,rat(t[0]**BigInt(e*d),t[1]**BigInt(e*d)));
+        };
+        for(const P of ps){
+          let sum=rat(0n),as=rat(0n);
+          for(let e=0;e<=N;e++){
+            sum=plus(sum,local(P,e,rat(1n,BigInt(p))));
+            as=plus(as,abs(local(P,e,rat(1n,2n))));
+          }
+          signed=times(signed,sum);absolute=times(absolute,as);
+          const d=P.length-1,Q=BigInt(p)**BigInt(d);
+          const b=rem(h,P,p).length?plus(rat(1n),rat(4n,(2n*BigInt(p))**BigInt(d))):rat(2n);
+          if(!le(as,b))throw Error("local Euler majorant");
+          major=times(major,b);localBounds++;
+          let localExact=plus(rat(1n),times(rem(h,P,p).length?rat(-1n,Q-1n):rat(1n),rat(1n,Q-1n)));
+          let singular=rem(h,P,p).length?minus(rat(1n),rat(1n,(Q-1n)**2n)):rat(Q,Q-1n);
+          eq(localExact,singular,"local singular factor");
+        }
+        const seen=new Set();let actual=rat(0n),actualAbs=rat(0n);
+        function visit(i,f){
+          if(i===ps.length){
+            let key=f.join(",");
+            if(seen.has(key))throw Error("box not injective");seen.add(key);
+            let a=rat(1n);
+            for(const [P] of factors(f,p))if(rem(h,P,p).length)
+              a=times(a,rat(-1n,BigInt(p)**BigInt(P.length-1)-1n));
+            const d=f.length-1;
+            actual=plus(actual,times(a,rat(1n,BigInt(p)**BigInt(d))));
+            actualAbs=plus(actualAbs,abs(times(a,rat(1n,2n**BigInt(d)))));
+            return;
+          }
+          let g=f;
+          for(let e=0;e<=N;e++){visit(i+1,g);g=mul(g,ps[i],p);}
+        }
+        visit(0,[1]);
+        eq(actual,signed,"signed Euler box");
+        eq(actualAbs,absolute,"absolute Euler box");
+        if(!le(actualAbs,major))throw Error("box majorant");
+        boxes++;points+=seen.size;
+      }
+      const a=Array.from({length:7},()=>rat(0n));a[0]=rat(1n);
+      for(const P of ps)if(rem(h,P,p).length){
+        const d=P.length-1,w=rat(-1n,BigInt(p)**BigInt(d)-1n);
+        for(let j=6;j>=d;j--)a[j]=plus(a[j],times(w,a[j-d]));
+      }
+      let H=rat(0n),sumH=rat(0n),weighted=rat(0n);
+      for(let j=0;j<=6;j++){
+        H=plus(H,a[j]);weighted=plus(weighted,times(rat(BigInt(j)),a[j]));
+        eq(weighted,minus(times(rat(BigInt(j)),H),sumH),"Abel telescoping");
+        sumH=plus(sumH,H);abel++;
+      }
+    }
+    rows.push({p,boxes,points,localBounds,abel});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({eulerBoxReplay:eulerBoxReplay()}));
