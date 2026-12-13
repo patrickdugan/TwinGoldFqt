@@ -37,3 +37,4 @@ import TwinGoldFqt.GoldbachTransport
 import TwinGoldFqt.NormResultant
 import TwinGoldFqt.EulerMajorant
 import TwinGoldFqt.EulerDecay
+import TwinGoldFqt.EulerBoxes
