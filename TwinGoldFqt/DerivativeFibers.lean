@@ -53,12 +53,15 @@ def derivativeKernel (d : ℕ) : Finset (Polynomial K) := by
   classical
   exact (residues K d).filter (fun f => Polynomial.derivative f = 0)
 
+def expandedResidues (p d : ℕ) : Finset (Polynomial K) := by
+  classical
+  exact (residues K (fiberDim p d)).image (Polynomial.expand K p)
+
 theorem derivative_kernel_image (p d : ℕ) [CharP K p] (hp : 0 < p) :
-    derivativeKernel K d =
-      (residues K (fiberDim p d)).image (Polynomial.expand K p) := by
+    derivativeKernel K d = expandedResidues K p d := by
   classical
   ext f
-  unfold derivativeKernel
+  unfold derivativeKernel expandedResidues
   rw [Finset.mem_filter, Finset.mem_image]
   constructor
   · rintro ⟨hf, hz⟩
@@ -84,7 +87,7 @@ theorem derivative_kernel_image (p d : ℕ) [CharP K p] (hp : 0 < p) :
 theorem derivative_kernel_card (p d : ℕ) [CharP K p] (hp : 0 < p) :
     (derivativeKernel K d).card = Fintype.card K ^ fiberDim p d := by
   classical
-  rw [derivative_kernel_image K p d hp, Finset.card_image_of_injective _
+  rw [derivative_kernel_image K p d hp, expandedResidues, Finset.card_image_of_injective _
     (Polynomial.expand_injective hp), residues_card]
 
 theorem residues_add (d : ℕ) (a b : Polynomial K)
@@ -130,14 +133,17 @@ def derivativeValues (d : ℕ) : Finset (Polynomial K) := by
   classical
   exact (monics K d).image Polynomial.derivative
 
+def translatedKernel (d : ℕ) (f : Polynomial K) : Finset (Polynomial K) := by
+  classical
+  exact (derivativeKernel K d).image (fun a => f + a)
+
 /-- Every nonempty fiber is a translate of the actual kernel. -/
 theorem derivative_fiber_translate (d : ℕ) (f : Polynomial K)
     (hf : f ∈ monics K d) :
-    derivativeFiber K d (Polynomial.derivative f) =
-      (derivativeKernel K d).image (fun a => f + a) := by
+    derivativeFiber K d (Polynomial.derivative f) = translatedKernel K d f := by
   classical
   ext g
-  unfold derivativeFiber derivativeKernel
+  unfold derivativeFiber translatedKernel derivativeKernel
   rw [Finset.mem_filter, Finset.mem_image]
   constructor
   · rintro ⟨hg, hd⟩
@@ -153,7 +159,7 @@ theorem derivative_fiber_card (p d : ℕ) [CharP K p] (hp : 0 < p)
   classical
   unfold derivativeValues at hr
   obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hr
-  rw [derivative_fiber_translate K d f hf, Finset.card_image_of_injective]
+  rw [derivative_fiber_translate K d f hf, translatedKernel, Finset.card_image_of_injective]
   · exact derivative_kernel_card K p d hp
   · intro a b h
     exact add_left_cancel h
