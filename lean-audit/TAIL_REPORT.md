@@ -1,0 +1,53 @@
+# Tail audit and submission gate
+
+Source is the six-page PDF in upstream git blob 4a61c812473e5639a8a7a91c7c482e97a6eceb21. The original manuscript is unchanged. This iteration decoded the exact pinned PDF content streams for pages 1–4; the preceding iteration inspected pages 5–6. The public PDF render endpoints were unavailable during this turn. Earlier rendered-page checks are recorded in README.md. This is a conditional proof companion and remains a draft. Do not describe the original theorem as formally verified.
+
+## Verified frontier and pending integration
+
+- d367c5c6febc2526633a62bc5d3f42463a22672f: run 49138996442 passed (182 reports).
+- d0fe82dd4e3baa5b2afa5dcef9441cc6d7fd0482: run 49139093718 passed (191 reports, standard Lean axioms only).
+- 2d601fcd5f380b0e762a391a33a65694c8d3f1b1: run 49140251005 failed in ShortTail; the compiler built all of ResultantNormalization, DivisorAssembly, MeanTail and PrimePairs, with 37 additional clean axiom reports. Four of five ShortTail declarations printed clean dependencies. These are partial build results, not an all-green job.
+- 120221a820a0eda3c5cd20c76c1b7e3f74b003f6: run 49140504800 repaired the initial ShortTail failures but still failed at rewriting the top-level lambda in the uniform estimate.
+- a2de768fb1c491f44c5ab4e53503484ab46d2f47: repaired that rewrite, includes EulerTail and LongReindex. Full current CI and axiom audit are required before any updated verification count.
+
+Use the most recent successful run, rather than the number of scheduled reports, for external claims.
+
+## Page/dependency ledger
+
+| Location | Source-faithful arithmetic or analytic step | Verified or pending dependency |
+|---|---|---|
+| 1, equation (1) | Squarefree divisor subset cancellation gives the exact Mobius-log identity; nonzero joint prime-power weights imply coprimality to h. | ArithmeticTail, full green at 182. |
+| 1, equation (1) and split | Reindex by actual monic C,B of complementary degrees, with both coprime to h. | DivisorAssembly clean in partial build; correlation_divisor_sum and correlation_split. |
+| 1–2, short range | C of degree j and coprime to h parametrizes the progression exactly. Removing B not coprime to h costs at most deg h in Lambda mass. | ArithmeticTail; MeanTail clean, dropped_weight_bound clean in partial build. ShortTail final assembly needs full green. |
+| 2, Euler series | Euler coefficients are sums of mu(C)/phi(C) over actual coprime monics. EulerCoefficientInput explicitly exposes derivative identity and weighted absolute convergence/norm. | EulerTail attempts to prove uniform saving 1/16 from those coefficient facts; construction of the facts remains open in Lean. See independent derivation below. |
+| 2–3, Proposition 1 | Mean of Lambda over all monics equals q^n; omitting nonunits subtracts the actual prime-power weight. Exact progression mean follows by unique remainder. | MeanTail clean in partial build, meanIdentityInput_proved. |
+| 2–3, Proposition 1 | Pole support, grouped exponential traces, uniform rate with delta = log_q(sqrt(q)/(600ep))/2. | Pole, Progression, PropositionOne and TraceInterfaces passed. Actual root-cover/unit-group geometry remains input (base extension traces, boundary invariance, low weights, Leray/Betti). |
+| 4, Lemmas 1–2 | Pascal recurrence and binomial sum, scalar-commutation consequence. | Bounds passed. Kummer generation, localization, smooth generic section, specialization, inertia, and actual spectral sequence construction are absent. |
+| 4–5, Proposition 2 | C=u+QW and Z=v+BW, Qv-Bu=h, k<j, deg W=j-k, fixed coprime B,Q. | LongReindex attempts Bezout base solution, uniqueness, degree and exact congruence sum. Full second Lambda expansion, case split and all-block witness still need proof. |
+| 5, Pellet/resultants | Root products, resultant sign swap, Wronskian identity, Frobenius Vandermonde cast identity. | PelletResultant fully green (191). Root enumeration, descent to K, Frobenius permutation cycle count, discriminant identification, and repeated-root Pellet branch remain to be connected. |
+| 5, fixed derivative | Actual affine character normalization over quotient residue fields; nonmonic resultant factors tracked separately. | ResultantNormalization clean in partial build. Named classical resultant laws and Pellet identity remain explicit hypotheses. |
+| 5–6, Lemma 3 and derivative fibers | Finite field quotient construction, local means, puncture upper budget, CRT complete average, kernel and exact fiber count, actual canonical squarefree factorization, CRT fixed-A count. | Modules through CompleteProduct passed (162). Relating restricted fiber average to complete product requires real geometric comparison; mod-two lifting and Frobenius weights still missing. |
+| 6, Proposition 2 | Explicit normalized trace tail, degree-bin estimate, exponent savings and n^4 assembly from valid LongBlock records. | LongDivisor passed, conditional on LongExpansionInput. No actual family of LongBlock records is constructed for longPart. |
+| 6, conclusion | Proper-power count and uniform weighted-to-unweighted error; Goldbach monic partner and involution. | PrimePairs clean in partial build. Goldbach needs the slope -1 correlation variant and its separate arithmetic/geometric transport. Fixed-shift twin result alone does not imply it. |
+| Integrated conclusion | Explicit common c and proof calls for mean, split, short error, absorption and prime powers. | EulerTail.prime_pairs_from_geometric_and_euler is proposed; depends on all trace inputs, LongExpansionInput, and EulerCoefficientInput. No claim of unconditional completion. |
+
+## Independent mathematical Euler derivation (not yet a Lean proof)
+
+For q above the manuscript threshold and h nonzero, put Q_P=q^deg(P), m=deg(P), R=sqrt(q). Squarefree divisor factorization and the CRT unit count give phi(C)=prod_{P|C}(Q_P-1). Thus the formal Euler coefficients a_j are exactly eulerCoeff h j, and
+A_h(z)=prod_{P not dividing h}(1-z^m/(Q_P-1))=(1-z)H_h(z).
+The last equality uses the zeta series for monic polynomials, sum q^j (z/q)^j=1/(1-z), and unique factorization. In the weighted absolute coefficient algebra at radius R, the regular factor of H is
+(1-z^m/(Q_P-1))/(1-z^m/Q_P)
+=1-z^m/[Q_P(Q_P-1)] * sum_{ell>=0}(z^m/Q_P)^ell.
+Its distance to 1 in that norm is R^m/[Q_P(Q_P-1)(1-(R/q)^m)] <= C_q q^(-3m/2). At most q^m primes have degree m, so the sum of the distances over all primes is bounded by C_q sum_{m>=1} q^(-m/2). The factor of H for P|h is 1/(1-z^m/Q_P), of norm <=2 because q>=4. Consequently the product converges in the coefficient algebra and ||H_h||_R <= C_q 2^omega(h). This follows from completeness and submultiplicativity; partial product differences are bounded by a uniform product norm times exp(sum of remaining distances)-1. The exceptional set is finite. By the already formalized SmallFactors estimate, for any eta>0 this bound is <=C_{q,eta} q^(eta n), uniformly for deg h<n. Multiplication by 1-z costs a factor 1+R. Since sup_j j q^(-j/4) is finite, sum_j j|a_j|q^(j/4) <= C_{q,eta} q^(eta n). Take eta=1/32.
+
+At z=1, each regular H factor equals 1-1/(Q_P-1)^2 and each exceptional H factor equals 1/(1-1/Q_P). The regular positive product converges to a positive value (summable deviations and factors bounded away from zero). The singular series is therefore the actual convergent product, with a positive uniform lower bound. Differentiation of A_h=(1-z)H_h at 1 gives sum j a_j=-H_h(1)=-S(h). The absolute coefficient norm just proved justifies differentiating there. The uniform derivative tail with k=floor(101n/200)+1 is bounded by C q^(n/32-k/4); multiplying by q^n gives at most C q^(15n/16), since k>=n/2. This is the numerical tail in EulerTail.
+
+Lean still needs the actual totient/CRT unit equivalence, the finite coefficient identity, convergence in the weighted coefficient algebra and derivative/product evaluation. The mathematical argument above cannot be counted as the proof of EulerCoefficientInput inside Lean.
+
+## Semantic findings and next gate
+
+* q is a fixed cardinality, p is odd prime, CharP K p must be supplied; all constants are quantified before n and h. q>(600 e p)^2 is retained. Proper-power count uses n>0 from admissibility. The cutoff is exactly floor(101n/200). For Q=1 the residue u=0 is allowed; use deg zero = -infinity for this case rather than claiming natDegree(0)<0.
+* Nonmonic resultant reduction requires leading-coefficient factors. Independent resultant_check.js checks a concrete counterexample to naively reducing the second argument modulo a nonmonic first one. The actual monic-family Wronskian normalization and zero-Wronskian case are separately exposed.
+* Geometric verification is the main substantive library blocker. The pinned Mathlib has no ready-made formal theory of the étale cohomology, Grothendieck-Lefschetz trace, Deligne weights and specialization results used here. A finite spectral packet can model their consequences but cannot supply the missing theorems. The geometric hypotheses must be tied to the actual schemes and coefficient systems with exact references and individually audited statements; this is not achieved by accepting LongExpansionInput as a certificate.
+* Reproduce using the pinned Lake manifest and workflow. Check clean source tree, all modules compiled, all printed dependencies allowlisted, independent small-field and resultant replays. No use of a successful arithmetic test as proof of an asymptotic or of geometry.
+* Author notification and marking ready remain blocked. Required: full CI green for the final revision, constructive long-block indexing and geometry audit, Euler construction, Pellet descent/cycles, Goldbach variant, final statement/dependency review. No external notification or merge is authorized by this report.
