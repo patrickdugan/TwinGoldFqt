@@ -1,7 +1,7 @@
 # Completion contract for the upstream draft PR
 
 Branch: research/lean-conditional-audit. Upstream: primitiveprime/TwinGoldFqt, draft PR #1.
-Last fully verified baseline: 41f13fc83d4a5907e28d40a3025c6b640a6dc3a5, CI 49160882909 (262 reports). Always read the live branch and CI before working.
+Last fully verified baseline: 285f83ee691abc4e5a8b2ef5ca9023dc5ad7b5e1, CI 49174320649 (323 reports). Always read the live branch and CI before working.
 
 The goal is a reproducible, semantically audited conditional Lean companion of the six-page proof. Full unconditional formalization would additionally require a substantial étale cohomology library. Do not count clean kernel axiom reports as proof of the explicit hypotheses. Keep the upstream manuscript and README unchanged. The author notification/readiness decision belongs after the acceptance gate.
 
@@ -14,3 +14,6 @@ The goal is a reproducible, semantically audited conditional Lean companion of t
 5. Provide a commit-pinned statement-to-page and dependency ledger, full successful CI with standard-axiom allowlist and no sorry/admit, replay of the independent finite arithmetic tests, verified remote source tree/bundle, and a short review-ready PR description with precise residual assumptions. Run a semantic check of definitions, quantifiers, q threshold, uniform constants, all edge cases (zero/degree-zero, p divisibility, shared local roots), and the actual prime-pair/Goldbach statement. Keep draft while gates are open. Stop on a substantive unresolved blocker instead of presenting a conditional stub as completed. Do not send email, comment to notify the author, or mark the PR ready until the user reviews the readiness report.
 
 For each iteration, check AGENTS.md if it exists, inspect CI failures, fix the current frontier before expanding, commit and push real progress to the existing branch with compare-and-swap, verify the remote SHA, record exact test results and update the draft PR body only when useful. Do not merge. Keep protected data and credentials out of Git.
+
+
+Current repair frontier: EulerMajorant, EulerDecay, EulerBoxes, EulerEvaluation attempt the complete uniform Euler construction. First check their CI and repair, then verify eulerCoefficientInput_proved and prime_pairs_from_regular_geometric_traces. If successful, keep the full 4.19 baseline and target the actual geometric trace hypotheses with the precise 4.35 portability path in PORTABILITY.md. Use the source-specific statements, not a weaker fixed-shift asymptotic. Keep the Goldbach analytic obligation separate.
