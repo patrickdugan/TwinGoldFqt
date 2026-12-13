@@ -195,6 +195,7 @@ theorem short_uniform_of_progression (delta : ℝ) (hd : 0 < delta)
         _ ≤ _ := by
           rw [mul_assoc]
           exact mul_le_mul_of_nonneg_right hjr (mul_nonneg (by positivity) hR)
+  change |shortPart K n h-shortMain K n h| ≤ _
   rw [hsum]
   have hcut : cutoff n ≤ n := by unfold cutoff; omega
   have hcutr : ((cutoff n : ℕ) : ℝ)+1 ≤ 2*(n : ℝ) := by
