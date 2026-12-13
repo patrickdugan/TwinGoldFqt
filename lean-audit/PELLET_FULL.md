@@ -140,3 +140,7 @@ Executed the same replayPellet function in this turn's JS isolate, with all asse
 ```
 
 Replay: `node lean-audit/pellet_extension_check.js`. The new workflow also runs it. In total 2301 Pellet/root-product/cycle cases (1547 squarefree, 754 repeated), 903 separate reciprocity cases (393 shared-factor cases). The test uses prime fields F3/F5/F7 and six extension configurations. Full CI remains necessary.
+
+## Initial CI diagnostics
+
+The first standalone cycle run 49179103854 failed on an incorrectly parenthesized permutation power and missing DecidableEq for its root-set sign statement; the same-cycle rewrite was a dependent failure. The generic sign/orbit lemmas, root action, actual minimal-polynomial membership and realization, and repeated-root formula had clean partial reports. The repair from 8beb52d48b6c30abe4d6cc0617c038f540e77f1c is incorporated. Separately, the repaired NormRootBridge/NormRootProduct build step succeeded in 49179338463; its explicit allowlist audit was in progress at inspection. The independent extension-field enumeration step passed in 49179750007. This candidate needs a full new CI run before declaring Pellet complete.

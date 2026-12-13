@@ -68,8 +68,7 @@ theorem aroots_numbering (f : Polynomial K) (hsep : f.Separable)
     let z : f.rootSet L := ⟨x,Polynomial.mem_rootSet.mpr (Polynomial.mem_aroots.mp hx)⟩
     refine Multiset.mem_map.mpr ⟨e.symm z,Finset.mem_val.mpr (Finset.mem_univ _),?_⟩
     change (e (e.symm z)).val = x
-    rw [e.apply_symm_apply]
-    rfl
+    rw [e.apply_symm_apply] <;> rfl
   · intro hx
     obtain ⟨i,_,hi⟩ := Multiset.mem_map.mp hx
     rw [← hi]
@@ -90,8 +89,7 @@ theorem derivative_at_numbering (f : Polynomial K) (hf : f.Monic)
     rw [aroots_numbering K L f hsep e,Finset.erase_val]
     exact (Multiset.map_erase r hr i Finset.univ.val).symm
   change aeval (r i) f.derivative = ∏ j ∈ Finset.univ.erase i,r i-r j
-  rw [Polynomial.aeval_root_derivative_of_splits hf hs hroot,he,Multiset.map_map]
-  rfl
+  rw [Polynomial.aeval_root_derivative_of_splits hf hs hroot,he,Multiset.map_map] <;> rfl
 
 /-- Pair the two ordered differences for each unordered pair. This
 is the discriminant sign identity, including degree zero. -/
@@ -120,8 +118,7 @@ theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
   calc
     _ = ∏ i : Fin f.natDegree, f.derivative.eval₂ (algebraMap K L) (r i) := by
       unfold rootValueProd
-      rw [aroots_numbering K L f hsep e,Multiset.map_map]
-      rfl
+      rw [aroots_numbering K L f hsep e,Multiset.map_map] <;> rfl
     _ = ∏ i : Fin f.natDegree, ∏ j ∈ Finset.univ.erase i,r i-r j := by
       apply Finset.prod_congr rfl
       intro i _
