@@ -194,3 +194,61 @@ function longReplay() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({longReplay:longReplay()}));
+
+// Replay the entire outer degree term and derivative partition.
+function outerFiberReplay() {
+  const rows=[];
+  function cp(a,b,p) { while(b.length) [a,b]=[b,rem(a,b,p)]; return a.length===1; }
+  for(const [p,maxN] of [[3,4],[5,3]]) {
+    const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
+    const mu=f=>{const fs=factors(f,p);return fs.some(([,e])=>e>1)?0:sgn(fs.length);};
+    const lambda=f=>{const fs=factors(f,p);return fs.length===1?fs[0][0].length-1:0;};
+    let terms=0,blocks=0,fibers=0,zero=0,midpoint=0;
+    for(let n=1;n<=maxN;n++) for(const h of [[1],[2],...(n>1?[[0,1],[1,1]]:[])]) {
+      for(let j=Math.floor(101*n/200)+1;j<=n;j++) {
+        let original=0,total=0;
+        for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p))
+          original-=j*mu(C)*lambda(add(h,mul(B,C,p),p));
+        for(let l=0;l<=n;l++) {
+          const k=Math.min(l,n-l),d=j-k,t=Math.ceil(d/p);
+          let direct=0,reordered=0;
+          for(const C of cache[j]) if(cp(C,h,p)) for(const B of cache[n-j]) if(cp(B,h,p)) {
+            const N=add(h,mul(B,C,p),p);
+            for(const L of cache[l]) if(!rem(N,L,p).length) direct+=mu(C)*mu(L);
+          }
+          for(const B of cache[n-j]) if(cp(B,h,p)) for(const Q of cache[k]) if(cp(Q,h,p)&&cp(B,Q,p)) {
+            const u=cache[k].map(f=>trim(f.slice(0,-1),p)).find(a=>!rem(add(h,mul(B,a,p),p),Q,p).length);
+            if(u===undefined)throw Error("missing u");
+            const v=quotient(add(h,mul(B,u,p),p),Q,p);
+            const bins=new Map();
+            let wsum=0;
+            for(const W of cache[d]) {
+              const C=add(u,mul(Q,W,p),p),Z=add(v,mul(B,W,p),p);
+              const w=cp(C,h,p)?mu(C)*mu(l<=Math.floor(n/2)?Q:Z):0;
+              const key=deriv(W,p).join(",");
+              const bin=bins.get(key)||{count:0,sum:0};
+              bin.count++;bin.sum+=w;bins.set(key,bin);wsum+=w;
+            }
+            requireEqual(bins.size,p**(d-t),"outer derivative count");
+            let normalized=0;
+            for(const bin of bins.values()) {
+              requireEqual(bin.count,p**t,"outer fiber cardinality");
+              normalized+=bin.sum;
+              if(!bin.sum)zero++;
+              fibers++;
+            }
+            requireEqual(normalized,wsum,"outer weighted fiber partition");
+            reordered+=normalized;blocks++;
+            if(2*l===n)midpoint++;
+          }
+          requireEqual(reordered,direct,"outer factor exchange");
+          total+=j*l*reordered;terms++;
+        }
+        requireEqual(total,original,"full long divisor degree");
+      }
+    }
+    rows.push({p,terms,blocks,fibers,zero,midpoint});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({outerFiberReplay:outerFiberReplay()}));

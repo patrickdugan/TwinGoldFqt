@@ -263,5 +263,71 @@ theorem second_mangoldt_two_cases (n : ℕ) (N : Polynomial K)
 
 #print axioms second_mangoldt_two_cases
 
+
+/-- Exchange the outer C,B,Q sums at fixed degrees. The two Q
+coprimality conditions follow from the actual factor equation.
+Arbitrary weights cover both branches of the second divisor sum. -/
+theorem long_factor_exchange (n j k : ℕ) (h : Polynomial K)
+    (w : Polynomial K → Polynomial K → Polynomial K → Polynomial K → ℝ) :
+    (∑ C ∈ coprimeMonics K j h, ∑ B ∈ coprimeMonics K (n-j) h,
+      ∑ Q ∈ monics K k, ∑ Z ∈ monics K (n-k),
+        if h+B*C=Q*Z then w B Q C Z else 0) =
+    ∑ B ∈ coprimeMonics K (n-j) h,
+      ∑ Q ∈ (monics K k).filter (fun Q => IsCoprime Q h ∧ IsCoprime B Q),
+      ∑ C ∈ coprimeMonics K j h, ∑ Z ∈ monics K (n-k),
+        if h+B*C=Q*Z then w B Q C Z else 0 := by
+  classical
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro B hB
+  rw [Finset.sum_comm,Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro Q _
+  by_cases hq : IsCoprime Q h ∧ IsCoprime B Q
+  · rw [if_pos hq]
+  · rw [if_neg hq]
+    apply Finset.sum_eq_zero
+    intro C hC
+    apply Finset.sum_eq_zero
+    intro Z _
+    apply if_neg
+    intro he
+    exact hq (long_pair_coprime K B C Q Z h
+      (Finset.mem_filter.mp hB).2 (Finset.mem_filter.mp hC).2 he)
+
+/-- Carry the actual C-coprimality restriction into the W weight. -/
+theorem long_coprime_affine_sum (n j k : ℕ) (B Q h u v : Polynomial K)
+    (hB : B ∈ monics K (n-j)) (hQ : Q ∈ monics K k)
+    (hu : u ∈ residues K k) (hc : IsCoprime B Q)
+    (hj : j ≤ n) (hkj : k < j) (hh : h.natDegree < n)
+    (h0 : Q*v-B*u=h) (w : Polynomial K → Polynomial K → ℝ) :
+    (∑ C ∈ coprimeMonics K j h, ∑ Z ∈ monics K (n-k),
+      if h+B*C=Q*Z then w C Z else 0) =
+    ∑ W ∈ monics K (j-k),
+      if IsCoprime (u+Q*W) h then w (u+Q*W) (v+B*W) else 0 := by
+  classical
+  unfold coprimeMonics
+  rw [Finset.sum_filter]
+  calc
+    _ = ∑ C ∈ monics K j, ∑ Z ∈ monics K (n-k),
+        if h+B*C=Q*Z then (if IsCoprime C h then w C Z else 0) else 0 := by
+      apply Finset.sum_congr rfl
+      intro C _
+      by_cases hC : IsCoprime C h
+      · rw [if_pos hC]
+        apply Finset.sum_congr rfl
+        intro Z _
+        rw [if_pos hC]
+      · rw [if_neg hC]
+        symm
+        apply Finset.sum_eq_zero
+        intro Z _
+        simp [hC]
+    _ = _ := long_double_sum_reindex K n j k B Q h u v hB hQ hu hc hj hkj hh h0
+      (fun C Z => if IsCoprime C h then w C Z else 0)
+
+#print axioms long_factor_exchange
+#print axioms long_coprime_affine_sum
+
 end
 end TwinGoldFqt

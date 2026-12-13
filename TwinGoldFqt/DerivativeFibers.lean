@@ -197,5 +197,46 @@ theorem derivative_values_card (p d : ℕ) [CharP K p] (hp : 3 ≤ p) :
 #print axioms derivative_fiber_card
 #print axioms derivative_values_card
 
+
+/-- Exact weighted partition of the actual W-sum by its derivative,
+for arbitrary weights, including the two affine Möbius weights. -/
+theorem derivative_weighted_partition (d : ℕ) (w : Polynomial K → ℝ) :
+    (monics K d).sum w =
+      ∑ r ∈ derivativeValues K d, (derivativeFiber K d r).sum w := by
+  classical
+  symm
+  unfold derivativeFiber
+  simp only [Finset.sum_filter]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro W hW
+  have hr : W.derivative ∈ derivativeValues K d :=
+    Finset.mem_image.mpr ⟨W,hW,rfl⟩
+  rw [Finset.sum_eq_single W.derivative]
+  · simp
+  · intro r _ hne
+    exact if_neg (Ne.symm hne)
+  · intro hn
+    exact (hn hr).elim
+
+/-- Normalization by q^t uses the actual kernel dimension, without
+assuming any character or cohomology array. -/
+theorem derivative_normalized_partition (p d : ℕ) [CharP K p]
+    (w : Polynomial K → ℝ) :
+    (monics K d).sum w =
+      fieldSize K ^ fiberDim p d * ∑ r ∈ derivativeValues K d,
+        (derivativeFiber K d r).sum w / fieldSize K ^ fiberDim p d := by
+  have hq : 0 < fieldSize K := by
+    unfold fieldSize
+    exact_mod_cast (Fintype.card_pos (α := K))
+  have hz : fieldSize K ^ fiberDim p d ≠ 0 := pow_ne_zero _ hq.ne'
+  rw [derivative_weighted_partition K d w,Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro r _
+  field_simp
+
+#print axioms derivative_weighted_partition
+#print axioms derivative_normalized_partition
+
 end
 end TwinGoldFqt
