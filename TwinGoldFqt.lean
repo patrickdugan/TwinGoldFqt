@@ -5,3 +5,4 @@ import TwinGoldFqt.Correspondence
 import TwinGoldFqt.Progression
 import TwinGoldFqt.Absorption
 import TwinGoldFqt.PropositionOne
+import TwinGoldFqt.MissingWeight

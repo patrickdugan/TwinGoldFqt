@@ -53,3 +53,7 @@ PASS: 26 axiom reports
 ```
 
 The PropositionOne extension has its own CI run. Its interfaces are mathematical hypotheses, not global Lean axioms.
+
+## Exact-rate first build (partial)
+
+Commit 2db8565718aa6385b96e7c89949a92f385d338b8, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099802077. All five analytic statements (paper_base_large, paper_delta_properties, multiplicity_envelope, rate_identity, progression_rate) had clean standard axiom reports. Three elaboration errors in unit-residue nonemptiness, the real norm coercion and decidability in the final assembly affected four reports. Commit b23939c396833219c4e386bf8e8f1574189d49d5 repairs these three sites. This is not a passing build for the whole extension.
