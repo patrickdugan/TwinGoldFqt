@@ -36,3 +36,4 @@ import TwinGoldFqt.SingularConvergence
 import TwinGoldFqt.GoldbachTransport
 import TwinGoldFqt.NormResultant
 import TwinGoldFqt.EulerMajorant
+import TwinGoldFqt.EulerDecay
