@@ -384,3 +384,34 @@ function tailBoundaryReplay() {
   return {rows,representativeRegression:1};
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({tailBoundaryReplay:tailBoundaryReplay()}));
+
+ // Noncoprime Goldbach terms: exactly the possible diagonal, not the twin deletion.
+function goldbachDiagonalReplay() {
+  const rows=[];
+  for(const [p,maxN] of [[3,4],[5,3],[7,2]]) {
+    let targets=0,pairs=0,nonzero=0,maxLoss=0,witness=null;
+    const cp=(a,b)=>{while(b.length)[a,b]=[b,rem(a,b,p)];return a.length===1;};
+    for(let n=1;n<=maxN;n++) {
+      const fs=[...monics(n,p)];
+      const data=new Map(fs.map(f=>{const fac=factors(f,p);return [f.join(","),fac.length===1?fac[0][0].length-1:0];}));
+      for(const lower of fs) {
+        const target=lower.slice();target[n]=2;
+        let loss=0,diagonal=0,deleted=0;
+        for(const f of fs){
+          const g=add(target,neg(f,p),p);
+          const w=data.get(f.join(","))*data.get(g.join(","));
+          const eq=f.join(",")===g.join(",");
+          if(eq)diagonal++;
+          if(!cp(f,target)&&w){if(!eq)throw Error("noncoprime off diagonal");loss+=w;deleted++;}
+          pairs++;
+        }
+        if(diagonal!==1||deleted>1||loss>n*n)throw Error("Goldbach diagonal budget");
+        if(loss){nonzero++;if(!witness)witness={n,target,loss};}
+        maxLoss=Math.max(maxLoss,loss);targets++;
+      }
+    }
+    rows.push({p,targets,pairs,nonzero,maxLoss,witness});
+  }
+  return rows;
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachDiagonalReplay:goldbachDiagonalReplay()}));
