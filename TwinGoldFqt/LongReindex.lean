@@ -101,5 +101,126 @@ theorem long_congruence_reindex (j k : ℕ) (B Q h u v : Polynomial K)
 #print axioms long_affine_monic
 #print axioms long_affine_monic_inverse
 #print axioms long_congruence_reindex
+/-- The coprimality restrictions used before choosing the affine
+base point (pp. 4–5). In particular no additional restriction on Q
+is lost when a term has a monic factorization of h+B*C. -/
+theorem long_pair_coprime (B C Q Z h : Polynomial K)
+    (hB : IsCoprime B h) (hC : IsCoprime C h)
+    (he : h+B*C=Q*Z) :
+    IsCoprime Q h ∧ IsCoprime B Q := by
+  have hBC : IsCoprime (B*C) h := IsCoprime.mul_left_iff.mpr ⟨hB,hC⟩
+  obtain ⟨x,y,hxy⟩ := hBC
+  obtain ⟨a,b,hab⟩ := hB
+  constructor
+  · refine ⟨x*Z,y-x,?_⟩
+    linear_combination hxy-x*he
+  · refine ⟨a-b*C,b*Z,?_⟩
+    linear_combination hab-b*he
+
+
+/-- Exact weighted factorization sum for a fixed monic divisor.
+This eliminates the complementary factor rather than assuming
+its existence or degree. -/
+theorem monic_factor_constant_sum (n k : ℕ) (N Q : Polynomial K)
+    (hN : N ∈ monics K n) (hQ : Q ∈ monics K k) (a : ℝ) :
+    (∑ Z ∈ monics K (n-k), if N=Q*Z then a else 0) =
+    if Q ∣ N then a else 0 := by
+  classical
+  obtain ⟨hm,hd⟩ := (mem_monics_iff K k Q).mp hQ
+  by_cases hdiv : Q ∣ N
+  · obtain ⟨Z,hZ⟩ := hdiv
+    have hz := monic_factor_mem K n N Q Z hN hm hZ
+    rw [hd] at hz
+    rw [if_pos ⟨Z,hZ⟩,Finset.sum_eq_single Z]
+    · rw [if_pos hZ]
+    · intro Z' _ hne
+      exact if_neg (fun he => hne (mul_left_cancel₀ hm.ne_zero (he.symm.trans hZ)))
+    · intro hn
+      exact (hn hz).elim
+  · rw [if_neg hdiv]
+    apply Finset.sum_eq_zero
+    intro Z _
+    exact if_neg (fun he => hdiv ⟨Z,he⟩)
+
+/-- The high-degree divisor L=Z is exchanged for the smaller
+monic factor Q. Both sums use actual polynomial divisibility. -/
+theorem complementary_divisor_sum (n k : ℕ) (N : Polynomial K)
+    (hN : N ∈ monics K n) (hk : k ≤ n) (w : Polynomial K → ℝ) :
+    (∑ Z ∈ monics K (n-k), if Z ∣ N then w Z else 0) =
+    ∑ Q ∈ monics K k, ∑ Z ∈ monics K (n-k),
+      if N=Q*Z then w Z else 0 := by
+  classical
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro Z hZ
+  have he := monic_factor_constant_sum K n (n-k) N Z hN hZ (w Z)
+  rw [show n-(n-k)=k by omega] at he
+  simpa only [mul_comm] using he.symm
+
+/-- First and second divisor cases share this exact affine reindex.
+For the first take w(C,Z) = mu(C) with the C-coprimality indicator;
+for the second multiply that weight by mu(Z). No trace estimate
+or existence of a LongBlock is assumed. -/
+theorem long_double_sum_reindex (n j k : ℕ) (B Q h u v : Polynomial K)
+    (hB : B ∈ monics K (n-j)) (hQ : Q ∈ monics K k)
+    (hu : u ∈ residues K k) (hc : IsCoprime B Q)
+    (hj : j ≤ n) (hkj : k < j) (hh : h.natDegree < n)
+    (h0 : Q*v-B*u=h) (w : Polynomial K → Polynomial K → ℝ) :
+    (∑ C ∈ monics K j, ∑ Z ∈ monics K (n-k),
+      if h+B*C=Q*Z then w C Z else 0) =
+    ∑ W ∈ monics K (j-k), w (u+Q*W) (v+B*W) := by
+  classical
+  let g : Polynomial K → ℝ := fun C =>
+    ∑ Z ∈ monics K (n-k), if h+B*C=Q*Z then w C Z else 0
+  change (monics K j).sum g = _
+  have hf : (monics K j).sum g =
+      ((monics K j).filter (fun C => Q ∣ h+B*C)).sum g := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro C _
+    by_cases hd : Q ∣ h+B*C
+    · rw [if_pos hd]
+    · rw [if_neg hd]
+      dsimp [g]
+      apply Finset.sum_eq_zero
+      intro Z _
+      exact if_neg (fun he => hd ⟨Z,he⟩)
+  rw [hf,long_congruence_reindex K j k B Q h u v hQ hu hc hkj h0 g]
+  apply Finset.sum_congr rfl
+  intro W hW
+  have hC := long_affine_monic K j k Q u W hQ hu hkj hW
+  have hN := monic_mul_mem K (n-j) j B (u+Q*W) hB hC
+  rw [Nat.sub_add_cancel hj] at hN
+  have hNm : h+B*(u+Q*W) ∈ monics K n := by
+    simpa only [add_comm] using monic_shift K n (B*(u+Q*W)) h hN hh
+  have he : h+B*(u+Q*W)=Q*(v+B*W) := by
+    linear_combination -h0
+  obtain ⟨hm,hd⟩ := (mem_monics_iff K k Q).mp hQ
+  have hZ := monic_factor_mem K n _ Q _ hNm hm he
+  rw [hd] at hZ
+  dsimp [g]
+  rw [Finset.sum_eq_single (v+B*W)]
+  · rw [if_pos he]
+  · intro Z _ hne
+    apply if_neg
+    intro hz
+    exact hne (mul_left_cancel₀ hm.ne_zero (hz.symm.trans he))
+  · intro hn
+    exact (hn hZ).elim
+
+/-- The exact numerical range for the W-degree on both sides of
+the degree-half split. The cutoff is the manuscript's 101/200. -/
+theorem long_case_degree (n j k : ℕ) (hj : j ≤ n)
+    (hcut : cutoff n < j) (hk : k ≤ n/2) :
+    k < j ∧ n < 200*(j-k) ∧ j-k ≤ n := by
+  unfold cutoff at hcut
+  omega
+
+#print axioms long_pair_coprime
+#print axioms monic_factor_constant_sum
+#print axioms complementary_divisor_sum
+#print axioms long_double_sum_reindex
+#print axioms long_case_degree
+
 end
 end TwinGoldFqt
