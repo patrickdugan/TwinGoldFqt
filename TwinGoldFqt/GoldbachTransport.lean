@@ -15,7 +15,7 @@ def mappedCorrelation (n : ℕ) (T : Polynomial K → Polynomial K) : ℝ :=
 
 def mappedPairCount (n : ℕ) (T : Polynomial K → Polynomial K) : ℝ := by
   classical
-  exact ((monics K n).filter (fun f => Irreducible f ∧ Irreducible (T f))).card
+  exact (((monics K n).filter (fun f => Irreducible f ∧ Irreducible (T f))).card : ℝ)
 
 def mappedExceptionalPairSet (n : ℕ) (T : Polynomial K → Polynomial K) : Finset (Polynomial K) := by
   classical
