@@ -21,10 +21,10 @@ jobs:
         run: |
           set -euo pipefail
           lake build
-          for module in Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight; do
+          for module in Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail; do
             lake env lean "TwinGoldFqt/$module.lean" 2>&1 | tee "$module.log"
             if grep -E 'sorryAx|declaration uses .sorry.' "$module.log"; then
               exit 1
             fi
           done
-          python3 lean-audit/check_axioms.py Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight
+          python3 lean-audit/check_axioms.py Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail

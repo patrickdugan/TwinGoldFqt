@@ -6,3 +6,5 @@ import TwinGoldFqt.Progression
 import TwinGoldFqt.Absorption
 import TwinGoldFqt.PropositionOne
 import TwinGoldFqt.MissingWeight
+import TwinGoldFqt.TraceInterfaces
+import TwinGoldFqt.BinomialTail

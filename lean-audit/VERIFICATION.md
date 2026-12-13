@@ -76,3 +76,19 @@ PASS: 35 axiom reports
 ## Missing-weight extension (first attempt)
 
 Commit 17656a97637c727e99bebae5db19989379d5172a, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49100082048. The first build failed at the natDegree-of-product rewrite in distinct_divisor_degree_bound, leaving four reported declarations with recovery sorryAx. The primeDivisor_properties report was clean. The follow-up uses the fully specified degree-product equality. Consult its own CI before claiming the degree bound is verified.
+
+## Missing-weight extension passed
+
+Commit 8805039a2d43558498e7883ada8cca55930aecd7, run https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49100244734. Full build and separate module checks succeeded, including proposition_one_conditional with the omitted-weight bound discharged.
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PropositionOne: 9 audited declarations, standard axioms only
+MissingWeight: 5 audited declarations, standard axioms only
+PASS: 40 axiom reports
+```
