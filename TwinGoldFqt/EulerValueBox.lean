@@ -133,7 +133,10 @@ theorem eulerBox_sum_exact (h : Polynomial K) (T : Finset (Polynomial K)) (N : �
       apply Finset.prod_congr rfl
       intro P _
       exact Fin.sum_univ_eq_sum_range (fun e : ℕ => hPowerWeight K h P.val t e) (N+1)
-    _ = _ := Finset.prod_coe_sort T _
+    _ = _ := by
+      change (∏ P ∈ T.attach, ∑ e ∈ Finset.range (N+1), hPowerWeight K h P.val t e) = _
+      exact Finset.prod_attach T (fun P : Polynomial K =>
+        ∑ e ∈ Finset.range (N+1), hPowerWeight K h P t e)
 
 /-- A box covering all primes through M and all exponents through N
 contains every monic of degree at most M, provided M <= N. -/
@@ -159,8 +162,11 @@ theorem euler_low_degree_subset_box (T : Finset (Polynomial K)) (M N : ℕ)
   apply Finset.mem_image.mpr
   refine ⟨a,Finset.mem_univ _,?_⟩
   change (∏ P : ↥T, P.val^factorMultiplicity K f P.val) = f
-  rw [Finset.prod_coe_sort]
-  exact monic_power_box_product K f hm T hsub
+  calc
+    _ = ∏ P ∈ T, P^factorMultiplicity K f P := by
+      change (∏ P ∈ T.attach, P.val^factorMultiplicity K f P.val) = _
+      exact Finset.prod_attach T (fun P : Polynomial K => P^factorMultiplicity K f P)
+    _ = _ := monic_power_box_product K f hm T hsub
 
 theorem eulerHCoeff_signed_degree (h : Polynomial K) (j : ℕ) :
     (∑ f ∈ monics K j,eulerHWeight K h f*(fieldSize K)⁻¹^f.natDegree) =

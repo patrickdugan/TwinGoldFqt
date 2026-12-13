@@ -38,4 +38,5 @@ import TwinGoldFqt.NormResultant
 import TwinGoldFqt.EulerMajorant
 import TwinGoldFqt.EulerDecay
 import TwinGoldFqt.EulerBoxes
+import TwinGoldFqt.EulerEvaluation
 import TwinGoldFqt.EulerValueBox

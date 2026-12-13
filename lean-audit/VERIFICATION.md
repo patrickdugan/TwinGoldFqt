@@ -362,3 +362,8 @@ ResultantNormalization.lean derives the fixed denominator and both resultant swa
 ## Tail integration tranche
 
 Full successful runs: CompleteProduct 49138505365 (162), ArithmeticTail 49138996442 (182), PelletResultant 49139093718 (191). At 2d601fcd5f380b0e762a391a33a65694c8d3f1b1, run 49140251005 built ResultantNormalization (6), DivisorAssembly (9), MeanTail (12), and PrimePairs (10), with standard axioms only; the ShortTail failure prevented the final complete audit. Its first four declarations were clean. Run 49140504800 exposed one further top-level rewrite issue. Commit a2de768fb1c491f44c5ab4e53503484ab46d2f47 fixes that rewrite and contains the proposed Euler and long-affine extensions. See TAIL_REPORT.md for the dependency ledger, classical Euler calculation, and exact unresolved verification obligations. This is not a full proof.
+
+
+## Fully verified 323-report baseline
+
+Commit 285f83ee691abc4e5a8b2ef5ca9023dc5ad7b5e1, CI https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49174320649: full successful build, separate module rechecks, independent arithmetic replay, PASS: 323 axiom reports. Includes TotientCRT (3), ConcreteLong (9), FiberRealization (8), EulerArithmetic (6), SingularConvergence (8), GoldbachTransport (10), NormResultant (12), as well as all previous modules. Mathematical hypotheses remain explicit. The Euler proof extension described in TAIL_REPORT.md requires its own full successful CI.
