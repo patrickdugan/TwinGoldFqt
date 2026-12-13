@@ -168,7 +168,9 @@ theorem squarefree_monic_prime_product (s : Finset (Polynomial K))
     (fun P hP => (hp P hP).1)
   apply (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mpr
   have he : (∏ P ∈ s, P) = s.val.prod := by
-    rw [Finset.prod_eq_multiset_prod, Multiset.map_id]
+    rw [Finset.prod_eq_multiset_prod]
+    change (s.val.map id).prod = s.val.prod
+    rw [Multiset.map_id]
   have hf : normalizedFactors s.val.prod = s.val.map normalize :=
     normalizedFactors_prod_eq s.val (fun P hP => (hp P hP).2.irreducible)
   have hmap : s.val.map normalize = s.val := by
@@ -234,6 +236,7 @@ def canonicalDegreeData (Q H V : Polynomial K) (d : ℕ)
       have hh := Finset.mem_filter.mp hr
       have h := canonicalRoot_degree K H _ (hnonzero r hh.1)
       have hd := hdegree r hh.1
+      change (canonicalRoot K (Q^2*r+V)).natDegree ≤ Q.natDegree + d/2
       omega
     · intro r hr
       have he : canonicalPart K H (Q^2*r+V) = A :=
