@@ -157,6 +157,122 @@ theorem goldbach_pair_iff (n : ℕ) (h f : Polynomial K)
     have hg : goldbachTarget K n h-f=g := by linear_combination -he
     exact ⟨hp,hg.symm ▸ hq⟩
 
+/-- Common prime-power support forces the two equal-degree monic
+polynomials to coincide. For Goldbach the diagonal is possible, so the
+twin-prime coprimality deletion cannot simply be copied. -/
+theorem goldbach_coprime_or_diagonal (n : ℕ) (h f : Polynomial K)
+    (hh : h ∈ residues K n) (hf : f ∈ monics K n)
+    (hw : vonMangoldt K f * vonMangoldt K (goldbachTarget K n h-f) ≠ 0) :
+    IsCoprime f (goldbachTarget K n h) ∨ goldbachTarget K n h-f=f := by
+  classical
+  let T := goldbachTarget K n h
+  change vonMangoldt K f * vonMangoldt K (T-f) ≠ 0 at hw
+  change IsCoprime f T ∨ T-f=f
+  obtain ⟨P,hm,hi,e,he,hpe⟩ := vonMangoldt_nonzero_power K f (fun hz => hw (by simp [hz]))
+  obtain ⟨R,hm',hi',k,hk,hrk⟩ := vonMangoldt_nonzero_power K (T-f) (fun hz => hw (by simp [hz]))
+  by_cases hc : IsCoprime f T
+  · exact Or.inl hc
+  · right
+    have hp : ¬ IsCoprime P T := by
+      intro hp
+      apply hc
+      rw [← hpe]
+      exact hp.pow_left
+    have hd : P ∣ T := (hi.isCoprime_or_dvd T).resolve_left hp
+    have hpf : P ∣ f := by
+      rw [← hpe]
+      obtain ⟨a,ha⟩ := Nat.exists_eq_add_of_le he
+      rw [ha,pow_add,pow_one]
+      exact dvd_mul_right _ _
+    have hpr : P ∣ R^k := by rw [hrk]; exact dvd_sub hd hpf
+    have hP' : P ∣ R := hi.prime.dvd_of_dvd_pow hpr
+    have hPR := Polynomial.eq_of_monic_of_associated hm hm'
+      ((hi.dvd_irreducible_iff_associated hi').mp hP')
+    subst R
+    have hn := ((mem_monics_iff K n f).mp hf).2
+    have hn' := ((mem_monics_iff K n (T-f)).mp (goldbach_partner_monic K n h f hh hf)).2
+    rw [← hpe,hm.natDegree_pow] at hn
+    rw [← hrk,hm.natDegree_pow] at hn'
+    have hek : e = k := by
+      apply Nat.eq_of_mul_eq_mul_right hi.natDegree_pos
+      omega
+    rw [← hrk,← hpe,hek]
+
+/-- In odd characteristic the reflection has at most one fixed point. -/
+theorem goldbach_diagonal_card (n : ℕ) (h : Polynomial K)
+    (h2 : (2 : Polynomial K) ≠ 0) :
+    ((monics K n).filter (fun f => goldbachTarget K n h-f=f)).card ≤ 1 := by
+  classical
+  apply Finset.card_le_one.mpr
+  intro f hf g hg
+  have hf' := (Finset.mem_filter.mp hf).2
+  have hg' := (Finset.mem_filter.mp hg).2
+  apply mul_left_cancel₀ h2
+  linear_combination -hf'+hg'
+
+def goldbachCoprimeCorrelation (n : ℕ) (h : Polynomial K) : ℝ :=
+  (coprimeMonics K n (goldbachTarget K n h)).sum
+    (fun f => vonMangoldt K f * vonMangoldt K (goldbachTarget K n h-f))
+
+/-- The exact error budget incurred by deleting noncoprime Goldbach
+terms. The only potentially nonzero deleted term is the diagonal. -/
+theorem goldbach_coprime_error (n : ℕ) (h : Polynomial K)
+    (hh : h ∈ residues K n) (h2 : (2 : Polynomial K) ≠ 0) :
+    |goldbachCorrelation K n h-goldbachCoprimeCorrelation K n h| ≤ (n : ℝ)^2 := by
+  classical
+  let T := goldbachTarget K n h
+  let w : Polynomial K → ℝ := fun f => vonMangoldt K f * vonMangoldt K (T-f)
+  let D := (monics K n).filter (fun f => T-f=f)
+  unfold goldbachCorrelation mappedCorrelation goldbachCoprimeCorrelation coprimeMonics
+  change |(monics K n).sum w - ((monics K n).filter (fun f => IsCoprime f T)).sum w| ≤ _
+  rw [Finset.sum_filter,← Finset.sum_sub_distrib]
+  have hpt : ∀ f ∈ monics K n, |w f-(if IsCoprime f T then w f else 0)| ≤
+      if f ∈ D then (n : ℝ)^2 else 0 := by
+    intro f hf
+    by_cases hc : IsCoprime f T
+    · rw [if_pos hc,sub_self,abs_zero]
+      split_ifs <;> positivity
+    · rw [if_neg hc,sub_zero]
+      by_cases hd : f ∈ D
+      · rw [if_pos hd,abs_of_nonneg (mul_nonneg (vonMangoldt_nonneg K _) (vonMangoldt_nonneg K _)),pow_two]
+        have hF := (mem_monics_iff K n f).mp hf
+        have hG := (mem_monics_iff K n (T-f)).mp (goldbach_partner_monic K n h f hh hf)
+        have h1 := vonMangoldt_le_degree K f hF.1.ne_zero
+        have h2' := vonMangoldt_le_degree K (T-f) hG.1.ne_zero
+        rw [hF.2] at h1
+        rw [hG.2] at h2'
+        exact mul_le_mul h1 h2' (vonMangoldt_nonneg K _) (by positivity)
+      · rw [if_neg hd]
+        have hz : w f=0 := by
+          by_contra hn
+          rcases goldbach_coprime_or_diagonal K n h f hh hf hn with hp | hp
+          · exact hc hp
+          · exact hd (Finset.mem_filter.mpr ⟨hf,hp⟩)
+        simp [hz]
+  calc
+    _ ≤ ∑ f ∈ monics K n, |w f-(if IsCoprime f T then w f else 0)| := by
+      simpa only [Real.norm_eq_abs] using norm_sum_le (monics K n)
+        (fun f => w f-(if IsCoprime f T then w f else 0))
+    _ ≤ ∑ f ∈ monics K n, if f ∈ D then (n : ℝ)^2 else 0 := Finset.sum_le_sum hpt
+    _ = (D.card : ℝ)*(n : ℝ)^2 := by
+      rw [← Finset.sum_filter]
+      have he : (monics K n).filter (fun f => f ∈ D) = D := by
+        ext f
+        simp only [Finset.mem_filter]
+        exact ⟨fun h => h.2,fun h => ⟨(Finset.mem_filter.mp h).1,h⟩⟩
+      rw [he]
+      simp [nsmul_eq_mul]
+    _ ≤ _ := by
+      have hc : (D.card : ℝ) ≤ 1 := by
+        exact_mod_cast goldbach_diagonal_card K n h h2
+      calc
+        _ ≤ 1*(n : ℝ)^2 := mul_le_mul_of_nonneg_right hc (by positivity)
+        _ = _ := by ring
+
+#print axioms goldbach_coprime_or_diagonal
+#print axioms goldbach_diagonal_card
+#print axioms goldbach_coprime_error
+
 #print axioms mappedExceptionalPairSet_card
 #print axioms mappedWeightedPrimeIndicator_sum
 #print axioms mapped_prime_pair_weight_error
