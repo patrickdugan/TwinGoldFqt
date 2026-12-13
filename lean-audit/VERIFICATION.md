@@ -1,0 +1,35 @@
+# Verification record
+
+## Baseline passed
+
+Commit: 97458c36c29f571ef225a7f0985cb0b97eacb538
+
+GitHub Actions run: https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49098725019
+
+Lean 4.19.0, pinned mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b. The build succeeded, and separate invocations of Lean on each of Pole, Bounds and Arithmetic succeeded. The following unique axiom lines were extracted from the completed job log (timestamps and paths removed):
+
+```text
+'TwinGoldFqt.spectral_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.first_moment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.hyperplane_betti_bound' does not depend on any axioms
+'TwinGoldFqt.quadric_total_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.trace_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.short_dimension_slack' depends on axioms: [propext, Quot.sound]
+'TwinGoldFqt.long_dimension_slack' depends on axioms: [propext, Quot.sound]
+'TwinGoldFqt.fiber_exponent_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.commuting_scalars_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.theorem_one_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwinGoldFqt.weighted_pair_count_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The theorem hypotheses remain open mathematical inputs, even when the axiom report is clean.
+
+## Expanded run (partial)
+
+Commit: b0316f0a48e683536ee137b1e41cc3a0fcc98649
+
+Run: https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099014826
+
+Correspondence built and its six printed reports had standard Lean axioms only. Five Progression reports (unit_group_betti_bound, grouped_mass_le, grouped_expSum, two_trace_bound, progression_pair_bound) had standard axioms only. The module build failed at mean_from_pairwise: a final commutativity goal after field_simp. Absorption failed at denominator rewriting, explicit rpow rewriting, and a final commutativity goal. Failed declarations had Lean's error-recovery sorryAx. No failed declaration counts as verified.
+
+The follow-up fixes these proof scripts. The status of the follow-up is determined by its own CI run, not this historical evidence.

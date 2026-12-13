@@ -17,9 +17,11 @@ theorem polynomial_absorption (q c d : ℝ) (hq : 1 < q) (hcd : c < d) (k : ℕ)
   let e := Real.log q * (d - c) / ((k : ℝ) + 1)
   have he : 0 < e := by dsimp [e]; positivity
   have hek : (k : ℝ) * e ≤ Real.log q * (d - c) := by
-    dsimp [e]
-    rw [mul_div_assoc, div_le_iff₀ (by positivity : 0 < (k : ℝ) + 1)]
-    nlinarith
+    change (k : ℝ) * (Real.log q * (d - c) / ((k : ℝ) + 1)) ≤ _
+    calc
+      _ = ((k : ℝ) * (Real.log q * (d - c))) / ((k : ℝ) + 1) := by ring
+      _ ≤ _ := (div_le_iff₀ (by positivity : 0 < (k : ℝ) + 1)).2 (by
+        nlinarith only [hgap])
   refine ⟨(1 / e) ^ k, by positivity, ?_⟩
   intro n
   have hn : (n : ℝ) ≤ Real.exp (e * (n : ℝ)) / e := by
@@ -36,11 +38,16 @@ theorem polynomial_absorption (q c d : ℝ) (hq : 1 < q) (hcd : c < d) (k : ℕ)
       mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hq0.le _)
     _ = (1 / e) ^ k * Real.exp ((k : ℝ) * (e * (n : ℝ)) +
         Real.log q * ((1 - d) * (n : ℝ))) := by
-      rw [div_pow, ← Real.exp_nat_mul, Real.rpow_def_of_pos hq0,
-        Real.exp_add, div_pow, one_pow]
+      have hdexp : Real.rpow q ((1 - d) * (n : ℝ)) =
+          Real.exp (Real.log q * ((1 - d) * (n : ℝ))) :=
+        Real.rpow_def_of_pos hq0 _
+      rw [div_pow, ← Real.exp_nat_mul, hdexp, Real.exp_add, div_pow, one_pow]
       ring
     _ ≤ _ := by
-      rw [Real.rpow_def_of_pos hq0]
+      have hcexp : Real.rpow q ((1 - c) * (n : ℝ)) =
+          Real.exp (Real.log q * ((1 - c) * (n : ℝ))) :=
+        Real.rpow_def_of_pos hq0 _
+      rw [hcexp]
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) (by positivity)
 
 variable (K : Type*) [Field K] [Fintype K]
@@ -77,7 +84,7 @@ theorem unweight_pair_count (c : ℝ)
   calc
     _ = |((n : ℝ) ^ 2 * pairCount K n h - mainTerm K n h) / (n : ℝ) ^ 2| := by
       congr 1
-      field_simp
+      field_simp <;> ring
     _ = |(n : ℝ) ^ 2 * pairCount K n h - mainTerm K n h| / (n : ℝ) ^ 2 := by
       rw [abs_div, abs_of_pos hn2]
     _ ≤ _ := div_le_div_of_nonneg_right (hc n h hh) hn2.le

@@ -126,7 +126,7 @@ theorem mean_from_pairwise {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
       (s.card : ℝ) * (a - (Q - E) / (s.card : ℝ)) := by
     rw [Finset.sum_sub_distrib, hmean]
     simp only [Finset.sum_const, nsmul_eq_mul]
-    field_simp
+    field_simp <;> ring
   rw [hident, abs_mul, abs_of_pos hd] at hsum
   have hm : |a - (Q - E) / (s.card : ℝ)| ≤ M :=
     le_of_mul_le_mul_left hsum hd

@@ -27,3 +27,4 @@ jobs:
               exit 1
             fi
           done
+          python3 lean-audit/check_axioms.py Pole Bounds Arithmetic Correspondence Progression Absorption
