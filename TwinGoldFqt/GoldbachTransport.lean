@@ -8,6 +8,7 @@ minus one is a separate problem; this module supplies no such hypothesis.
 -/
 namespace TwinGoldFqt
 noncomputable section
+attribute [local instance] Classical.propDecidable
 variable (K : Type*) [Field K] [Fintype K]
 
 def mappedCorrelation (n : ℕ) (T : Polynomial K → Polynomial K) : ℝ :=
@@ -360,7 +361,7 @@ theorem goldbach_progression_reindex (n j : ℕ) (C h : Polynomial K)
     have he : T-G=C*(-b) := by dsimp [T]; linear_combination -hb
     have hBm := monic_factor_mem K n (T-G) C (-b) hmon hm he
     rw [hd] at hBm
-    exact ⟨-b,hBm,by linear_combination -he⟩
+    exact ⟨-b,hBm,by linear_combination he⟩
   · intros
     rfl
 
