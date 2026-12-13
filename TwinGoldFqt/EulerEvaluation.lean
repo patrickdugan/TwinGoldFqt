@@ -124,17 +124,29 @@ theorem monicDegreeSet_weight (h : Polynomial K) (j : ℕ) :
           eulerHWeight K h f.val*((fieldSize K)⁻¹)^j := by
       apply Finset.sum_congr rfl
       intro f _
-      unfold monicHWeight
+      change eulerHWeight K h f.val * (fieldSize K)⁻¹^f.val.natDegree =
+        eulerHWeight K h f.val * (fieldSize K)⁻¹^j
       rw [((mem_monics_iff K j f.val).mp f.property).2]
-    rw [he,Finset.sum_attach,← Finset.sum_mul,← eulerHCoeff_arithmetic K h j,inv_pow]
-    have hq0 : fieldSize K ≠ 0 := by have := fieldSize_gt_one K; linarith
-    field_simp
-    <;> ring
+    rw [he]
+    calc
+      _ = ∑ f ∈ monics K j, eulerHWeight K h f * (fieldSize K)⁻¹^j :=
+        Finset.sum_attach (monics K j) (fun f : Polynomial K =>
+          eulerHWeight K h f * (fieldSize K)⁻¹^j)
+      _ = (fieldSize K^j * eulerHCoeff K h j) * (fieldSize K)⁻¹^j := by
+        rw [← Finset.sum_mul,← eulerHCoeff_arithmetic K h j]
+      _ = eulerHCoeff K h j := by
+        have hq0 : fieldSize K ≠ 0 := by have := fieldSize_gt_one K; linarith
+        calc
+          _ = (fieldSize K * (fieldSize K)⁻¹)^j * eulerHCoeff K h j := by
+            rw [mul_pow]
+            ring
+          _ = _ := by rw [mul_inv_cancel₀ hq0,one_pow,one_mul]
   · intro a _ b _ he
-    exact Subtype.ext (congrArg Subtype.val he)
+    exact Subtype.ext (congrArg (fun f : MonicPolynomial K => f.val) he)
 
-def monicBelowSet (N : ℕ) : Finset (MonicPolynomial K) :=
-  (Finset.range N).biUnion (monicDegreeSet K)
+def monicBelowSet (N : ℕ) : Finset (MonicPolynomial K) := by
+  classical
+  exact (Finset.range N).biUnion (monicDegreeSet K)
 
 theorem monicBelowSet_weight (h : Polynomial K) (N : ℕ) :
     (monicBelowSet K N).sum (monicHWeight K h (fieldSize K)⁻¹) =
@@ -157,7 +169,7 @@ theorem monicBelowSet_cofinal :
   filter_upwards [eventually_ge_atTop (S.sup (fun f : MonicPolynomial K => f.val.natDegree)+1)] with N hN
   intro f hf
   have hdeg : f.val.natDegree ≤ S.sup (fun f : MonicPolynomial K => f.val.natDegree) :=
-    Finset.le_sup hf
+    Finset.le_sup (f := fun f : MonicPolynomial K => f.val.natDegree) hf
   exact Finset.mem_biUnion.mpr ⟨f.val.natDegree,Finset.mem_range.mpr (by omega),
     (mem_monicDegreeSet K _ f).mpr rfl⟩
 
@@ -209,8 +221,9 @@ theorem eulerDerivative_sum_eq_singular (h : Polynomial K) (hh : h ≠ 0)
       calc
         _ ≤ (N:ℝ)*(B*t^N) := mul_le_mul_of_nonneg_left (eulerHCoeff_bound K h hh hq N) (by positivity)
         _ = _ := by ring
-    rw [← tendsto_norm_zero]
-    exact squeeze_zero (fun _ => norm_nonneg _) hpt hlim
+    apply tendsto_iff_dist_tendsto_zero.mpr
+    simpa only [dist_eq_norm,sub_zero] using
+      (squeeze_zero (fun N : ℕ => norm_nonneg ((N:ℝ)*eulerHCoeff K h N)) hpt hlim)
   have hpartial := (eulerHCoeff_sum_eq_singular K h hh hq).tendsto_sum_nat
   have hlim : Tendsto (fun N : ℕ => ∑ j ∈ Finset.range (N+1),eulerDerivativeCoeff K h j)
       atTop (𝓝 (-singularSeries K h)) := by
@@ -244,8 +257,8 @@ theorem prime_pairs_from_regular_geometric_traces (p : ℕ) [CharP K p]
     omega
   have hB := paper_base_large p hp
   have hq4 : 4 ≤ fieldSize K := by
-    have hq' := hfield.2.2
-    nlinarith
+    have hq' : paperBase p ^ 2 < fieldSize K := hfield.2.2
+    nlinarith only [hq', hB, sq_nonneg (paperBase p - 4096)]
   exact prime_pairs_from_regular_traces K p hfield S R U hbase hr hw hh hu hc hl hq H
     (eulerCoefficientInput_proved K hq4)
 
