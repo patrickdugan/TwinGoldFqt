@@ -32,7 +32,7 @@ theorem power_product_multiplicity (T : Finset (Polynomial K))
     by_cases hr : R=P
     · subst R
       simp [hp]
-    · simp [hr,Ne.symm hr]
+    · simp [hr,Ne.symm hr,Multiset.mem_replicate]
 
 theorem power_product_support (T : Finset (Polynomial K))
     (hT : ∀ P ∈ T, P.Monic ∧ Irreducible P) (a : Polynomial K → ℕ) :
@@ -210,7 +210,7 @@ theorem hPowerWeight_sum_at_one (h P : Polynomial K)
   rw [hh] at hsum
   have hval : 1+((1+eulerStep K h P)*v)*(1-v)⁻¹ = singularFactor K h P := by
     unfold singularFactor eulerStep
-    rw [if_pos ⟨hm,hi⟩]
+    rw [if_pos (show P.Monic ∧ Irreducible P from ⟨hm,hi⟩)]
     change 1+((1+(if P ∣ h then 0 else -Q/(Q-1)))*Q⁻¹)*(1-Q⁻¹)⁻¹ =
       if P ∣ h then 1/(1-1/Q) else 1-1/(Q-1)^2
     have hqv : 1-Q⁻¹ ≠ 0 := by
