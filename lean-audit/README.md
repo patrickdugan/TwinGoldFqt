@@ -17,7 +17,7 @@ lake env lean TwinGoldFqt/Bounds.lean
 lake env lean TwinGoldFqt/Arithmetic.lean
 ```
 
-Review all theorem statements, check the printed axiom reports and reject any occurrence of sorryAx. Retain the generated lake-manifest.json after a successful build for transitive dependency locking.
+Review all theorem statements, check the printed axiom reports and reject any occurrence of sorryAx. The lockfile was constructed from the pinned mathlib manifest plus the direct mathlib entry. Confirm that Lake accepts it and that a fresh update preserves the expected revisions. The first CI run (49088658052) installed Lean 4.19.0 but failed before elaboration because the manifest was missing. This revision adds the manifest.
 
 ## Claim correspondence
 

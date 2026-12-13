@@ -66,7 +66,7 @@ theorem single_mode (a c : ℂ) (R : ℝ) (hR : 0 < R) (hc : c ≠ 0)
   have hra : R < ‖a‖ := lt_of_not_ge h
   have hcpos : 0 < ‖c‖ := norm_pos_iff.mpr hc
   obtain ⟨C, hC, hb⟩ := hg
-  have hratio : 1 < ‖a‖ / R := (one_lt_div hR).2 hra
+  have hratio : 1 < ‖a‖ / R := (lt_div_iff₀ hR).2 (by simpa using hra)
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (C / ‖c‖) hratio
   rw [div_pow] at hk
   have hlt : C * R ^ k / ‖c‖ < ‖a‖ ^ k := by

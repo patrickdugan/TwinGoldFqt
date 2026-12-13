@@ -90,7 +90,10 @@ theorem fiber_exponent_slack (n d t : ℝ)
 scalar actions. Models the row-separation step on p. 3. -/
 theorem commuting_scalars_zero (x y v : ℚ) (hne : x ≠ y)
     (h : x * v = y * v) : v = 0 := by
-  have hz : (x - y) * v = 0 := by linarith
+  have hz : (x - y) * v = 0 := by
+    calc
+      _ = x * v - y * v := by ring
+      _ = 0 := sub_eq_zero.mpr h
   exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hne)
 
 #print axioms hyperplane_betti_bound
