@@ -309,3 +309,78 @@ function goldbachReplay() {
   return rows;
 }
 if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({goldbachReplay:goldbachReplay()}));
+
+// Exact finite Euler coefficients, Goldbach reflection, and representative regression.
+function tailBoundaryReplay() {
+  function gcd(a,b) { a=a<0n?-a:a; b=b<0n?-b:b; while(b){[a,b]=[b,a%b];} return a; }
+  function rat(a,b=1n) { if(!b)throw Error("rational zero denominator"); if(b<0n){a=-a;b=-b;} const g=gcd(a,b);return [a/g,b/g]; }
+  function plus([a,b],[c,d]) {return rat(a*d+b*c,b*d);}
+  function times([a,b],[c,d]) {return rat(a*c,b*d);}
+  function same(a,b,tag){requireEqual(a.join("/"),b.join("/"),tag);}
+  function cp(a,b,p) {while(b.length)[a,b]=[b,rem(a,b,p)];return a.length===1;}
+  const rows=[];
+  for(const [p,N,G] of [[3,5,4],[5,4,3],[7,3,2]]) {
+    const cache=Array.from({length:N+1},(_,d)=>[...monics(d,p)]);
+    const data=new Map();
+    for(const f of cache.flat()) {
+      const fs=factors(f,p),sq=fs.every(([,e])=>e===1);
+      let phi=1n;
+      for(const [P,e] of fs){const q=BigInt(p)**BigInt(P.length-1);phi*=q**BigInt(e-1)*(q-1n);}
+      data.set(f.join(","),{fs,mu:sq?sgn(fs.length):0,phi,lambda:fs.length===1?fs[0][0].length-1:0,prime:fs.length===1&&fs[0][1]===1});
+    }
+    const primes=cache.flat().filter(f=>data.get(f.join(",")).prime);
+    let eulerCoeffs=0,cumulative=0,totients=0,targets=0,pairs=0,powerError=0;
+    for(const h of [[1],[0,1],[1,1],[0,0,1],[1,0,1]]) {
+      const a=Array.from({length:N+1},()=>rat(0n));a[0]=rat(1n);
+      for(const P of primes) if(cp(P,h,p)) {
+        const d=P.length-1,w=rat(-1n,BigInt(p)**BigInt(d)-1n);
+        for(let k=N;k>=d;k--)a[k]=plus(a[k],times(w,a[k-d]));
+      }
+      let cumulativeA=rat(0n);
+      for(let j=0;j<=N;j++){
+        let direct=rat(0n),H=rat(0n);
+        for(const f of cache[j]){
+          const {fs,mu,phi}=data.get(f.join(","));
+          if(cp(f,h,p)) direct=plus(direct,rat(BigInt(mu),phi));
+          let w=rat(1n);
+          for(const [P] of fs) if(cp(P,h,p))w=times(w,rat(-1n,BigInt(p)**BigInt(P.length-1)-1n));
+          H=plus(H,w);
+        }
+        same(a[j],direct,"finite Euler coefficient");eulerCoeffs++;
+        cumulativeA=plus(cumulativeA,direct);
+        same(times(cumulativeA,rat(BigInt(p)**BigInt(j))),H,"cumulative Euler weight");cumulative++;
+      }
+    }
+    for(let d=0;d<=Math.min(3,N);d++)for(const f of cache[d]){
+      const {phi}=data.get(f.join(","));
+      const count=cache[d].filter(a=>cp(trim(a.slice(0,-1),p),f,p)).length;
+      requireEqual(BigInt(count),phi,"totient by enumeration");totients++;
+    }
+    for(let n=1;n<=G;n++)for(const lower of cache[n]){
+      const target=lower.slice();target[n]=2;
+      let corr=0,count=0,exceptions=0;
+      for(const f of cache[n]){
+        const g=add(target,neg(f,p),p);
+        requireEqual(g.length,n+1,"Goldbach degree");
+        requireEqual(g[n],1,"Goldbach monic");
+        requireEqual(add(target,neg(g,p),p).join(","),f.join(","),"Goldbach involution");
+        const a=data.get(f.join(",")),b=data.get(g.join(","));
+        corr+=a.lambda*b.lambda;
+        if(a.prime&&b.prime)count++;
+        if((a.lambda&&!a.prime)||(b.lambda&&!b.prime))exceptions++;
+        pairs++;
+      }
+      if(Math.abs(corr-n*n*count)>n*n*exceptions || Math.abs(corr-n*n*count)>8*n**4*p**Math.floor(n/2))throw Error("Goldbach proper-power error");
+      if(corr!==n*n*count)powerError++;
+      targets++;
+    }
+    rows.push({p,eulerCoeffs,cumulative,totients,targets,pairs,powerError});
+  }
+  // F3, W0=T^2+1, r=W0'=2T, P=T. The local character at s=0
+  // depends on W0 mod P, not r mod P. Complete sums may agree by translation.
+  const W0=[1,0,1],r=deriv(W0,3);
+  requireEqual(chi(rem(W0,[0,1],3)[0]||0,3),1,"representative character");
+  requireEqual(chi(rem(r,[0,1],3)[0]||0,3),0,"derivative character");
+  return {rows,representativeRegression:1};
+}
+if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSON.stringify({tailBoundaryReplay:tailBoundaryReplay()}));
