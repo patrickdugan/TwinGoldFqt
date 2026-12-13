@@ -31,11 +31,11 @@ structure EulerCoefficientInput : Prop where
 /-- Absolute error of a truncated series from a weighted l1 bound. -/
 theorem weighted_series_tail (q : ℝ) (hq : 1 < q) (a : ℕ → ℝ)
     (ha : Summable a)
-    (hw : Summable (fun j => |a j|*qpow q ((j : ℝ)/4)))
+    (hw : Summable (fun j => |a j| * qpow q ((j : ℝ)/4)))
     (k : ℕ) :
     |(∑ j ∈ Finset.range k, a j) - ∑' j, a j| ≤
-      qpow q (-(k : ℝ)/4) * ∑' j, |a j|*qpow q ((j : ℝ)/4) := by
-  let w : ℕ → ℝ := fun j => |a j|*qpow q ((j : ℝ)/4)
+      qpow q (-(k : ℝ)/4) * ∑' j, |a j| * qpow q ((j : ℝ)/4) := by
+  let w : ℕ → ℝ := fun j => |a j| * qpow q ((j : ℝ)/4)
   let b := qpow q (-(k : ℝ)/4)
   have hq0 : 0 < q := by linarith
   have hb : 0 ≤ b := qpow_nonneg q _ hq0.le
@@ -62,8 +62,8 @@ theorem weighted_series_tail (q : ℝ) (hq : 1 < q) (a : ℕ → ℝ)
       exact Real.one_le_rpow hq.le (by positivity)
     dsimp only [w]
     calc
-      _ = |a (j+k)|*1 := by ring
-      _ ≤ |a (j+k)|*qpow q ((j : ℝ)/4) :=
+      _ = |a (j+k)| * 1 := by ring
+      _ ≤ |a (j+k)| * qpow q ((j : ℝ)/4) :=
         mul_le_mul_of_nonneg_left hone (abs_nonneg _)
       _ = _ := by rw [← he]; ring
   have hupper : (∑' j, a (j+k)) ≤ ∑' j, b*w (j+k) :=
@@ -108,7 +108,7 @@ theorem euler_uniform_of_coefficients (H : EulerCoefficientInput K) :
   have hcoef := hbound n h hh
   calc
     _ ≤ q^n*(qpow q (-(k : ℝ)/4) *
-        ∑' j, |eulerDerivativeCoeff K h j|*qpow q ((j : ℝ)/4)) :=
+        ∑' j, |eulerDerivativeCoeff K h j| * qpow q ((j : ℝ)/4)) :=
       mul_le_mul_of_nonneg_left (by simpa only [sub_neg_eq_add] using ht) (pow_nonneg hq0.le _)
     _ ≤ q^n*(qpow q (-(k : ℝ)/4)*(A*qpow q ((n : ℝ)/32))) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hcoef hb) (pow_nonneg hq0.le _)
