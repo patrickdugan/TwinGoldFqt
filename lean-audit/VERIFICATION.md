@@ -33,3 +33,23 @@ Run: https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099014826
 Correspondence built and its six printed reports had standard Lean axioms only. Five Progression reports (unit_group_betti_bound, grouped_mass_le, grouped_expSum, two_trace_bound, progression_pair_bound) had standard axioms only. The module build failed at mean_from_pairwise: a final commutativity goal after field_simp. Absorption failed at denominator rewriting, explicit rpow rewriting, and a final commutativity goal. Failed declarations had Lean's error-recovery sorryAx. No failed declaration counts as verified.
 
 The follow-up fixes these proof scripts. The status of the follow-up is determined by its own CI run, not this historical evidence.
+
+## Expanded baseline passed
+
+Commit: 007ab7cceab662c9f9f4967bd976e6518906bd0f
+
+Run: https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49099354213
+
+Full build and separate module invocations succeeded. Strict allowlist output:
+
+```text
+Pole: 2 audited declarations, standard axioms only
+Bounds: 7 audited declarations, standard axioms only
+Arithmetic: 2 audited declarations, standard axioms only
+Correspondence: 6 audited declarations, standard axioms only
+Progression: 6 audited declarations, standard axioms only
+Absorption: 3 audited declarations, standard axioms only
+PASS: 26 axiom reports
+```
+
+The PropositionOne extension has its own CI run. Its interfaces are mathematical hypotheses, not global Lean axioms.
