@@ -25,3 +25,4 @@ import TwinGoldFqt.DivisorAssembly
 import TwinGoldFqt.ResultantNormalization
 import TwinGoldFqt.MeanTail
 import TwinGoldFqt.PrimePairs
+import TwinGoldFqt.ShortTail
