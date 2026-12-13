@@ -71,7 +71,7 @@ theorem eulerHCoeff_bound (h : Polynomial K) (hh : h ≠ 0)
     rw [eulerDecayRate_cancel K,one_pow]
   change |eulerHCoeff K h j| ≤ B*t^j
   calc
-    _ = (q^j*|eulerHCoeff K h j|*t^j)*t^j := by
+    _ = (q^j*|eulerHCoeff K h j| * t^j)*t^j := by
       calc
         _ = (q^j*t^j*t^j)*|eulerHCoeff K h j| := by rw [hc,one_mul]
         _ = _ := by ring
@@ -186,7 +186,7 @@ theorem eulerWeightedDerivative_tsum_bound (h : Polynomial K) (hh : h ≠ 0)
     (euler_weighted_derivative_bound K h hh hq)
     ((eulerDerivative_majorant_summable K).mul_left B)
   rw [tsum_mul_left] at hb
-  exact hb.trans_eq (by unfold B eulerDerivativeConst; ring)
+  exact hb.trans_eq (by dsimp [B,eulerDerivativeConst]; ring)
 
 theorem eulerDerivative_weightedUniform (hq : 4 ≤ fieldSize K) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ n h, admissible K n h →
