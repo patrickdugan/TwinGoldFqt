@@ -34,3 +34,4 @@ import TwinGoldFqt.FiberRealization
 import TwinGoldFqt.EulerArithmetic
 import TwinGoldFqt.SingularConvergence
 import TwinGoldFqt.GoldbachTransport
+import TwinGoldFqt.NormResultant
