@@ -4,7 +4,7 @@ import TwinGoldFqt.Absorption
 /-!
 Conditional Proposition 1, pp. 2–3 of Lichtman (Hexagon 2612.01398v1).
 The root and unit traces must describe a common sequence in every
-positive extension degree. Three explicit interfaces supply this
+positive extension degree. Explicit interfaces supply this
 geometric comparison, the base-field identification, and the mean.
 The analytic argument, including the precise delta, is proved here.
 -/
@@ -149,7 +149,7 @@ theorem unitResidues_nonempty (g : Polynomial K) (hg : 1 ≤ g.natDegree) :
   refine ⟨(mem_residues_iff K _ _).mpr ?_, ?_⟩
   · intro k hk
     simp [Polynomial.coeff_one, show k ≠ 0 by omega]
-  · simp
+  · exact isCoprime_one_left
 
 theorem totient_ge_one (g : Polynomial K) (hg : 1 ≤ g.natDegree) :
     1 ≤ totient K g := by
@@ -216,10 +216,10 @@ theorem pair_bound_of_trace_inputs (F : TraceFamily K)
     (F n g a b) (fieldSize K) C (n - g.natDegree) n hq hC
     hr hu hcard (fun i _ => hc i)
   rw [hbase n g a b hg ha hb] at hh
-  simpa using hh
+  simpa only [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] using hh
 
 /-- Proposition 1 with the exact delta from the manuscript, conditional
-on the four separately exposed inputs above. CharP links the threshold
+on the five separately exposed inputs above. CharP links the threshold
 parameter p to the field. No uniform progression estimate is assumed. -/
 theorem proposition_one_of_inputs (p : ℕ) [CharP K p] (hp : 3 ≤ p)
     (hq : (paperBase p) ^ 2 < fieldSize K)
@@ -228,6 +228,7 @@ theorem proposition_one_of_inputs (p : ℕ) [CharP K p] (hp : 3 ≤ p)
     (hmean : MeanIdentityInput K) (hmissing : MissingWeightInput K) :
     0 < paperDelta (fieldSize K) (paperBase p) ∧
       ShortProgression K (paperDelta (fieldSize K) (paperBase p)) := by
+  classical
   have hB := paper_base_large p hp
   obtain ⟨hq1, hdelta, _, _⟩ := paper_delta_properties (fieldSize K) (paperBase p) hB hq
   have hq0 : 0 < fieldSize K := by linarith
