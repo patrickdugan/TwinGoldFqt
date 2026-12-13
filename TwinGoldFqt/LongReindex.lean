@@ -429,6 +429,7 @@ theorem divisorTerm_factor_blocks (n j : ℕ) (h : Polynomial K)
             ∑ Z ∈ monics K (n-longSmallDegree n l),
               if h+B*C=Q*Z then mobius K C * longSecondWeight K n l Q Z else 0 := by
       simp only [w,Finset.mul_sum,mul_ite,mul_zero,mul_assoc,mul_left_comm,mul_comm]
+      simp only [mul_ite,ite_mul,mul_zero,zero_mul]
     _ = _ := by
       apply Finset.sum_congr rfl
       intro l _
@@ -547,7 +548,7 @@ theorem longEligiblePairs_card (n j k : ℕ) (h : Polynomial K)
     _ ≤ ((monics K (n-j)).product (monics K k)).card :=
       Finset.card_le_card (Finset.filter_subset _ _)
     _ = _ := by
-      rw [Finset.card_product,monics_card,monics_card,← pow_add]
+      rw [Finset.product_eq_sprod,Finset.card_product,monics_card,monics_card,← pow_add]
       congr 1
       omega
 
@@ -561,7 +562,7 @@ theorem longDegreeIndices_card (n : ℕ) (hn : 0 < n) :
     (longDegreeIndices n).card ≤ 2*n^2 := by
   classical
   unfold longDegreeIndices
-  rw [Finset.card_product,Finset.card_range]
+  rw [Finset.product_eq_sprod,Finset.card_product,Finset.card_range]
   have hs : ((Finset.range (n+1)).filter (fun j => cutoff n < j)) ⊆
       (Finset.range (n+1)).erase 0 := by
     intro j hj
