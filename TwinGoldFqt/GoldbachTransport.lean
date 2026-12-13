@@ -1,4 +1,5 @@
 import TwinGoldFqt.PrimePairs
+import TwinGoldFqt.DivisorAssembly
 
 /-!
 The elementary proper-power conversion for any injective monic-preserving
@@ -272,6 +273,99 @@ theorem goldbach_coprime_error (n : ℕ) (h : Polynomial K)
 #print axioms goldbach_coprime_or_diagonal
 #print axioms goldbach_diagonal_card
 #print axioms goldbach_coprime_error
+
+/-- Exact coprime divisor expansion for the Goldbach target. The
+target itself, rather than its lower-degree remainder, controls the
+local obstructions and the singular factors. -/
+def goldbachDivisorTerm (n j : ℕ) (h : Polynomial K) : ℝ :=
+  -(j : ℝ) * ∑ C ∈ coprimeMonics K j (goldbachTarget K n h),
+    mobius K C * ∑ B ∈ coprimeMonics K (n-j) (goldbachTarget K n h),
+      vonMangoldt K (goldbachTarget K n h-C*B)
+
+theorem goldbach_divisor_sum (n : ℕ) (h : Polynomial K) :
+    goldbachCoprimeCorrelation K n h =
+      ∑ j ∈ Finset.range (n+1), goldbachDivisorTerm K n j h := by
+  classical
+  let T := goldbachTarget K n h
+  let w : Polynomial K → ℝ := fun C => -mobius K C*(C.natDegree : ℝ)
+  let u : Polynomial K → ℝ := fun f => if IsCoprime f T then vonMangoldt K (T-f) else 0
+  have h1 : goldbachCoprimeCorrelation K n h =
+      ∑ f ∈ monics K n, (monicDivisors K f).sum w * u f := by
+    unfold goldbachCoprimeCorrelation coprimeMonics
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro f hf
+    have hm := ((mem_monics_iff K n f).mp hf).1
+    have he : (monicDivisors K f).sum w = vonMangoldt K f := by
+      rw [mobius_log_identity K f hm]
+      simp only [w,neg_mul,Finset.sum_neg_distrib]
+    rw [he]
+    change (if IsCoprime f T then vonMangoldt K f * vonMangoldt K (T-f) else 0) =
+      vonMangoldt K f * (if IsCoprime f T then vonMangoldt K (T-f) else 0)
+    by_cases hc : IsCoprime f T <;> simp [hc]
+  rw [h1,divisor_sum_reindex K n w u]
+  apply Finset.sum_congr rfl
+  intro j hj
+  unfold goldbachDivisorTerm coprimeMonics
+  rw [Finset.sum_filter,Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro C hC
+  have hd := ((mem_monics_iff K j C).mp hC).2
+  dsimp [w,u]
+  rw [hd]
+  by_cases hc : IsCoprime C T
+  · rw [if_pos (show IsCoprime C (goldbachTarget K n h) from hc)]
+    have he : (∑ B ∈ monics K (n-j),
+        if IsCoprime (C*B) T then vonMangoldt K (T-C*B) else 0) =
+        ∑ B ∈ (monics K (n-j)).filter (fun B => IsCoprime B T),
+          vonMangoldt K (T-C*B) := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro B _
+      simp only [IsCoprime.mul_left_iff,hc,true_and]
+    rw [he]
+    change _ = -(j : ℝ)*(mobius K C*_)
+    ring
+  · rw [if_neg (show ¬ IsCoprime C (goldbachTarget K n h) from hc),mul_zero]
+    have he : (∑ B ∈ monics K (n-j),
+        if IsCoprime (C*B) T then vonMangoldt K (T-C*B) else 0) = 0 := by
+      apply Finset.sum_eq_zero
+      intro B _
+      simp [IsCoprime.mul_left_iff,hc]
+    rw [he,mul_zero]
+
+/-- The slope-minus-one short progression reindexing is a genuine
+bijection onto the residue class of the full Goldbach target. -/
+theorem goldbach_progression_reindex (n j : ℕ) (C h : Polynomial K)
+    (hc : C ∈ monics K j) (hj : j ≤ n) (hh : h ∈ residues K n) :
+    (monics K (n-j)).sum (fun B => vonMangoldt K (goldbachTarget K n h-C*B)) =
+      progression K n C (goldbachTarget K n h) := by
+  classical
+  let T := goldbachTarget K n h
+  obtain ⟨hm,hd⟩ := (mem_monics_iff K j C).mp hc
+  unfold progression
+  apply Finset.sum_bij (fun B _ => T-C*B)
+  · intro B hB
+    have hprod := monic_mul_mem K j (n-j) C B hc hB
+    rw [Nat.add_sub_of_le hj] at hprod
+    refine Finset.mem_filter.mpr ⟨goldbach_partner_monic K n h (C*B) hh hprod,?_⟩
+    exact ⟨-B,by dsimp [T]; ring⟩
+  · intro B _ B' _ he
+    apply mul_left_cancel₀ hm.ne_zero
+    linear_combination -he
+  · intro G hG
+    obtain ⟨hGm,hGd⟩ := Finset.mem_filter.mp hG
+    obtain ⟨b,hb⟩ := hGd
+    have hmon := goldbach_partner_monic K n h G hh hGm
+    have he : T-G=C*(-b) := by dsimp [T]; linear_combination -hb
+    have hBm := monic_factor_mem K n (T-G) C (-b) hmon hm he
+    rw [hd] at hBm
+    exact ⟨-b,hBm,by linear_combination -he⟩
+  · intros
+    rfl
+
+#print axioms goldbach_divisor_sum
+#print axioms goldbach_progression_reindex
 
 #print axioms mappedExceptionalPairSet_card
 #print axioms mappedWeightedPrimeIndicator_sum
