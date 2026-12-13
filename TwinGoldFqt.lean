@@ -40,3 +40,7 @@ import TwinGoldFqt.EulerDecay
 import TwinGoldFqt.EulerBoxes
 import TwinGoldFqt.EulerEvaluation
 import TwinGoldFqt.EulerValueBox
+import TwinGoldFqt.PelletCycles
+import TwinGoldFqt.NormRootBridge
+import TwinGoldFqt.NormRootProduct
+import TwinGoldFqt.PelletDescent
