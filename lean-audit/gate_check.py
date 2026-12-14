@@ -64,11 +64,11 @@ def check_slices(p, P):
     return counts
 
 
-def check_mean(p, t, data):
+def check_mean(p, t, data, *, double_quadratic=False):
     """Direct evaluation in residue fields of possibly different degrees."""
     tables = []
     complete = Fraction(1)
-    m = r = 0
+    m = r = support = 0
     for P, a, b, i, j, gate in data:
         e = len(P)-1
         field = list(box(e, p))
@@ -82,8 +82,15 @@ def check_mean(p, t, data):
         tables.append((P, w))
         complete *= Fraction(sum(w.values()), p**e)
         m += e*((i > 0)+(j > 0)+gate)
-        r += e*((i+j) % 2 if a == b else i % 2 + j % 2)
-    assert r <= 2 and t < sum(len(P)-1 for P, _ in tables)
+        odd = (i+j) % 2 if a == b else i % 2 + j % 2
+        r += e*odd
+        support += e*(odd > 0)
+    assert len({P for P, _ in tables}) == len(tables)
+    if double_quadratic:
+        assert (r, support) == (4, 2)
+    else:
+        assert r <= 2
+    assert support <= 2 and t < sum(len(P)-1 for P, _ in tables)
     restricted = 0
     for z in box(t, p):
         v = 1
@@ -157,4 +164,8 @@ if __name__ == '__main__':
                       (Y, (), (1,), 1, 0, False)])
     check_mean(19, 3, [(Q, X, X, 0, 2, False), (X, (), (), 0, 0, True),
                       (Y, (), (), 4, 0, False)])
+    # Two different odd translates in F_9 give four geometric roots
+    # but a single quadratic period. The extra class is a genuine gate.
+    check_mean(3, 2, [(Q, (), X, 1, 1, False), (Y, (1,), (), 0, 0, True)],
+               double_quadratic=True)
     print('PASS')

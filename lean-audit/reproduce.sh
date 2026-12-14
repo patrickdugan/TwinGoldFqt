@@ -17,9 +17,4 @@ python3 lean-audit/gate_check.py
 mapfile -t modules < <(sed -n 's/^import TwinGoldFqt\.//p' TwinGoldFqt.lean)
 python3 lean-audit/check_coverage.py "${modules[@]}"
 lake build 2>&1 | tee "$logs/build.log"
-for module in "${modules[@]}"; do
-  lake env lean "TwinGoldFqt/$module.lean" 2>&1 | tee "$logs/$module.log"
-done
-root=$PWD
-ln -s "$root/TwinGoldFqt" "$logs/TwinGoldFqt"
-(cd "$logs" && python3 "$root/lean-audit/check_axioms.py" "${modules[@]}")
+bash lean-audit/recheck_modules.sh "$logs" "${modules[@]}"

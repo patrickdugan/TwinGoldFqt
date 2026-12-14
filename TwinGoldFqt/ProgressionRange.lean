@@ -120,7 +120,7 @@ theorem short_of_eventual_progression (δ C : ℝ) (d₀ : ℕ)
 #print axioms progression_external_representative
 
 /-! Arithmetic transport for LeanEval-solutions 88fe48fb. These definitions
-spell out the external conventions in Lean 4.19. See the source ledger for
+spell out the external conventions using local definitions. See the source ledger for
 the declaration paths. No external estimate is imported by this section. -/
 
 open UniqueFactorizationMonoid

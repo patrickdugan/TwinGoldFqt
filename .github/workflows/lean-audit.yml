@@ -39,13 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          modules=(Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant ResultantNormalization DivisorAssembly MeanTail PrimePairs ShortTail EulerTail LongReindex TotientCRT ConcreteLong FiberRealization EulerArithmetic SingularConvergence GoldbachTransport NormResultant EulerMajorant EulerDecay EulerBoxes EulerEvaluation EulerValueBox PelletCycles NormRootBridge NormRootProduct PelletDescent PelletLocalTransport FiberPointwise FiberSpecialization GoldbachShort GoldbachEuler GoldbachAssembly GoldbachLong GoldbachFiber GoldbachIntegration CharacterComparison ProgressionRange UniformPositivity ComparisonRoute StatementAudit GateDeletion)
+          modules=(Pole Bounds Arithmetic Correspondence Progression Absorption PropositionOne MissingWeight TraceInterfaces BinomialTail LongDivisor DerivativeFibers SquareCongruence SmallFactors CRTCounting DegreeBins Factorization DerivativeNumerator LocalMeans ResidueCharacters CompleteProduct ArithmeticTail PelletResultant ResultantNormalization DivisorAssembly MeanTail PrimePairs ShortTail EulerTail LongReindex TotientCRT ConcreteLong FiberRealization EulerArithmetic SingularConvergence GoldbachTransport NormResultant EulerMajorant EulerDecay EulerBoxes EulerEvaluation EulerValueBox PelletCycles NormRootBridge NormRootProduct PelletDescent PelletLocalTransport FiberPointwise FiberSpecialization GoldbachShort GoldbachEuler GoldbachAssembly GoldbachLong GoldbachFiber GoldbachIntegration CharacterComparison ProgressionRange UniformPositivity ComparisonRoute StatementAudit GateDeletion OddSupport)
           python3 lean-audit/check_coverage.py "${modules[@]}"
           lake build
-          for module in "${modules[@]}"; do
-            lake env lean "TwinGoldFqt/$module.lean" 2>&1 | tee "$module.log"
-            if grep -E 'sorryAx|declaration uses .sorry.' "$module.log"; then
-              exit 1
-            fi
-          done
-          python3 lean-audit/check_axioms.py "${modules[@]}"
+          bash lean-audit/recheck_modules.sh "$(mktemp -d)" "${modules[@]}"

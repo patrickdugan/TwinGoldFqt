@@ -58,7 +58,15 @@ For a function F let μₛ(F) be its mean over polynomials of degree below s, in
 * `affine_slice_difference` controls the difference of the two removed means. For t>e the smaller comparison has dimension t−e and budget M. For t≤e the two absolute bounds suffice. With x=q⁻¹ᐟ² the cost is at most 2 x^min(t,e) times the tail with budget M and dimension t−e truncated at zero. `tail_block` applies Pascal’s identity to pay this cost and retain the old tail. `affine_delete` handles a zero multiplier modulo P separately. The forbidden value then removes either every point or none.
 * `restores_power`, `restores_pair` and `restores_local` treat positive even multiplicity as an excluded residue, merge equal roots before parity reduction, and restore the target gate. The zero exponent contributes one everywhere. `restores_long` applies this procedure to the actual fiber, for either sign of B, with the original budget M. `long_complete_box` identifies the large-box mean with the CRT mean by taking b at least the complete modulus degree.
 * `longOddPart` records the remaining translated sign product and the sum r of the degrees of its odd roots after merging. `period_longOddPart` proves boundedness and a period of degree at most r. `affine_of_interior` reduces its comparison to μₛ versus μᵣ for 1<s<r. In particular, `long_difference_small_odd` proves (6) **without a cancellation input** when r≤2, with arbitrary even factors and gates. This is a subcase of the long estimate.
-* For r≥3 the new hypothesis still requires the interior inequality for every A and B. Two distinct odd translates at one residue prime can survive. The deletion argument above removes no such pair. The single primitive norm theorem does not apply directly. No general étale comparison, independent uniform estimate for these signs, or unconditional asymptotic is claimed.
+* For r≥3 the original odd-product hypothesis still requires the interior inequality for every A and B. Two distinct odd translates at one residue prime can survive. The deletion argument above removes no such pair. The single primitive norm theorem does not apply directly. No general étale comparison, independent uniform estimate for these signs, or unconditional asymptotic is claimed.
+
+### Distinct residue primes after affine substitution
+
+In `OddSupport.lean`, write s(V) for `longOddSupportDegree` at slope V. A prime P contributes deg P once if the merged odd product at P is nonempty and P does not divide V. Two different translates at P can both carry odd signs. Their product still depends only on the class modulo P by `oddPair_congr`. If P divides V then U+Vz has constant class. `period_active` and `period_longOddSupport` give a period of degree at most s(V) for the substituted product.
+
+* `long_odd_means_eq` proves exact equality of the two means for s(V) ≤ w ≤ b. The variables w and b are box dimensions, distinct from the original derivative fiber dimension t.
+* `long_difference_small_support` proves the original comparison (6) with all even factors and gates when s(1) ≤ 2. This includes two odd roots at one quadratic prime, where r=4. The regression in `gate_check.py` uses distinct translates 0 and X modulo X²+1 over F₃ with a separate forbidden class modulo X+1.
+* `OddSupportComparison` retains only dimensions 1 < w < r with w < s(V). It preserves the original binomial tail with budget r even when s(V) is smaller. `odd_comparison_of_support` recovers the earlier input, and `twin_and_goldbach_of_external_and_support` leaves only this restricted comparison and the progression saving. This still includes configurations with parallel hyperplanes.
 
 ### Averaged alternative for the long sums
 
@@ -66,7 +74,7 @@ For a function F let μₛ(F) be its mean over polynomials of degree below s, in
 
 ## External ledger
 
-The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). This is a source inspection. That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). Its proofs have not been imported, compiled or axiom-audited in this project.
+The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). The table records source inspection. The optional progression replay described below imports two entry modules. It excludes the étale development.
 
 | File and result | Matching check |
 |---|---|
@@ -86,7 +94,7 @@ For instance χ(x)χ(x−1) over F₅ has two zeros. A single primitive quadrati
 
 Set m=deg M, d=n−m and ω=1/50. The condition (1−ω)m ≤ d follows from m ≤ ⌊101n/200⌋ since 99·101 ≤ 50·200. Also 0 < ω < 1/32 and 1+50/(1−32ω)=1259/9 < 600. Thus q > (600ep)² implies the required strict threshold. These comparisons are `progression_external_range` and `progression_external_threshold`.
 
-`PrimeProgressionDivisorSplit.lean` defines the external sum over monic g of degree d at a+gM. `progression_external_representative` reduces arbitrary a modulo M. `short_of_eventual_progression` applies `progression_reindex`, bounds the omitted d < d₀ by q^(3d₀), and takes ε=min(δ,1/4). This yields the saving needed for assembly. The external conclusion does not specify the manuscript's exact δ. The arithmetic conversions below now hold in the pinned project. The external theorem itself still requires a checked proof in this dependency graph.
+`PrimeProgressionDivisorSplit.lean` defines the external sum over monic g of degree d at a+gM. `progression_external_representative` reduces arbitrary a modulo M. `short_of_eventual_progression` applies `progression_reindex`, bounds the omitted d < d₀ by q^(3d₀), and takes ε=min(δ,1/4). This yields the saving needed for assembly. The external conclusion does not specify the manuscript's exact δ. The arithmetic conversions below now hold in the pinned project. The optional bridge connects this interface to the external progression theorem under its primitive character hypothesis.
 
 ### Arithmetic transport
 
@@ -101,6 +109,16 @@ The new route is `twin_and_goldbach_of_external_and_odd` in `ComparisonRoute.lea
 | `PrimeProgressionBound.lean:523–537` | `eventual_progression_of_external` converts the norm to absolute value and Nat.card to Fintype.card. All three witnesses δ, C and d₀ remain independent of d, M and a. |
 
 The [external project](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lakefile.toml) uses Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` and Stacks `c496df0d9beea9deaeabcea8492605f9a0a2313b`. A source import traversal (run `python3 lean-audit/progression_imports.py PATH_TO_CHOWLA`) from `PrimeProgressionBound`, `ReciprocalCancellation` and `ShortInterval.Statement` reaches 491 distinct LeanEval.Chowla modules and 276 distinct StacksFrontier imports at their boundary. This is a source inventory. It does not measure the transitive axiom dependencies of a proof or certify that the external library compiles under the local pins.
+
+### Optional LeanEval bridge
+
+The default build uses only Mathlib. `lean-audit/ExternalBridge.lean` imports `PrimeProgressionBound` and `ReciprocalCancellation` from LeanEval-solutions 88fe48fb. Together they have 278 Chowla source files in their import closure. The only boundary library is Mathlib. The check uses the same Lean and Mathlib pins as the default build. The source hashes in `chowla35.sha256` are relative to `stacks/LeanEval/Chowla` at that revision.
+
+1. `reciprocal_threshold` deduces 128 ≤ q from the strict manuscript threshold. The bridge applies `ReciprocalCancellation.lean:20`, `polynomialCorrectedReciprocalMobiusBound`, so no reciprocal estimate is supplied by the caller.
+2. `external_progression_of_primitive` invokes `exists_primeProgression_power_saving_of_primitive` at ω = 1/50. Its output elaborates directly as `ExternalProgressionSaving K (1/50)` by definitional equality. It requires A ≥ 1 and `ChowlaAndTwinPrimeOverFqT.PrimitiveQuadraticShortBound K A` as defined in `QuadraticPrimitiveBoundAdapter.lean:27`. This input is uniform in the modulus, character, translate and box dimension. It remains an assumption. The separate theorem `ShortInterval/Statement.lean:44` would supply it with A = 2(√q+1) but requires the geometric dependencies.
+3. `twin_and_goldbach_of_primitive_and_support` combines this proof with `OddSupportComparison` and the original field assumptions, leaving the uniform conclusions unchanged. The progression saving is existential. This route does not prove the exact exponent stated in Proposition 1.
+
+For the additional three axiom reports run `bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA` from the checkout. The script stages the listed Lean sources in a temporary directory, checks their hashes before compilation, builds the external imports and applies the same strict parser to the bridge. These three reports are separate from the default CI inventory.
 
 ## Audit and replay
 
