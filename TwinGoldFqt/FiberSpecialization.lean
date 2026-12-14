@@ -34,6 +34,20 @@ theorem longPrimeSet_contains (n l : ℕ) (h B Q r : Polynomial K) :
   · intro P hP
     exact Finset.mem_union.mpr (Or.inr hP)
 
+/-- Extract the two point conditions before introducing the
+computable DecidableEq K required by the quadratic character.
+The image and filter use the classical instances of their definitions. -/
+theorem derivative_fiber_power_point (p d : ℕ) [CharP K p] (hp : p.Prime)
+    (W0 Z : Polynomial K) (hW0 : W0 ∈ monics K d)
+    (hZ : Z ∈ residues K (fiberDim p d)) :
+    W0+Z^p ∈ monics K d ∧ (W0+Z^p).derivative = W0.derivative := by
+  classical
+  have hmem : W0+Z^p ∈ derivativeFiber K d W0.derivative := by
+    rw [derivative_fiber_powers K p d hp W0 hW0]
+    exact Finset.mem_image.mpr ⟨Z,hZ,rfl⟩
+  unfold derivativeFiber at hmem
+  exact Finset.mem_filter.mp hmem
+
 section Character
 variable [DecidableEq K]
 
@@ -104,12 +118,8 @@ theorem long_fiber_pointwise
   have hrep := longRepresentative_spec K d r hr
   have hW0 : W0 ∈ monics K d := hrep.1
   have hr0 : W0.derivative = r := hrep.2
-  have himage := derivative_fiber_powers K p d hp W0 hW0
-  rw [hr0] at himage
-  have hWfiber : W ∈ derivativeFiber K d r := by
-    rw [himage]
-    exact Finset.mem_image.mpr ⟨Z,hZ,rfl⟩
-  obtain ⟨hW,hWr⟩ := Finset.mem_filter.mp hWfiber
+  obtain ⟨hW,hWr⟩ := derivative_fiber_power_point K p d hp W0 Z hW0 hZ
+  rw [hr0] at hWr
   have hdeg := long_affine_degrees K n j k B Q h u v W hm.1 hm.2
     hbase.1 hjn hkj hh.2 hbase.2 hW
   obtain ⟨hf,hfd⟩ := (mem_monics_iff K j (u+Q*W)).mp hdeg.1
@@ -303,7 +313,7 @@ def regular_trace_of_character_geometry
   have hc : |c| ≤ 1 := longFiberScalar_abs K n j l h B Q r
   refine ⟨fun i => c*T.a i,fun i => c*T.b i,c,hc,?_,?_,?_,?_,?_⟩
   · intro i hi hlow
-    rw [T.matchLow i hi hlow]
+    exact congrArg (fun x : ℝ => c*x) (T.matchLow i hi hlow)
   · intro i hi
     rw [abs_mul]
     exact (mul_le_mul_of_nonneg_right hc (abs_nonneg _)).trans
@@ -337,6 +347,7 @@ theorem regularLongTrace_of_character_geometry (p : ℕ) [CharP K p]
 
 end Character
 
+#print axioms derivative_fiber_power_point
 #print axioms longPrimeSet_good
 #print axioms longPrimeSet_contains
 #print axioms longFiberScalar_abs

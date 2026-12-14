@@ -68,3 +68,12 @@ Executed the exact checker in the JS isolate. It uses the manuscript's long cuto
 ```
 
 Replay: `node lean-audit/fiber_specialization_check.js`. All assertions passed in this finite replay. Counts are evaluations across sampled blocks, not unique polynomials. CI on the new commit is required.
+
+## CI continuation: 2026-12-14
+
+- 49183368500: repaired Pellet build and axiom audit passed.
+- 49183419478 at cc67360badde4b47ad488996ca4b059d5f558693: combined full build, independent arithmetic and all 433 standard-only axiom reports passed. This is the verified pointwise branch; the upstream draft still points to the earlier 391-report baseline.
+- 49183904432 at 7fcd92491e96383dff46c930743a8bdba788169b: finite arithmetic passed. Lean failed in FiberSpecialization lines 111–112 (classical versus supplied decidability for the polynomial image and filter) and 306 (rewrite under applied lambdas). The two recovery sorryAx reports are invalid as certificates.
+- This repair extracts a general derivative-fiber point theorem outside the character section's DecidableEq K scope and uses congrArg for the scaled low-degree match. It adds one explicit axiom-report target (444 total). Both fixes are pending fresh CI; no geometric assumption has been discharged.
+
+The local environment has no lean or lake; git ls-remote fails with Could not resolve host: github.com. Remote commit and runner are the reproducibility path for this repair. A standalone git bundle has not been generated.
