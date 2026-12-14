@@ -8,7 +8,7 @@ noncomputable section
 variable (K : Type*) [Field K] [Fintype K]
 
 theorem eulerDerivative_weightedUniform_degree_le (hq : 4 ≤ fieldSize K) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ n h, h ≠ 0 → h.natDegree ≤ n →
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (h : Polynomial K), h ≠ 0 → h.natDegree ≤ n →
     (∑' j, eulerWeightedDerivative K h j) ≤
       A*qpow (fieldSize K) ((n:ℝ)/32) := by
   obtain ⟨C,hC,hb⟩ := two_pow_prime_count_uniform K (1/32) (by norm_num) (by linarith)
