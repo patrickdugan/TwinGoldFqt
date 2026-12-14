@@ -46,3 +46,4 @@ import TwinGoldFqt.NormRootProduct
 import TwinGoldFqt.PelletDescent
 import TwinGoldFqt.PelletLocalTransport
 import TwinGoldFqt.FiberPointwise
+import TwinGoldFqt.FiberSpecialization
