@@ -127,9 +127,17 @@ theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
       intro i _
       exact derivative_at_numbering K L f hf hsep hs e i
     _ = ∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i,(r i-r j)*(r j-r i) := by
-      simpa only [Finset.compl_singleton] using
-        (Finset.prod_prod_Ioi_mul_eq_prod_prod_off_diag
-          (fun i j : Fin f.natDegree => r j-r i)).symm
+      have hoff := (Finset.prod_prod_Ioi_mul_eq_prod_prod_off_diag
+        (fun i j : Fin f.natDegree => r j-r i)).symm
+      simp only [Finset.compl_singleton] at hoff
+      refine Eq.trans ?_ hoff
+      apply Finset.prod_congr rfl
+      intro i _
+      apply Finset.prod_congr
+      · ext j
+        simp only [Finset.mem_erase,Finset.mem_univ,and_true]
+      · intro j _
+        rfl
     _ = ∏ i : Fin f.natDegree, ∏ j ∈ Finset.Ioi i,(-1 : L)*(r j-r i)^2 := by
       apply Finset.prod_congr rfl
       intro i _

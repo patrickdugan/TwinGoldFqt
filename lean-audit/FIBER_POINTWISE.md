@@ -74,3 +74,7 @@ Replay `node lean-audit/fiber_pointwise_check.js`. CI runs it together with the 
 ## First CI repair
 
 Run 49181561153 compiled ten of the sixteen audited pointwise declarations with clean standard-only reports, including the exact power-fiber reindexing, one-factor character normalization, scalar bound and the D2=1 omission. The remaining reports were affected by two errors: a newline/dot parser issue in the coprimality proof and a reversed root equality in the exclusion gate. Both proof scripts are repaired, with the theorem statements unchanged. This commit incorporates the latest PelletDescent parser repair from d71efd66d7e904014a734e36dbe10a69ee4115b8. Full combined CI is required. The independent replay passed 82,884 regular pointwise cases and 216 zero-Wronskian checks; all 7,338 fiber comparisons passed.
+
+## Clean partial pointwise build and independent replay
+
+CI 49182423864 passed its independent enumeration step, including the committed pointwise checker. All sixteen FiberPointwise declarations printed standard-only reports, with no remaining compiler error in that module. The full job failed solely at the PelletDescent off-diagonal product, where the two DecidableEq instances on Fin produced non-definitionally-equal erase finsets. The extensional repair from 4b2182590c0b1905dae5289723fe380fae988e5d is incorporated verbatim. The combined strict audit is required before reporting 433 verified declarations.
