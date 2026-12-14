@@ -72,8 +72,9 @@ theorem coprime_iff_no_prime (g h : Polynomial K) (hh : h ≠ 0) :
         P^factorMultiplicity K h P) := by
       apply IsCoprime.prod_right
       intro P hP
-      exact (((primeDivisor_properties K h P hP).2.1.isCoprime_or_dvd g)
-        .resolve_right (hc P hP)).symm.pow_right
+      have hprime : IsCoprime P g ∨ P ∣ g :=
+        (primeDivisor_properties K h P hP).2.1.isCoprime_or_dvd g
+      exact (hprime.resolve_right (hc P hP)).symm.pow_right
     have hC : IsCoprime g (Polynomial.C h.leadingCoeff) := by
       refine ⟨0,Polynomial.C h.leadingCoeff⁻¹,?_⟩
       rw [zero_mul,zero_add,← map_mul,
@@ -251,7 +252,10 @@ theorem fiber_gate_at_residue (P Q u h W0 Z : Polynomial K)
       exact residue_affine_zero_iff K P Q u W0 p hp hPQ _
     unfold fiberGate
     simp only [hd,true_and,if_true,Option.some.injEq]
-    rw [he,eq_comm]
+    rw [he]
+    by_cases hz : AdjoinRoot.mk P Z = residueShiftRoot K P Q u W0 p hp
+    · simp [hz]
+    · simp [hz,Ne.symm hz]
   · simp [fiberGate,hd]
 
 /-- The local arithmetic function which is averaged by familyLocalMean. -/

@@ -122,7 +122,7 @@ theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
     _ = ∏ i : Fin f.natDegree, f.derivative.eval₂ (algebraMap K L) (r i) := by
       unfold rootValueProd
       rw [aroots_numbering K L f hsep e,Multiset.map_map] <;> rfl
-    _ = ∏ i : Fin f.natDegree, ∏ j ∈ Finset.univ.erase i,r i-r j := by
+    _ = ∏ i : Fin f.natDegree, ∏ j ∈ Finset.univ.erase i, (r i - r j) := by
       apply Finset.prod_congr rfl
       intro i _
       exact derivative_at_numbering K L f hf hsep hs e i
