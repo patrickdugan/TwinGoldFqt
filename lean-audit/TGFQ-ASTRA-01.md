@@ -42,6 +42,8 @@ There is a second interface, `twin_and_goldbach_of_estimates`, with two outstand
 
 `residue_quotient_average` proves equality by translation averaging for t at least the modulus degree, including the modulus 1. For t ≤ 1 both means have modulus at most one and the matching condition is empty. For t > 1, `comparison_arrays` places the midpoint in degree zero and distributes half the difference with opposite signs in proportion to the binomial tail. When the tail is zero the difference must vanish. This proves that a numerical proof of (6) suffices for the record. It constructs no sheaf and supplies no cancellation in the remaining range.
 
+The [deletion argument](ARRANGEMENT_COMPARISON.md) gives a paper-level proof of (6) for these puncture sets using standard étale results. The step from that argument to Lean remains open.
+
 ## External ledger
 
 The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). This is a source inspection. That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). Its proofs have not been imported, compiled or axiom-audited in this project.
