@@ -482,7 +482,11 @@ theorem period_rootPower (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)
     BoundedPeriod K (e*P.natDegree) (rootPower K P a e) := by
   by_cases hz : e = 0
   · subst e
-    simpa [rootPower] using period_one K
+    have hzero : rootPower K P a 0 = fun _ => 1 := by
+      funext z
+      simp [rootPower]
+    rw [zero_mul,hzero]
+    exact period_one K
   have hd : P.natDegree ≤ e * P.natDegree := by
     simpa only [one_mul] using Nat.mul_le_mul_right P.natDegree (show 1 ≤ e by omega)
   refine ⟨?_,P,Fact.out,hd,?_⟩

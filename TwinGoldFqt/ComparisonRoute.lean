@@ -100,7 +100,9 @@ def OddCharacterComparison (p : ℕ) [CharP K p] (hp : p.Prime) : Prop :=
 theorem long_comparison_of_odd (p : ℕ) [CharP K p] (hp : p.Prime)
     (h2 : (2 : K) ≠ 0) (H : OddCharacterComparison K p hp) :
     LongCharacterComparison K p hp := by
-  intro n j l hjl T B Q r hc hr hd he ht hb
+  intro n j l hjl T B Q r hc hr hd he
+  dsimp only
+  intro ht hb
   have hT : T ≠ 0 := by
     rcases hc with h|h
     · exact h.1.1
