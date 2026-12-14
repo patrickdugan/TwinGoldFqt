@@ -24,6 +24,8 @@ All local declaration names below are in `TwinGoldFqt`. The field is a finite fi
 | p. 6, irreducible pairs | `twin_count_statement_iff`, `singularSeries_uniform_lower`, `twin_count_eventually_positive` | Proper powers are removed with the n⁻² normalization retained. Uniform positivity of the singular series is arithmetic. Eventual positivity requires the asymptotic. |
 | p. 1, Goldbach remark | `goldbach_statement_iff`, `goldbach_count_eventually_positive` | The PDF gives no separate quantified Goldbach formula. The companion counts ordered monic irreducible pairs with sum 2Xⁿ+h, for every n > 0 and every h of degree below n including zero. |
 
+`UniformPrimeWitnesses` in StatementAudit states existence without using any of the counting definitions. One threshold N precedes n and both targets. For twins the polynomials are f and f+h, both monic irreducibles of degree n. For Goldbach the input is any degree-n polynomial T with leading coefficient 2. The proof `witnesses_of_asymptotics` recovers h=T−(Xⁿ+Xⁿ) by checking every coefficient of index at least n, including the leading term. It uses the uniform positivity theorems and the exact partner identity. This covers h=0 on the reflected side. The field-size condition in the PDF is essential to this application. The existence result does not concern rational primes in the integers.
+
 The singular factors at primes dividing the argument are 1/(1−1/|P|), and at other monic irreducibles they are 1−1/(|P|−1)². All other indices of the product contribute one. `singularSeries_convergent_pos` justifies the product for nonzero arguments. For Goldbach the argument is always the **full target** T. The diagonal can contribute when both partners are powers of one prime. `goldbach_coprime_error` bounds its weight by n². A substitution of a fixed shift for T−2f would lose uniformity and would give a different sum.
 
 ## Reflected arithmetic and signs
@@ -135,16 +137,25 @@ The following matches use [the same pinned short-interval sources](https://githu
 
 The direct integration target is [BettiBridge.lean](BettiBridge.lean). It applies [exists_betti_bound](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft/ShortInterval/Betti.lean#L98) using t<m to supply 0<m and t≤m. It uses the same shift, norm polynomial, two cohomological degrees and real normalization. The direct import is **pending verification**. The full proof uses the quadratic cover, the degree-one point identification, the trace and weight bound, and `finrank_intervalCohomology_le`. Neither an import inventory nor a signature check verifies those dependencies.
 
-From the project root after `lake build`, use the following commands with the two pinned source trees. The paths refer to `stacks/LeanEval/Chowla` and the [Stacks root](https://github.com/AxiomMath/Stacks/tree/c496df0d9beea9deaeabcea8492605f9a0a2313b).
+Use the [Chowla directory](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla) and the [Stacks root](https://github.com/AxiomMath/Stacks/tree/c496df0d9beea9deaeabcea8492605f9a0a2313b). From the project root after `lake build`, run the following commands for the direct proof.
+
+```bash
+export LEAN_NUM_THREADS=2
+python3 -B lean-audit/restore_stacks.py PATH_TO_CHOWLA PATH_TO_STACKS
+python3 -B lean-audit/replay_betti.py PATH_TO_CHOWLA --full PATH_TO_STACKS --compact
+```
+
+* The optional first step is for a fresh Stacks checkout on x86-64 Linux with curl and the pinned Lean tools on PATH. It follows [AxiomMath’s cache format](https://stacks-cache.axiommath.workers.dev/lake/lake-cache-get-fast.sh) and [LeanEval’s public service](https://github.com/leanprover/lean-eval/blob/main/scripts/fetch_dependency_caches.py). The source closure covers 294 Chowla, 446 StacksCore and 20,489 StacksFrontier files. The helper checks SHA-256 of the source inventory and both published indices, then checks the Lake hash of every compressed artifact with `Lake.computeBinFileHash`. It stages the outputs separately and only installs the completed set. It consumes about 14 GiB for the Stacks build in addition to Lean, Mathlib and the source trees. This path trusts the publisher’s compiled Stacks modules, like using a Mathlib cache. To build Stacks from source instead, skip the first step and use a clean checkout with substantially more space.
+* The second step stages the exact union of the Betti and bridge sources. Lake checks the dependencies and builds the missing modules. The flag `--compact` discards the generated Chowla setup files after successful module builds. To resume after interruption add `--reuse PRIOR_STAGE` with the directory printed by the previous run. Only compiled dependencies are shared. Both bridge files are recompiled as distinct modules. The strict parser checks 29 reports for ExternalBridge and four for BettiBridge.
+* The direct targets are `interval_betti_from_chowla`, `short_and_long_from_chowla`, `twin_and_goldbach_from_chowla` and `prime_witnesses_from_chowla`. The short saving is existential. Both long bounds use one positive saving. The original Proposition 1 exponent and an independent mathematical review remain open.
+
+For the smaller checks, run the below separately. Signature mode extracts the type of the source theorem and passes it as a hypothesis. Its 33 reports include 29 repeated reports and four **conditional** applications. Preflight checks whether the external dependencies are available without compiling them. It can return a cache miss on a fresh project.
 
 ```bash
 bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA
-python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --signature STAGING_PATH_FROM_REPLAY_BRIDGE
-python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --preflight PATH_TO_STACKS
-python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --full PATH_TO_STACKS
+python3 -B lean-audit/replay_betti.py PATH_TO_CHOWLA --signature STAGING_PATH_FROM_REPLAY_BRIDGE
+python3 -B lean-audit/replay_betti.py PATH_TO_CHOWLA --preflight PATH_TO_STACKS --reuse PRIOR_STAGE
 ```
-
-Signature mode extracts the type from the hash-checked source and passes it explicitly as a hypothesis. Its 31 reports include the 29 bridge reports and two conditional checks. Preflight verifies the source closure of Betti (294 Chowla, 446 StacksCore and 20,489 StacksFrontier files) and asks Lake for already built targets. Missing artifacts cause a nonzero exit. Full mode can build missing targets and uses the actual theorem. It needs a writable Stacks checkout and sufficient space for the build. It applies the strict parser to the combined module, including `interval_betti_from_chowla` and `twin_and_goldbach_from_chowla`. Neither of those two direct applications is counted as verified here. The exact exponent of the original Proposition 1 and independent semantic review also remain open.
 
 Run `lean --run lean-audit/PrimitiveImports.lean PATH_TO_CHOWLA PATH_TO_STACKS | cut -d. -f1 | sort | uniq -c` with the two source pins above. The Lean header parser follows 302 LeanEval, 446 StacksCore and 20,489 StacksFrontier modules from ShortInterval.Statement alone. This excludes Mathlib and Lean. The count is an import inventory, separate from the 280 compiled files for the optional bridge.
 
