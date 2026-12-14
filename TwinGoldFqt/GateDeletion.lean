@@ -250,7 +250,8 @@ theorem affine_delete (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison
   letI : Fact (Irreducible P) := ⟨hi⟩
   let L := AdjoinRoot.mk P
   refine ⟨fun z => ?_,?_⟩
-  · split_ifs
+  · dsimp only
+    split_ifs
     · simp
     · exact H.1 z
   intro A B t b ht hb
@@ -405,6 +406,98 @@ theorem restores_local (a b : AdjoinRoot P) (e f : ℕ) (T : Polynomial K) (hT :
 
 end Local
 
+
+/-- Keep only the odd, merged roots in the two actual families. -/
+def oddFiberAt (P Q B u v W D E : Polynomial K) (p : ℕ) [CharP K p] (hp : p.Prime) :
+    ℕ × (Polynomial K → ℝ) := by
+  classical
+  exact if hP : P.Monic ∧ Irreducible P then
+    letI : Fact P.Monic := ⟨hP.1⟩
+    letI : Fact (Irreducible P) := ⟨hP.2⟩
+    oddPair K P (residueShiftRoot K P Q u W p hp) (residueShiftRoot K P B v W p hp)
+      (localExponent K D Q P) (localExponent K E B P)
+  else (0,fun _ => 1)
+
+theorem restores_fiber_at (P Q B u v T W D E : Polynomial K) (p : ℕ) [CharP K p] (hp : p.Prime)
+    (hP : P.Monic ∧ Irreducible P) (hT : T ≠ 0) :
+    let R := oddFiberAt K P Q B u v W D E p hp
+    Restores K (familyPunctureBudget K Q B T D E P * P.natDegree)
+      (fun z => fiberLocalAt K P Q B u v T W D E z p hp) R.1 R.2 := by
+  classical
+  letI : Fact P.Monic := ⟨hP.1⟩
+  letI : Fact (Irreducible P) := ⟨hP.2⟩
+  simp only [oddFiberAt,fiberLocalAt,dif_pos hP]
+  exact restores_local K P (residueShiftRoot K P Q u W p hp)
+    (residueShiftRoot K P B v W p hp) (localExponent K D Q P) (localExponent K E B P) T hT
+
+def longOddPart (p n j l : ℕ) [CharP K p] (hp : p.Prime) (T B Q r : Polynomial K) :
+    ℕ × (Polynomial K → ℝ) :=
+  let R := fun P => oddFiberAt K P Q B (longBasePoint K B Q T).1 (longBasePoint K B Q T).2
+    (longRepresentative K (j-longSmallDegree n l) r)
+    (longD1 K T B Q r) (longD2 K n l T B Q r) p hp
+  let S := longPrimeSet K n l T B Q r
+  (∑ P ∈ S, (R P).1, fun z => ∏ P ∈ S, (R P).2 z)
+
+theorem restores_long (p n j l : ℕ) [CharP K p] (hp : p.Prime)
+    (T B Q r : Polynomial K) (hT : T ≠ 0)
+    (hD : longD1 K T B Q r ≠ 0) (hE : longD2 K n l T B Q r ≠ 0) :
+    let R := longOddPart K p n j l hp T B Q r
+    Restores K (longPunctureCount K n l T B Q r)
+      (longFiberLocalWeight K p n j l hp T B Q r) R.1 R.2 := by
+  classical
+  simp only [longOddPart,longPunctureCount,if_neg (not_or.mpr ⟨hD,hE⟩)]
+  unfold longFiberLocalWeight
+  exact restores_prod K (longPrimeSet K n l T B Q r) _ _ _ _
+    (fun P hP => restores_fiber_at K P Q B (longBasePoint K B Q T).1 (longBasePoint K B Q T).2
+      T (longRepresentative K (j-longSmallDegree n l) r)
+      (longD1 K T B Q r) (longD2 K n l T B Q r) p hp
+      (longPrimeSet_good K n l T B Q r P hP) hT)
+
+theorem long_complete_box (p n j l : ℕ) [CharP K p] (hp : p.Prime)
+    (T B Q r : Polynomial K) (b : ℕ)
+    (hb : (completeModulus K (longPrimeSet K n l T B Q r)).natDegree ≤ b) :
+    lowMean K b (longFiberLocalWeight K p n j l hp T B Q r) =
+      longCompleteCharacterMean K p n j l hp T B Q r := by
+  classical
+  let S := longPrimeSet K n l T B Q r
+  have hs := longPrimeSet_good K n l T B Q r
+  let m := completeModulus K S
+  let F : AdjoinRoot m → ℝ := fun x => ∏ P : ↥S,
+    longLocalResidueFunction K p n j l hp T B Q r P (completeCRT K S hs x P)
+  unfold lowMean
+  simp_rw [long_character_weight_CRT K p n j l hp T B Q r]
+  exact residue_quotient_average K m (completeModulus_monic K S hs) b hb F
+
+/-- The sign-free case (including all pure gates) needs no external bound. -/
+theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
+    (T B Q r : Polynomial K) (hT : T ≠ 0)
+    (hD : longD1 K T B Q r ≠ 0) (hE : longD2 K n l T B Q r ≠ 0)
+    (H : let R := longOddPart K p n j l hp T B Q r
+         R.2 ≠ (fun _ => 1) → AffineComparison K R.1 R.2)
+    (ht : 0 < fiberDim p (j-longSmallDegree n l)) :
+    |longRestrictedCharacterMean K p n j l hp T B Q r -
+      longCompleteCharacterMean K p n j l hp T B Q r| ≤
+      2 * binomialTail (longPunctureCount K n l T B Q r)
+        (fiberDim p (j-longSmallDegree n l)) (1/Real.sqrt (fieldSize K)) := by
+  let R := longOddPart K p n j l hp T B Q r
+  let M := longPunctureCount K n l T B Q r
+  let F := longFiberLocalWeight K p n j l hp T B Q r
+  have hR : AffineComparison K R.1 R.2 := by
+    by_cases he : R.2 = fun _ => 1
+    · rw [he]
+      exact affine_comparison_mono K 0 R.1 _ (Nat.zero_le _) (affine_comparison_one K)
+    · exact H he
+  have hF : AffineComparison K M F := by
+    have h := restores_long K p n j l hp T B Q r hT hD hE 0 (fun _ => 1)
+    simp only [zero_add,one_mul] at h
+    exact h hR
+  let d := (completeModulus K (longPrimeSet K n l T B Q r)).natDegree
+  let b := max d M
+  have he := hF.2 0 1 _ b ht (le_max_right d M)
+  simp only [one_mul,zero_add] at he
+  rw [← long_complete_box K p n j l hp T B Q r b (le_max_left d M)]
+  exact he
+
 #print axioms tail_nonnegative
 #print axioms tail_pascal
 #print axioms tail_mono_budget
@@ -427,5 +520,9 @@ end Local
 #print axioms restores_power
 #print axioms restores_pair
 #print axioms restores_local
+#print axioms restores_fiber_at
+#print axioms restores_long
+#print axioms long_complete_box
+#print axioms long_difference_of_odd_part
 end
 end TwinGoldFqt

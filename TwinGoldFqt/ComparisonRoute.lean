@@ -1,5 +1,5 @@
 import TwinGoldFqt.GoldbachIntegration
-import TwinGoldFqt.CharacterComparison
+import TwinGoldFqt.GateDeletion
 import TwinGoldFqt.ProgressionRange
 
 /-! An alternative **conditional** route. It needs two inequalities,
@@ -82,6 +82,48 @@ theorem twin_and_goldbach_of_estimates (p : ℕ) [CharP K p]
   exact unweight_pair_count K c (weighted_pair_count_of_inputs K c hcorr
     (prime_power_uniform K c (by linarith)))
 
+/-- Only odd translated characters remain. The uniform comparison must
+hold after affine substitution, including restriction to a residue class. -/
+def OddCharacterComparison (p : ℕ) [CharP K p] (hp : p.Prime) : Prop :=
+  ∀ n j l, (j,l) ∈ longDegreeIndices n →
+    ∀ T B Q r : Polynomial K,
+    ((admissible K n T ∧ (B,Q) ∈ longEligiblePairs K n j (longSmallDegree n l) T) ∨
+     (0 < n ∧ (∃ h ∈ residues K n, T = goldbachTarget K n h) ∧
+        (-B,Q) ∈ longEligiblePairs K n j (longSmallDegree n l) T)) →
+    r ∈ derivativeValues K (j-longSmallDegree n l) →
+    longD1 K T B Q r ≠ 0 → longD2 K n l T B Q r ≠ 0 →
+    let t := fiberDim p (j-longSmallDegree n l)
+    1 < t → t < (completeModulus K (longPrimeSet K n l T B Q r)).natDegree →
+    let R := longOddPart K p n j l hp T B Q r
+    R.2 ≠ (fun _ => 1) → AffineComparison K R.1 R.2
+
+theorem long_comparison_of_odd (p : ℕ) [CharP K p] (hp : p.Prime)
+    (h2 : (2 : K) ≠ 0) (H : OddCharacterComparison K p hp) :
+    LongCharacterComparison K p hp := by
+  intro n j l hjl T B Q r hc hr hd he ht hb
+  have hT : T ≠ 0 := by
+    rcases hc with h|h
+    · exact h.1.1
+    · obtain ⟨_,⟨h,hh,rfl⟩,_⟩ := h
+      exact (goldbach_target_properties K n h hh h2).1
+  exact long_difference_of_odd_part K p n j l hp T B Q r hT hd he
+    (H n j l hjl T B Q r hc hr hd he ht hb) (lt_trans Nat.zero_lt_one ht)
+
+theorem twin_and_goldbach_of_external_and_odd (p : ℕ) [CharP K p]
+    (hfield : FieldSizeHypothesis K p)
+    (Hshort : ExternalProgressionSaving K (1/50))
+    (Hlong : OddCharacterComparison K p hfield.1) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) := by
+  have hp : 3 ≤ p := by
+    have hp2 := hfield.1.two_le
+    obtain ⟨k,hk⟩ := hfield.2.1
+    omega
+  exact twin_and_goldbach_of_estimates K p hfield (eventual_progression_of_external K Hshort)
+    (long_comparison_of_odd K p hfield.1 (odd_field_two_ne_zero K p hp) Hlong)
+
+#print axioms long_comparison_of_odd
+#print axioms twin_and_goldbach_of_external_and_odd
 #print axioms geometry_inputs_of_comparison
 #print axioms twin_and_goldbach_of_estimates
 end
