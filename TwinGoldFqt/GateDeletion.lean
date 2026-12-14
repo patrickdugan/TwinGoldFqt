@@ -52,6 +52,95 @@ theorem tail_block (M e t : ℕ) (x : ℝ) (hx : 0 ≤ x) (he : 0 < e) :
 
 variable (K : Type*) [Field K] [Fintype K]
 
+/-! Auxiliary prime separation for an averaged approach. This changes the
+derivative partition itself. It makes no assertion about a single old fiber. -/
+
+theorem auxiliary_cross (Q B u v R a r : Polynomial K) :
+    (Q*R)^2 * derivativeNumerator K (B*R) (v+B*a) r -
+    (B*R)^2 * derivativeNumerator K (Q*R) (u+Q*a) r =
+    R^2 * derivativeOffset K (Q*B*R) (Q*v-B*u) := by
+  simp only [derivativeNumerator,derivativeOffset,Polynomial.derivative_add,
+    Polynomial.derivative_sub,Polynomial.derivative_mul]
+  ring
+
+theorem auxiliary_cross_ne_zero (Q B T R : Polynomial K)
+    (hi : Irreducible R) (hc : IsCoprime R (Q*B*T)) :
+    R^2 * derivativeOffset K (Q*B*R) T ≠ 0 := by
+  apply mul_ne_zero (pow_ne_zero _ hi.ne_zero)
+  have hs := PerfectField.separable_iff_squarefree.mpr hi.squarefree
+  have hp := (Polynomial.separable_def R).mp hs
+  intro hz
+  unfold derivativeOffset at hz
+  rw [Polynomial.derivative_mul] at hz
+  have hd : R ∣ (Q*B*T)*R.derivative := by
+    refine ⟨Q*B*T.derivative - (Q*B).derivative*T,?_⟩
+    linear_combination -hz
+  exact hi.not_isUnit ((hc.mul_right hp).isUnit_of_dvd' dvd_rfl hd)
+
+theorem auxiliary_common_dvd (Q B u v R a r L : Polynomial K)
+    (h₁ : L ∣ derivativeNumerator K (Q*R) (u+Q*a) r)
+    (h₂ : L ∣ derivativeNumerator K (B*R) (v+B*a) r) :
+    L ∣ R^2 * derivativeOffset K (Q*B*R) (Q*v-B*u) := by
+  rw [← auxiliary_cross K Q B u v R a r]
+  exact dvd_sub (dvd_mul_of_dvd_right h₂ _) (dvd_mul_of_dvd_right h₁ _)
+
+theorem derivative_probe (p : ℕ) [CharP K p] (W z : Polynomial K) :
+    (W + Polynomial.X*z^p).derivative = W.derivative + z^p := by
+  rw [Polynomial.derivative_add,Polynomial.derivative_mul,Polynomial.derivative_X,
+    Polynomial.derivative_pow,CharP.cast_eq_zero K p]
+  simp
+
+/-- A large squarefree divisor imposes independent conditions on the
+derivative. Count monic parameters directly by injecting (good W, z)
+into all parameters via W + X z^p. No distribution hypothesis is used. -/
+theorem derivative_divisor_count (p d s : ℕ) [CharP K p] (hp : p.Prime)
+    (A u L : Polynomial K) (hm : L.Monic) (hs : Squarefree L) (hc : IsCoprime L A)
+    (hsL : s ≤ L.natDegree) (hd : 1+s*p < d) :
+    ((monics K d).filter (fun W => L ∣ derivativeNumerator K A u W.derivative)).card *
+      Fintype.card K ^ s ≤ Fintype.card K ^ d := by
+  classical
+  letI : Fact p.Prime := ⟨hp⟩
+  let S := (monics K d).filter (fun W => L ∣ derivativeNumerator K A u W.derivative)
+  let f := fun x : Polynomial K × Polynomial K => x.1 + Polynomial.X*x.2^p
+  have hmem : ∀ x ∈ S ×ˢ residues K s, f x ∈ monics K d := by
+    intro x hx
+    obtain ⟨hw,hz⟩ := Finset.mem_product.mp hx
+    apply monic_shift K d x.1 _ (Finset.mem_filter.mp hw).1
+    apply lt_of_le_of_lt Polynomial.natDegree_mul_le
+    rw [Polynomial.natDegree_X,Polynomial.natDegree_pow]
+    have hdeg := residue_natDegree_le K s x.2 hz
+    have hmul := Nat.mul_le_mul_right p hdeg
+    rw [Nat.mul_comm p]
+    omega
+  have hinj : (↑(S ×ˢ residues K s) : Set (Polynomial K × Polynomial K)).InjOn f := by
+    rintro ⟨W,z⟩ hx ⟨V,y⟩ hy he
+    obtain ⟨hw,hz⟩ := Finset.mem_product.mp hx
+    obtain ⟨hv,hy'⟩ := Finset.mem_product.mp hy
+    change W + Polynomial.X*z^p = V + Polynomial.X*y^p at he
+    have hder := congrArg (fun U : Polynomial K => U.derivative) he
+    change (W + Polynomial.X*z^p).derivative = (V + Polynomial.X*y^p).derivative at hder
+    rw [derivative_probe K p,derivative_probe K p] at hder
+    have hdiv : L ∣ A^2*(z^p-y^p) := by
+      have hu : L ∣ derivativeNumerator K A u V.derivative - derivativeNumerator K A u W.derivative :=
+        dvd_sub (Finset.mem_filter.mp hv).2 (Finset.mem_filter.mp hw).2
+      unfold derivativeNumerator at hu
+      convert hu using 1
+      linear_combination A^2*hder
+    have hpow : L ∣ z^p-y^p := (hc.pow_right (n := 2)).dvd_of_dvd_mul_left hdiv
+    have hzy : L ∣ z-y := by
+      apply (hs.dvd_pow_iff_dvd hp.ne_zero).mp
+      rw [sub_pow_char]
+      exact hpow
+    have hz' := residue_inclusion K s L.natDegree z hsL hz
+    have hy'' := residue_inclusion K s L.natDegree y hsL hy'
+    have hEq := (residue_remainder_unique K L z z hm hz' (by simp)).symm.trans
+      (residue_remainder_unique K L z y hm hy'' hzy)
+    subst y
+    exact Prod.ext (add_right_cancel he) rfl
+  have h := Finset.card_le_card_of_injOn f hmem hinj
+  rw [Finset.card_product,residues_card,monics_card] at h
+  exact h
+
 def lowMean (t : ℕ) (F : Polynomial K → ℝ) : ℝ :=
   (∑ z ∈ residues K t, F z) / fieldSize K ^ t
 
@@ -644,6 +733,11 @@ theorem long_difference_small_odd (p n j l : ℕ) [CharP K p] (hp : p.Prime)
 #print axioms tail_mono_budget
 #print axioms tail_at_zero
 #print axioms tail_block
+#print axioms auxiliary_cross
+#print axioms auxiliary_cross_ne_zero
+#print axioms auxiliary_common_dvd
+#print axioms derivative_probe
+#print axioms derivative_divisor_count
 #print axioms lowMean_abs
 #print axioms residue_degree_iff
 #print axioms residue_inclusion
