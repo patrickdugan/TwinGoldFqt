@@ -130,6 +130,152 @@ theorem slice_small (P a : Polynomial K) (hm : P.Monic) (t : ℕ) (ht : t ≤ P.
     _ = (S.card : ℝ) := by simp
     _ ≤ 1 := by exact_mod_cast hs
 
+
+/-- Uniformity under affine substitutions is needed because the restriction
+to a removed residue class replaces Z by a + P Y. The second mean can be
+taken over any sufficiently long residue box. -/
+def AffineComparison (M : ℕ) (F : Polynomial K → ℝ) : Prop :=
+  (∀ z, |F z| ≤ 1) ∧
+  ∀ A B : Polynomial K, ∀ t b : ℕ, 0 < t → M ≤ b →
+    |lowMean K t (fun z => F (A+B*z)) - lowMean K b (fun z => F (A+B*z))| ≤
+      2 * binomialTail M t (1/Real.sqrt (fieldSize K))
+
+theorem affine_comparison_mono (M N : ℕ) (F : Polynomial K → ℝ) (h : M ≤ N)
+    (H : AffineComparison K M F) : AffineComparison K N F := by
+  refine ⟨H.1,?_⟩
+  intro A B t b ht hb
+  exact (H.2 A B t b ht (h.trans hb)).trans
+    (mul_le_mul_of_nonneg_left (tail_mono_budget M N t _ (by positivity) h) (by norm_num))
+
+theorem affine_comparison_one : AffineComparison K 0 (fun _ => 1) := by
+  have hq : 0 < fieldSize K := lt_trans zero_lt_one (fieldSize_gt_one K)
+  have he (t : ℕ) : lowMean K t (fun _ => 1) = 1 := by
+    have hz := (pow_pos hq t).ne'
+    simp only [lowMean,Finset.sum_const,nsmul_eq_mul,mul_one,residues_card,Nat.cast_pow]
+    exact div_self hz
+  refine ⟨by simp,?_⟩
+  intro A B t b ht hb
+  rw [he,he,sub_self,abs_zero]
+  exact mul_nonneg (by norm_num) (tail_nonnegative _ _ _ (by positivity))
+
+theorem affine_slice_difference (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison K M F)
+    (A B P a : Polynomial K) (hm : P.Monic) (ha : a ∈ residues K P.natDegree)
+    (t b : ℕ) (hb : M+P.natDegree ≤ b) :
+    let G := fun z => if P ∣ z-a then F (A+B*z) else 0
+    |lowMean K t G - lowMean K b G| ≤
+      2 * ((1/Real.sqrt (fieldSize K))^(min t P.natDegree) *
+        binomialTail M (t-P.natDegree) (1/Real.sqrt (fieldSize K))) := by
+  classical
+  let q := fieldSize K
+  let x := 1 / Real.sqrt q
+  have hq : 1 < q := fieldSize_gt_one K
+  have hq0 : 0 < q := by linarith
+  have hx : 0 ≤ x := by unfold x; positivity
+  have hratio : 1 / q ≤ x := by
+    apply one_div_le_one_div_of_le (Real.sqrt_pos.mpr hq0)
+    nlinarith [Real.sq_sqrt hq0.le]
+  let R := fun z => F (A+B*z)
+  let G := fun z => if P ∣ z-a then R z else 0
+  let S := fun y => F ((A+B*a)+(B*P)*y)
+  have hs (n : ℕ) (hn : P.natDegree ≤ n) :
+      lowMean K n G = (1 / q)^P.natDegree * lowMean K (n-P.natDegree) S := by
+    obtain ⟨s,rfl⟩ := Nat.exists_eq_add_of_le hn
+    have he : (fun y => R (a+P*y)) = S := by
+      funext y
+      dsimp [R,S]
+      congr 1
+      ring
+    rw [Nat.add_sub_cancel_left]
+    exact (slice_mean K P a hm ha s R).trans (by rw [he])
+  change |lowMean K t G - lowMean K b G| ≤
+    2 * (x^(min t P.natDegree) * binomialTail M (t-P.natDegree) x)
+  rw [hs b (by omega)]
+  rcases le_or_gt t P.natDegree with ht|ht
+  · have hsmall := slice_small K P a hm t ht R (fun z => H.1 _)
+    have hlarge : |(1 / q)^P.natDegree * lowMean K (b-P.natDegree) S| ≤ x^t := by
+      rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ (1 / q)^P.natDegree)]
+      apply (mul_le_of_le_one_right (by positivity) (lowMean_abs K _ S (fun z => H.1 _))).trans
+      exact (pow_le_pow_of_le_one (by positivity : 0 ≤ 1 / q)
+        (by rw [div_le_iff₀ hq0]; linarith) ht).trans (pow_le_pow_left₀ (by positivity) hratio _)
+    rw [min_eq_left ht,Nat.sub_eq_zero_of_le ht]
+    have hst := hsmall.trans (pow_le_pow_left₀ (by positivity : 0 ≤ 1 / q) hratio t)
+    have hu := le_mul_of_one_le_right (pow_nonneg hx t) (tail_at_zero M x hx)
+    apply (abs_sub _ _).trans
+    linarith only [hst,hlarge,hu]
+  · rw [hs t ht.le,← mul_sub,abs_mul,abs_of_nonneg (by positivity : 0 ≤ (1 / q)^P.natDegree),
+      min_eq_right ht.le]
+    have hu : |lowMean K (t-P.natDegree) S - lowMean K (b-P.natDegree) S| ≤
+        2 * binomialTail M (t-P.natDegree) x :=
+      H.2 (A+B*a) (B*P) _ _ (by omega) (by omega)
+    apply (mul_le_mul (pow_le_pow_left₀ (by positivity) hratio _) hu (abs_nonneg _) (pow_nonneg hx _)).trans
+    exact le_of_eq (by ring)
+
+theorem affine_delete_class (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison K M F)
+    (A B P a : Polynomial K) (hm : P.Monic) (hp : 0 < P.natDegree)
+    (ha : a ∈ residues K P.natDegree) (t b : ℕ) (ht : 0 < t) (hb : M+P.natDegree ≤ b) :
+    let G := fun z => if P ∣ z-a then 0 else F (A+B*z)
+    |lowMean K t G - lowMean K b G| ≤
+      2 * binomialTail (M+P.natDegree) t (1/Real.sqrt (fieldSize K)) := by
+  classical
+  let x := 1/Real.sqrt (fieldSize K)
+  have hx : 0 ≤ x := by unfold x; positivity
+  let R := fun z => F (A+B*z)
+  let S := fun z => if P ∣ z-a then R z else 0
+  let G := fun z => if P ∣ z-a then 0 else R z
+  have he (n : ℕ) : lowMean K n G = lowMean K n R - lowMean K n S := by
+    unfold lowMean
+    rw [← sub_div,← Finset.sum_sub_distrib]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro z _
+    dsimp [G,S]
+    split_ifs <;> simp
+  have hsum := tail_block M (min t P.natDegree) t x hx (by omega)
+  rw [show t-min t P.natDegree = t-P.natDegree by omega] at hsum
+  have hbound := hsum.trans (tail_mono_budget _ (M+P.natDegree) t x hx (by omega))
+  change |lowMean K t G - lowMean K b G| ≤ 2 * binomialTail (M+P.natDegree) t x
+  rw [he,he,sub_sub_sub_comm]
+  apply (abs_sub _ _).trans
+  exact (add_le_add (H.2 A B t b ht (by omega))
+    (affine_slice_difference K M F H A B P a hm ha t b hb)).trans (by
+      rw [← mul_add]
+      exact mul_le_mul_of_nonneg_left hbound (by norm_num))
+
+/-- A forbidden residue costs its degree even when the affine multiplier
+vanishes at that prime. In the latter case the gate is constant. -/
+theorem affine_delete (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison K M F)
+    (P : Polynomial K) (hm : P.Monic) (hi : Irreducible P) (c : AdjoinRoot P) :
+    AffineComparison K (M+P.natDegree) (fun z => if AdjoinRoot.mk P z = c then 0 else F z) := by
+  classical
+  letI : Fact (Irreducible P) := ⟨hi⟩
+  let L := AdjoinRoot.mk P
+  refine ⟨fun z => ?_,?_⟩
+  · split_ifs
+    · simp
+    · exact H.1 z
+  intro A B t b ht hb
+  by_cases hz : L B = 0
+  · by_cases hc : L A = c
+    · simp only [map_add,map_mul,show AdjoinRoot.mk P B = 0 from hz,zero_mul,add_zero,
+        show AdjoinRoot.mk P A = c from hc,if_true,lowMean,Finset.sum_const_zero,zero_div,sub_self,abs_zero]
+      exact mul_nonneg (by norm_num) (tail_nonnegative _ _ _ (by positivity))
+    · simp only [map_add,map_mul,show AdjoinRoot.mk P B = 0 from hz,zero_mul,add_zero,
+        if_neg (show AdjoinRoot.mk P A ≠ c from hc)]
+      exact (affine_comparison_mono K M (M+P.natDegree) F (by omega) H).2 A B t b ht hb
+  obtain ⟨f,hf⟩ := AdjoinRoot.mk_surjective ((c-L A)/L B)
+  let a := f %ₘ P
+  have he : L a = (c-L A)/L B :=
+    (AdjoinRoot.mk_eq_mk.mpr (remainder_congr K P f hm)).symm.trans hf
+  have hiff (z : Polynomial K) : AdjoinRoot.mk P (A+B*z) = c ↔ P ∣ z-a := by
+    change L (A+B*z) = c ↔ P ∣ z-a
+    rw [← AdjoinRoot.mk_eq_mk]
+    change L (A+B*z) = c ↔ L z = L a
+    rw [map_add,map_mul,he,eq_div_iff hz]
+    constructor <;> intro h <;> linear_combination h
+  simp_rw [hiff]
+  exact affine_delete_class K M F H A B P a hm hi.natDegree_pos
+    (residue_remainder_mem K P f hm) t b ht hb
+
 #print axioms tail_nonnegative
 #print axioms tail_pascal
 #print axioms tail_mono_budget
@@ -141,5 +287,10 @@ theorem slice_small (P a : Polynomial K) (hm : P.Monic) (t : ℕ) (ht : t ≤ P.
 #print axioms residue_mul_iff
 #print axioms slice_mean
 #print axioms slice_small
+#print axioms affine_comparison_mono
+#print axioms affine_comparison_one
+#print axioms affine_slice_difference
+#print axioms affine_delete_class
+#print axioms affine_delete
 end
 end TwinGoldFqt
