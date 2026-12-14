@@ -49,3 +49,4 @@ import TwinGoldFqt.FiberPointwise
 import TwinGoldFqt.FiberSpecialization
 import TwinGoldFqt.GoldbachShort
 import TwinGoldFqt.GoldbachEuler
+import TwinGoldFqt.GoldbachAssembly
