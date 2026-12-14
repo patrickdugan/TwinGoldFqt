@@ -11,6 +11,3 @@ The active audit branch's main Euler candidate d08601120f3a84cc3f5ae5d533ac18993
 ## Root multiset and reciprocity increment
 
 Run 49178487871 failed with three elaboration errors in NormRootBridge: explicit quotient-lift root and evaluation arguments were missing. The repair uses the existing liftHom_eq_algHom, liftHom_root and liftHom_mk with explicit arguments; no statement changes. The new NormRootProduct module proposes ten audited declarations. It uses root multiset multiplication, powers, and the canonical factorization to show the full root product for the actual norm-resultant. The pairwise sign identity applies even when a root is shared. Specialization to an algebraic closure then supplies ClassicalResultantLaws with no remaining input if CI succeeds. The original branch base remains the 323-report baseline; the main Euler branch has independently passed 365 reports, and the signed Euler branch has passed 377 reports. New algebraic proof scripts await CI; the earlier failed reports are not counted. Root and touched-directory AGENTS.md absent. No local Lean or standalone bundle. No author notification.
-
-
-Full run 49179338463 completed successfully: NormRootBridge 4, NormRootProduct 10, total 337 standard-only reports. The code in this commit is taken verbatim into the integrated candidate.
