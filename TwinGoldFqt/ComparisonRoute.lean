@@ -95,7 +95,7 @@ def OddCharacterComparison (p : ℕ) [CharP K p] (hp : p.Prime) : Prop :=
     let t := fiberDim p (j-longSmallDegree n l)
     1 < t → t < (completeModulus K (longPrimeSet K n l T B Q r)).natDegree →
     let R := longOddPart K p n j l hp T B Q r
-    R.2 ≠ (fun _ => 1) → AffineComparison K R.1 R.2
+    InteriorComparison K R.1 R.2
 
 theorem long_comparison_of_odd (p : ℕ) [CharP K p] (hp : p.Prime)
     (h2 : (2 : K) ≠ 0) (H : OddCharacterComparison K p hp) :

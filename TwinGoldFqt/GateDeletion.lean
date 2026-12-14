@@ -317,7 +317,6 @@ theorem restores_gate (m r : ℕ) (F G : Polynomial K → ℝ) (h : Restores K m
   have he := affine_delete K _ _ (h k W hW) P hm hi a
   simpa only [Nat.add_assoc,mul_ite,mul_zero] using he
 
-variable [DecidableEq K]
 local instance gateFintype (P : Polynomial K) [Fact P.Monic] :
     Fintype (AdjoinRoot P) := quotientFintype K P Fact.out
 local instance gateDecidableEq (P : Polynomial K) :
@@ -395,7 +394,7 @@ theorem restores_local (a b : AdjoinRoot P) (e f : ℕ) (T : Polynomial K) (hT :
   have hm : P.Monic := Fact.out
   have hi : Irreducible P := Fact.out
   unfold divisorIndicator
-  rw [primeDivisor_mem_iff K P T hT hm hi]
+  simp only [primeDivisor_mem_iff K P T hT hm hi]
   by_cases hd : P ∣ T
   · rw [if_pos hd,add_mul,one_mul]
     have hc := restores_gate K _ _ _ _ h P hm hi a
@@ -406,6 +405,111 @@ theorem restores_local (a b : AdjoinRoot P) (e f : ℕ) (T : Polynomial K) (hT :
 
 end Local
 
+
+
+/-- A pointwise bound and a genuine period of degree at most m.
+The period need not be minimal or squarefree. -/
+def BoundedPeriod (m : ℕ) (F : Polynomial K → ℝ) : Prop :=
+  (∀ z, |F z| ≤ 1) ∧ ∃ D : Polynomial K, D.Monic ∧ D.natDegree ≤ m ∧
+    ∀ u v, D ∣ u-v → F u = F v
+
+theorem period_one : BoundedPeriod K 0 (fun _ => 1) :=
+  ⟨by simp,1,Polynomial.monic_one,by simp,fun _ _ _ => rfl⟩
+
+theorem period_mul (m n : ℕ) (F G : Polynomial K → ℝ)
+    (h : BoundedPeriod K m F) (g : BoundedPeriod K n G) :
+    BoundedPeriod K (m+n) (fun z => F z * G z) := by
+  obtain ⟨hf,D,hd,hdm,hu⟩ := h
+  obtain ⟨hg,E,he,hen,hv⟩ := g
+  refine ⟨?_,D*E,hd.mul he,by rw [hd.natDegree_mul he]; exact Nat.add_le_add hdm hen,?_⟩
+  · intro z
+    rw [abs_mul]
+    exact (mul_le_mul (hf z) (hg z) (abs_nonneg _) zero_le_one).trans (by norm_num)
+  · intro u v h
+    rw [hu u v (dvd_trans (dvd_mul_right D E) h),hv u v (dvd_trans (dvd_mul_left E D) h)]
+
+theorem period_prod {ι : Type*} (S : Finset ι) (R : ι → ℕ × (Polynomial K → ℝ))
+    (h : ∀ i ∈ S, BoundedPeriod K (R i).1 (R i).2) :
+    BoundedPeriod K (∑ i ∈ S, (R i).1) (fun z => ∏ i ∈ S, (R i).2 z) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa using period_one K
+  | @insert i S hi ih =>
+    simp only [Finset.sum_insert hi,Finset.prod_insert hi]
+    exact period_mul K _ _ _ _ (h i (Finset.mem_insert_self _ _))
+      (ih fun a ha => h a (Finset.mem_insert_of_mem ha))
+
+theorem mean_periodic (m : ℕ) (F : Polynomial K → ℝ) (h : BoundedPeriod K m F)
+    (A B : Polynomial K) (b : ℕ) (hb : m ≤ b) :
+    lowMean K b (fun z => F (A+B*z)) = lowMean K m (fun z => F (A+B*z)) := by
+  obtain ⟨_,D,hd,hm,hper⟩ := h
+  choose rep hrep using (fun x : AdjoinRoot D => AdjoinRoot.mk_surjective x)
+  let G := fun x : AdjoinRoot D => F (A+B*rep x)
+  have he : (fun z => F (A+B*z)) = fun z => G (AdjoinRoot.mk D z) := by
+    funext z
+    apply hper
+    have hu : D ∣ z - rep (AdjoinRoot.mk D z) := AdjoinRoot.mk_eq_mk.mp (hrep _).symm
+    rw [add_sub_add_left_eq_sub,← mul_sub]
+    exact dvd_mul_of_dvd_right hu _
+  rw [he]
+  exact (residue_quotient_average K D hd b (hm.trans hb) G).trans
+    (residue_quotient_average K D hd m hm G).symm
+
+/-- Finite range of the comparison after removing the gates. -/
+def InteriorComparison (m : ℕ) (F : Polynomial K → ℝ) : Prop :=
+  ∀ A B : Polynomial K, ∀ t : ℕ, 1 < t → t < m →
+    |lowMean K t (fun z => F (A+B*z)) - lowMean K m (fun z => F (A+B*z))| ≤
+      2 * binomialTail m t (1/Real.sqrt (fieldSize K))
+
+theorem affine_of_interior (m : ℕ) (F : Polynomial K → ℝ) (h : BoundedPeriod K m F)
+    (H : InteriorComparison K m F) : AffineComparison K m F := by
+  refine ⟨h.1,?_⟩
+  intro A B t b ht hb
+  rw [mean_periodic K m F h A B b hb]
+  rcases le_or_gt m t with hmt|hmt
+  · rw [mean_periodic K m F h A B t hmt,sub_self,abs_zero]
+    exact mul_nonneg (by norm_num) (tail_nonnegative _ _ _ (by positivity))
+  by_cases ht' : 1 < t
+  · exact H A B t ht' hmt
+  have he : t = 1 := by omega
+  subst t
+  have h1 : 1 ≤ binomialTail m 1 (1/Real.sqrt (fieldSize K)) := by
+    simpa only [binomialTail,Nat.sub_self,Nat.zero_sub] using
+      tail_at_zero m (1/Real.sqrt (fieldSize K)) (by positivity)
+  apply (abs_sub _ _).trans
+  have hbnd (s : ℕ) := lowMean_abs K s (fun z => F (A+B*z)) (fun z => h.1 _)
+  exact (add_le_add (hbnd 1) (hbnd m)).trans (by linarith)
+
+theorem period_rootPower (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
+    (a : AdjoinRoot P) (e : ℕ) :
+    BoundedPeriod K (e*P.natDegree) (rootPower K P a e) := by
+  by_cases hz : e = 0
+  · subst e
+    simpa [rootPower] using period_one K
+  refine ⟨?_,P,Fact.out,by simpa only [one_mul] using
+    Nat.mul_le_mul_right P.natDegree (show 1 ≤ e by omega),?_⟩
+  · intro z
+    unfold rootPower
+    rw [← Int.cast_abs]
+    have hb := pow_le_pow_left₀ (abs_nonneg _)
+      (quadratic_abs_le_one (AdjoinRoot P) (AdjoinRoot.mk P z - a)) e
+    rw [← abs_pow,one_pow] at hb
+    exact_mod_cast hb
+  · intro u v h
+    unfold rootPower
+    rw [AdjoinRoot.mk_eq_mk.mpr h]
+
+theorem period_oddPair (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
+    (a b : AdjoinRoot P) (e f : ℕ) :
+    BoundedPeriod K (oddPair K P a b e f).1 (oddPair K P a b e f).2 := by
+  unfold oddPair
+  split_ifs
+  · exact period_rootPower K P a _
+  · simp only [add_mul]
+    exact period_mul K _ _ _ _ (period_rootPower K P a _) (period_rootPower K P b _)
+
+
+variable [DecidableEq K]
 
 /-- Keep only the odd, merged roots in the two actual families. -/
 def oddFiberAt (P Q B u v W D E : Polynomial K) (p : ℕ) [CharP K p] (hp : p.Prime) :
@@ -468,12 +572,37 @@ theorem long_complete_box (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   simp_rw [long_character_weight_CRT K p n j l hp T B Q r]
   exact residue_quotient_average K m (completeModulus_monic K S hs) b hb F
 
-/-- The sign-free case (including all pure gates) needs no external bound. -/
+
+
+theorem period_oddFiberAt (P Q B u v W D E : Polynomial K) (p : ℕ) [CharP K p] (hp : p.Prime) :
+    let R := oddFiberAt K P Q B u v W D E p hp
+    BoundedPeriod K R.1 R.2 := by
+  classical
+  by_cases hP : P.Monic ∧ Irreducible P
+  · letI : Fact P.Monic := ⟨hP.1⟩
+    letI : Fact (Irreducible P) := ⟨hP.2⟩
+    simp only [oddFiberAt,dif_pos hP]
+    exact period_oddPair K P (residueShiftRoot K P Q u W p hp) (residueShiftRoot K P B v W p hp)
+      (localExponent K D Q P) (localExponent K E B P)
+  · simpa only [oddFiberAt,dif_neg hP] using period_one K
+
+theorem period_longOddPart (p n j l : ℕ) [CharP K p] (hp : p.Prime) (T B Q r : Polynomial K) :
+    let R := longOddPart K p n j l hp T B Q r
+    BoundedPeriod K R.1 R.2 := by
+  let R := fun P => oddFiberAt K P Q B (longBasePoint K B Q T).1 (longBasePoint K B Q T).2
+    (longRepresentative K (j-longSmallDegree n l) r)
+    (longD1 K T B Q r) (longD2 K n l T B Q r) p hp
+  exact period_prod K (longPrimeSet K n l T B Q r) R
+    (fun P _ => period_oddFiberAt K P Q B (longBasePoint K B Q T).1 (longBasePoint K B Q T).2
+      (longRepresentative K (j-longSmallDegree n l) r)
+      (longD1 K T B Q r) (longD2 K n l T B Q r) p hp)
+
+/-- Only the interior range of the merged odd product needs an estimate. -/
 theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
     (T B Q r : Polynomial K) (hT : T ≠ 0)
     (hD : longD1 K T B Q r ≠ 0) (hE : longD2 K n l T B Q r ≠ 0)
     (H : let R := longOddPart K p n j l hp T B Q r
-         R.2 ≠ (fun _ => 1) → AffineComparison K R.1 R.2)
+         InteriorComparison K R.1 R.2)
     (ht : 0 < fiberDim p (j-longSmallDegree n l)) :
     |longRestrictedCharacterMean K p n j l hp T B Q r -
       longCompleteCharacterMean K p n j l hp T B Q r| ≤
@@ -482,11 +611,8 @@ theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   let R := longOddPart K p n j l hp T B Q r
   let M := longPunctureCount K n l T B Q r
   let F := longFiberLocalWeight K p n j l hp T B Q r
-  have hR : AffineComparison K R.1 R.2 := by
-    by_cases he : R.2 = fun _ => 1
-    · rw [he]
-      exact affine_comparison_mono K 0 R.1 _ (Nat.zero_le _) (affine_comparison_one K)
-    · exact H he
+  have hR : AffineComparison K R.1 R.2 :=
+    affine_of_interior K R.1 R.2 (period_longOddPart K p n j l hp T B Q r) H
   have hF : AffineComparison K M F := by
     have h := restores_long K p n j l hp T B Q r hT hD hE 0 (fun _ => 1)
     simp only [zero_add,one_mul] at h
@@ -497,6 +623,23 @@ theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   simp only [one_mul,zero_add] at he
   rw [← long_complete_box K p n j l hp T B Q r b (le_max_left d M)]
   exact he
+
+
+/-- Unconditional (6) with arbitrary gates and even exponents whenever
+the odd roots after merging have total geometric degree at most two. -/
+theorem long_difference_small_odd (p n j l : ℕ) [CharP K p] (hp : p.Prime)
+    (T B Q r : Polynomial K) (hT : T ≠ 0)
+    (hD : longD1 K T B Q r ≠ 0) (hE : longD2 K n l T B Q r ≠ 0)
+    (hr : (longOddPart K p n j l hp T B Q r).1 ≤ 2)
+    (ht : 0 < fiberDim p (j-longSmallDegree n l)) :
+    |longRestrictedCharacterMean K p n j l hp T B Q r -
+      longCompleteCharacterMean K p n j l hp T B Q r| ≤
+      2 * binomialTail (longPunctureCount K n l T B Q r)
+        (fiberDim p (j-longSmallDegree n l)) (1/Real.sqrt (fieldSize K)) := by
+  refine long_difference_of_odd_part K p n j l hp T B Q r hT hD hE ?_ ht
+  change InteriorComparison K (longOddPart K p n j l hp T B Q r).1 (longOddPart K p n j l hp T B Q r).2
+  intro A B t ht1 htm
+  omega
 
 #print axioms tail_nonnegative
 #print axioms tail_pascal
@@ -520,9 +663,19 @@ theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
 #print axioms restores_power
 #print axioms restores_pair
 #print axioms restores_local
+#print axioms period_one
+#print axioms period_mul
+#print axioms period_prod
+#print axioms mean_periodic
+#print axioms affine_of_interior
+#print axioms period_rootPower
+#print axioms period_oddPair
 #print axioms restores_fiber_at
 #print axioms restores_long
 #print axioms long_complete_box
+#print axioms period_oddFiberAt
+#print axioms period_longOddPart
 #print axioms long_difference_of_odd_part
+#print axioms long_difference_small_odd
 end
 end TwinGoldFqt
