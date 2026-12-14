@@ -47,11 +47,11 @@ theorem goldbach_double_sum_reindex (n j k : ℕ) (B Q h u v : Polynomial K)
   have hneg := goldbach_neg_coprime K B Q hc
   have hbase : Q*v-(-B)*u=goldbachTarget K n h := by linear_combination h0
   have hre := long_congruence_reindex K j k (-B) Q (goldbachTarget K n h) u v hQ hu hneg hkj hbase g
-  rw [hf]
-  rw [show (fun C : Polynomial K => Q ∣ goldbachTarget K n h-B*C) =
-    (fun C => Q ∣ goldbachTarget K n h+(-B)*C) from by
-      funext C; simp [sub_eq_add_neg]]
-  rw [hre]
+  have hfilter : (monics K j).filter (fun C => Q ∣ goldbachTarget K n h-B*C) =
+      (monics K j).filter (fun C => Q ∣ goldbachTarget K n h+(-B)*C) := by
+    ext C
+    simp only [Finset.mem_filter,neg_mul,sub_eq_add_neg]
+  rw [hf,hfilter,hre]
   apply Finset.sum_congr rfl
   intro W hW
   have hC := long_affine_monic K j k Q u W hQ hu hkj hW
