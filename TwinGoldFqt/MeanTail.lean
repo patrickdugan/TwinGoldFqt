@@ -220,7 +220,7 @@ theorem residue_remainder_mem (g f : Polynomial K) (hg : g.Monic) :
 theorem remainder_congr (g f : Polynomial K) (hg : g.Monic) :
     g ∣ f - f %ₘ g := by
   refine ⟨f /ₘ g,?_⟩
-  have h := Polynomial.modByMonic_add_div f hg
+  have h := Polynomial.modByMonic_add_div f g
   linear_combination -h
 
 theorem residue_remainder_unique (g f a : Polynomial K) (hg : g.Monic)

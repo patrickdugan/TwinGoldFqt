@@ -2,7 +2,13 @@
 
 **Status — conditional.** No unconditional proof of either asymptotic or of Proposition 1 is claimed. This is an internal source review. An independent mathematical review is still required.
 
-The [pinned six-page manuscript](https://github.com/patrickdugan/TwinGoldFqt/blob/d79c7bdebccd50527531b6bcfb4bbc02a5ef1087/TwinGoldFqt.pdf) has SHA-256 `8e99933b5341608c118005f0a9f4b3bfb9abfd68be70320e2bec905c5ffee96c`. The project uses Lean 4.19.0 and [Mathlib c44e0c8](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). The [compiler repair](https://github.com/patrickdugan/TwinGoldFqt/commit/2dc4526470ce8b789691614a16158d498705c8ad) passed [all 466 original reports](https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49212208151). It proves equality of the two filtered sets by membership, avoiding a rewrite through a dependent decision procedure.
+The [pinned six-page manuscript](https://github.com/patrickdugan/TwinGoldFqt/blob/d79c7bdebccd50527531b6bcfb4bbc02a5ef1087/TwinGoldFqt.pdf) has SHA-256 `8e99933b5341608c118005f0a9f4b3bfb9abfd68be70320e2bec905c5ffee96c`. The project uses Lean 4.35.0 and [Mathlib 56a0058](https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679). The [compiler repair](https://github.com/patrickdugan/TwinGoldFqt/commit/2dc4526470ce8b789691614a16158d498705c8ad) passed [all 466 original reports](https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49212208151). It proves equality of the two filtered sets by membership, avoiding a rewrite through a dependent decision procedure.
+
+## Toolchain history
+
+[The first Lean draft](https://github.com/patrickdugan/TwinGoldFqt/commit/abb90ba7cdcdcde549d0a3c4e7421cc751915a08) selected Lean 4.19.0. The [last 4.19 baseline](https://github.com/patrickdugan/TwinGoldFqt/tree/0f4d81d684d8351d54a5d0e64aa07fde7e77fd72) passed [577 reports](https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49240813971). The new pins match the external Chowla project so the two libraries can be elaborated by the same compiler. This choice has no mathematical significance.
+
+The port expresses splitting in an extension as `(f.map (algebraMap K L)).Splits`. The root comparison uses `AdjoinRoot.liftAlgHom` with the canonical algebra map. Ordered products use the lemmas with explicit nonnegativity hypotheses. The infinite sum and product limits still use the unconditional filter of all finite subsets. Both derivative label bounds retain the same exponents and the reflected family still uses `-B`.
 
 ## What the statements assert
 
@@ -82,7 +88,7 @@ Set m=deg M, d=n−m and ω=1/50. The condition (1−ω)m ≤ d follows from m �
 
 `PrimeProgressionDivisorSplit.lean` defines the external sum over monic g of degree d at a+gM. `progression_external_representative` reduces arbitrary a modulo M. `short_of_eventual_progression` applies `progression_reindex`, bounds the omitted d < d₀ by q^(3d₀), and takes ε=min(δ,1/4). This yields the saving needed for assembly. The external conclusion does not specify the manuscript's exact δ. The arithmetic conversions below now hold in the pinned project. The external theorem itself still requires a checked proof in this dependency graph.
 
-### Arithmetic transport under Lean 4.19
+### Arithmetic transport
 
 The new route is `twin_and_goldbach_of_external_and_odd` in `ComparisonRoute.lean`. Besides the same field hypotheses, it assumes `ExternalProgressionSaving K (1/50)` and `OddCharacterComparison K p hfield.1`. It derives the earlier two estimates without changing the uniform conclusions. Its short hypothesis is a transcription of the **conclusion** at the chosen ω. The following source matches use the same external revision as the table above.
 

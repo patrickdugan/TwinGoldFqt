@@ -2,7 +2,7 @@ import TwinGoldFqt.NormResultant
 
 /-! Compare the existing residue-field norm with the actual roots of
 an irreducible polynomial. This uses finite separable extension norm
-theory already in Mathlib 4.19.0, with no discriminant or resultant
+theory already in Mathlib, with no discriminant or resultant
 reciprocity postulate. -/
 namespace TwinGoldFqt
 noncomputable section
@@ -15,25 +15,25 @@ def adjoinRootEmbeddingEquiv (P : Polynomial K) (hP : P ≠ 0) :
     (AdjoinRoot P →ₐ[K] L) ≃ P.rootSet L where
   toFun σ := ⟨σ (AdjoinRoot.root P), Polynomial.mem_rootSet.mpr
     ⟨hP,AdjoinRoot.aeval_algHom_eq_zero P σ⟩⟩
-  invFun x := AdjoinRoot.liftHom P x.val (Polynomial.mem_rootSet.mp x.property).2
+  invFun x := AdjoinRoot.liftAlgHom P (Algebra.ofId K L) x.val (Polynomial.mem_rootSet.mp x.property).2
   left_inv σ := by
-    change AdjoinRoot.liftHom P (σ (AdjoinRoot.root P)) _ = σ
-    exact AdjoinRoot.liftHom_eq_algHom P σ
+    change AdjoinRoot.liftAlgHom P (Algebra.ofId K L) (σ (AdjoinRoot.root P)) _ = σ
+    exact AdjoinRoot.liftAlgHom_eq_algHom P σ
   right_inv x := by
     apply Subtype.ext
-    change AdjoinRoot.liftHom P x.val _ (AdjoinRoot.root P) = x.val
-    exact AdjoinRoot.liftHom_root P _
+    change AdjoinRoot.liftAlgHom P (Algebra.ofId K L) x.val _ (AdjoinRoot.root P) = x.val
+    exact AdjoinRoot.liftAlgHom_root P (Algebra.ofId K L) _ _
 
 theorem adjoinRoot_embedding_eval (P g : Polynomial K)
     (σ : AdjoinRoot P →ₐ[K] L) :
     σ (AdjoinRoot.mk P g) =
       g.eval₂ (algebraMap K L) (σ (AdjoinRoot.root P)) := by
   calc
-    _ = AdjoinRoot.liftHom P (σ (AdjoinRoot.root P))
+    _ = AdjoinRoot.liftAlgHom P (Algebra.ofId K L) (σ (AdjoinRoot.root P))
         (AdjoinRoot.aeval_algHom_eq_zero P σ) (AdjoinRoot.mk P g) :=
       congrArg (fun τ : AdjoinRoot P →ₐ[K] L => τ (AdjoinRoot.mk P g))
-        (AdjoinRoot.liftHom_eq_algHom P σ).symm
-    _ = _ := AdjoinRoot.liftHom_mk P (AdjoinRoot.aeval_algHom_eq_zero P σ)
+        (AdjoinRoot.liftAlgHom_eq_algHom P σ).symm
+    _ = _ := rfl
 
 /-- In an algebraically closed extension, the norm is exactly the
 product over the distinct roots of the monic irreducible modulus.

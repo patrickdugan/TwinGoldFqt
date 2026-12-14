@@ -230,7 +230,7 @@ theorem unnormalize_fibers {ι : Type*} (s : Finset ι) (deg : ι → ℕ)
       mul_le_mul_of_nonneg_left hs (pow_nonneg hq.le _)
     _ ≤ q ^ t * (s.sum (fun i => qpow q (-(deg i : ℝ))) +
         q ^ (d - t) * (C * qpow q (-eps * (t : ℝ)))) :=
-      mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_right hcard
+      mul_le_mul_of_nonneg_left (add_le_add_right (mul_le_mul_of_nonneg_right hcard
         (mul_nonneg hC (qpow_nonneg q _ hq.le))) _) (pow_nonneg hq.le _)
     _ = _ := by
       calc
@@ -327,7 +327,7 @@ theorem long_fiber_uniform (q : ℝ) (p : ℕ) (hp : 3 ≤ p)
         tailConstant q p * qpow q ((d : ℝ) - longEps q p * (F.t : ℝ)) := hsum
     _ ≤ q ^ F.t * (L * A * qpow q ((d : ℝ) / 2 + (n : ℝ) / 2400)) +
         tailConstant q p * qpow q ((d : ℝ) - longEps q p * (F.t : ℝ)) :=
-      add_le_add_right (mul_le_mul_of_nonneg_left hbin' (pow_nonneg hq0.le _)) _
+      add_le_add_left (mul_le_mul_of_nonneg_left hbin' (pow_nonneg hq0.le _)) _
     _ = L * A * qpow q ((d : ℝ) / 2 + (F.t : ℝ) + (n : ℝ) / 2400) +
         tailConstant q p * qpow q ((d : ℝ) - longEps q p * (F.t : ℝ)) := by
       rw [← qpow_nat q F.t]

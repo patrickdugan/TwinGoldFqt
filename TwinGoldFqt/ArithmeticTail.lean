@@ -173,7 +173,7 @@ theorem alternating_subsets {ι : Type*} (s : Finset ι) :
     have he : ∀ t ∈ s.powerset, (-1 : ℝ)^(insert a t).card = -((-1 : ℝ)^t.card) := by
       intro t ht
       have hnt : a ∉ t := fun h => ha (Finset.mem_powerset.mp ht h)
-      rw [Finset.card_insert_of_not_mem hnt,pow_succ]
+      rw [Finset.card_insert_of_notMem hnt,pow_succ]
       ring
     rw [Finset.sum_congr rfl he,Finset.sum_neg_distrib]
     simp
@@ -190,13 +190,13 @@ theorem alternating_weighted_subsets {ι : Type*} (s : Finset ι) (w : ι → �
         -((-1 : ℝ)^t.card * t.sum w) - w a * (-1 : ℝ)^t.card := by
       intro t ht
       have hnt : a ∉ t := fun h => ha (Finset.mem_powerset.mp ht h)
-      rw [Finset.card_insert_of_not_mem hnt,Finset.sum_insert hnt,pow_succ]
+      rw [Finset.card_insert_of_notMem hnt,Finset.sum_insert hnt,pow_succ]
       ring
     rw [Finset.sum_congr rfl he,Finset.sum_sub_distrib,Finset.sum_neg_distrib,
       ← Finset.mul_sum,alternating_subsets]
     by_cases hs : s.Nonempty
     · have hc : s.card ≠ 0 := Nat.ne_of_gt (Finset.card_pos.mpr hs)
-      simp [hs,Finset.card_insert_of_not_mem ha,hc]
+      simp [hs,Finset.card_insert_of_notMem ha,hc]
     · have hs' := Finset.not_nonempty_iff_eq_empty.mp hs
       subst s
       simp
@@ -330,6 +330,7 @@ theorem mobius_log_support (f : Polynomial K) (hf : f ≠ 0) :
     have hpb : ∀ P ∈ b, P.Monic ∧ Irreducible P := fun P hP =>
       let hh := primeDivisor_properties K f P (Finset.mem_powerset.mp hb hP)
       ⟨hh.1,hh.2.1⟩
+    dsimp only at he
     rw [← prime_product_support K a hpa,← prime_product_support K b hpb,he]
 
 theorem vonMangoldt_support (f : Polynomial K) (hf : f.Monic) :

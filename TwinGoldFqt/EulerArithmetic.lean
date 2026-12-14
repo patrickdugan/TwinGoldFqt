@@ -98,6 +98,7 @@ theorem eulerHWeight_divisor_sum (h f : Polynomial K) (hf : f ≠ 0) :
     have hpb : ∀ P ∈ b, P.Monic ∧ Irreducible P := fun P hP =>
       let hh := primeDivisor_properties K f P (Finset.mem_powerset.mp hb hP)
       ⟨hh.1,hh.2.1⟩
+    dsimp only at he
     rw [← prime_product_support K a hpa,← prime_product_support K b hpb,he]
 
 /-- The weighted divisor sum over degree j equals q^j times the

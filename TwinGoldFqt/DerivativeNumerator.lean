@@ -80,7 +80,7 @@ theorem derivative_partition_card (d : ℕ) (Q u : Polynomial K) :
       (derivativeValues K d).card := by
   classical
   unfold zeroNumeratorDerivatives regularDerivatives
-  exact Finset.filter_card_add_filter_neg_card_eq_card
+  exact Finset.card_filter_add_card_filter_not
     (s := derivativeValues K d) (fun r => derivativeNumerator K Q u r = 0)
 
 theorem canonicalPart_degree_le (H f : Polynomial K) (hf : f ≠ 0) :

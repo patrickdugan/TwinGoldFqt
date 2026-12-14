@@ -156,7 +156,7 @@ theorem assemble (c : ℝ)
           (shortMain K n h - mainTerm K n h)| := by congr 1 <;> ring
     _ ≤ |shortPart K n h - shortMain K n h| + |longPart K n h| +
         |shortMain K n h - mainTerm K n h| :=
-      (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+      (abs_add_le _ _).trans (add_le_add_left (abs_add_le _ _) _)
     _ ≤ A * rate K c n + B * rate K c n + C * rate K c n :=
       add_le_add (add_le_add (hsa n h hh) (hla n h hh)) (hea n h hh)
     _ = _ := by ring

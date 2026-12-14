@@ -26,8 +26,8 @@ theorem residue_norm_character (P g : Polynomial K)
     CharP.ringChar_of_prime_eq_zero hp (CharP.cast_eq_zero K p)
   have hP := residue_ringChar K P p hp
   have hd : Fintype.card K-1 ∣ Fintype.card (AdjoinRoot P)-1 := by
-    rw [residue_card K P]
-    simpa only [one_pow] using nat_sub_dvd_pow_sub_pow (Fintype.card K) 1 P.natDegree
+    erw [residue_card K P]
+    simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow (Fintype.card K) 1 P.natDegree
   exact quadraticChar_norm_transport K (AdjoinRoot P)
     (by rwa [hK]) (by rwa [hP]) hd (AdjoinRoot.mk P g)
 

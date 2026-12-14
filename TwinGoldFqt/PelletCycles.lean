@@ -153,19 +153,19 @@ theorem pellet_root_minpoly_mem (f : Polynomial K) (hf : f ≠ 0)
 /-- Every actual prime divisor has a representative root in the
 splitting field, with minimal polynomial precisely that monic factor. -/
 theorem pellet_exists_root_minpoly (f : Polynomial K) (hf : f ≠ 0)
-    (hs : f.Splits (algebraMap K L)) (P : ↥(primeDivisors K f)) :
+    (hs : (f.map (algebraMap K L)).Splits) (P : ↥(primeDivisors K f)) :
     ∃ x : f.rootSet L, minpoly K x.val = P.val := by
   classical
   obtain ⟨hm,hi,hd⟩ := primeDivisor_properties K f P.val P.property
-  have hsp := Polynomial.splits_of_splits_of_dvd (algebraMap K L) hf hs hd
-  have hne := Polynomial.roots_ne_zero_of_splits (algebraMap K L) hsp hi.natDegree_pos.ne'
+  have hsp := hs.of_dvd (Polynomial.map_ne_zero hf) (Polynomial.map_dvd (algebraMap K L) hd)
+  have hne := hsp.roots_ne_zero (by rw [Polynomial.natDegree_map]; exact hi.natDegree_pos.ne')
   obtain ⟨z,hz⟩ := Multiset.exists_mem_of_ne_zero hne
   have hzP : aeval z P.val = 0 := (Polynomial.mem_aroots.mp hz).2
   refine ⟨⟨z,Polynomial.mem_rootSet.mpr ⟨hf,Polynomial.aeval_eq_zero_of_dvd_aeval_eq_zero hd hzP⟩⟩,?_⟩
   exact (minpoly.eq_of_irreducible_of_monic hi hzP hm).symm
 
 def pelletCycleEquiv (f : Polynomial K) (hf : f ≠ 0)
-    (hs : f.Splits (algebraMap K L)) :
+    (hs : (f.map (algebraMap K L)).Splits) :
     Quotient (SameCycle.setoid (pelletFrobeniusPerm K L f)) ≃ ↥(primeDivisors K f) := by
   classical
   let F : Quotient (SameCycle.setoid (pelletFrobeniusPerm K L f)) → ↥(primeDivisors K f) :=
@@ -183,7 +183,7 @@ def pelletCycleEquiv (f : Polynomial K) (hf : f ≠ 0)
     exact ⟨Quotient.mk _ x,Subtype.ext hx⟩
 
 theorem pellet_frob_sign [DecidableEq L] (f : Polynomial K) (hf : f.Monic) (hsep : f.Separable)
-    (hs : f.Splits (algebraMap K L)) :
+    (hs : (f.map (algebraMap K L)).Splits) :
     (sign (pelletFrobeniusPerm K L f) : ℤ) * (-1 : ℤ)^(primeDivisors K f).card =
       (-1 : ℤ)^f.natDegree := by
   classical
@@ -199,7 +199,7 @@ formula once the base-field element is identified with the squared
 Vandermonde. This separates descent from the permutation argument. -/
 theorem pellet_of_vandermonde_descent [DecidableEq K] (hodd : ringChar K ≠ 2)
     (f : Polynomial K) (hf : f.Monic) (hsep : f.Separable)
-    (hs : f.Splits (algebraMap K L)) (disc : K)
+    (hs : (f.map (algebraMap K L)).Splits) (disc : K)
     (e : Fin f.natDegree ≃ f.rootSet L)
     (hd : algebraMap K L disc = (Matrix.vandermonde (fun i => (e i).val)).det^2) :
     mobius K f = (-1 : ℝ)^f.natDegree * (quadraticChar K disc : ℝ) := by

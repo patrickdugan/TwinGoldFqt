@@ -84,7 +84,7 @@ theorem eulerHCoeff_summable (h : Polynomial K) (hh : h ≠ 0)
   have ht' : t < 1 := lt_of_le_of_lt (eulerDecayRate_le_half K hq) (by norm_num)
   have hs := (summable_geometric_of_lt_one ht ht').mul_left
     (eulerMassConst K*(2:ℝ)^(primeDivisors K h).card)
-  apply Summable.of_norm_bounded _ hs
+  apply Summable.of_norm_bounded hs
   intro j
   rw [Real.norm_eq_abs]
   exact eulerHCoeff_bound K h hh hq j

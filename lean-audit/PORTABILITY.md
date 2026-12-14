@@ -1,4 +1,6 @@
-# Remaining proof obligations and a pinned migration route
+# Historical migration plan
+
+The [current source ledger](TGFQ-ASTRA-01.md) supersedes the 4.19 toolchain status below.
 
 Inspected during the expanded December 14 continuation. Verified baseline: 6aaad6598fc6bc74f037ca83f10247c478d2b393, CI 49172970692, 279 axiom reports. Earlier repair 3e450fdb12f3a857f3f9bd79c1cac10daff1955a passed 267 reports in CI 49172702791. Subsequent failures in 49173242999 and 49173376072 are recorded below. The current proof is a conditional audit, not an unconditional formalization.
 

@@ -16,15 +16,11 @@ variable (L : Type*) [Field L] [Algebra K L]
 section Extension
 variable (E : Type*) [Field E] [Algebra K E] [Algebra L E] [IsScalarTower K L E]
 
-theorem aroots_map_of_split (f : Polynomial K) (hs : f.Splits (algebraMap K L)) :
+theorem aroots_map_of_split (f : Polynomial K) (hs : (f.map (algebraMap K L)).Splits) :
     (f.aroots L).map (algebraMap L E) = f.aroots E := by
-  have h := Polynomial.roots_map (algebraMap L E)
-    ((Polynomial.splits_id_iff_splits (algebraMap K L)).mpr hs)
-  change (f.map (algebraMap K L)).roots.map (algebraMap L E) =
-    (f.map (algebraMap K E)).roots
-  rw [← h,Polynomial.map_map,← IsScalarTower.algebraMap_eq K L E]
+  exact hs.map_aroots_algebraMap
 
-theorem rootValueProd_map_of_split (f g : Polynomial K) (hs : f.Splits (algebraMap K L)) :
+theorem rootValueProd_map_of_split (f g : Polynomial K) (hs : (f.map (algebraMap K L)).Splits) :
     algebraMap L E (rootValueProd K L f g) = rootValueProd K E f g := by
   have hv : ∀ x : L, algebraMap L E (g.eval₂ (algebraMap K L) x) =
       g.eval₂ (algebraMap K E) (algebraMap L E x) := by
@@ -39,7 +35,7 @@ end Extension
 /-- The full norm root product can be evaluated in any splitting
 extension, by comparing in its algebraic closure. -/
 theorem normResultant_map_of_split (f g : Polynomial K) (hf : f ≠ 0)
-    (hs : f.Splits (algebraMap K L)) :
+    (hs : (f.map (algebraMap K L)).Splits) :
     algebraMap K L (normResultant K f g) =
       (algebraMap K L f.leadingCoeff)^g.natDegree * rootValueProd K L f g := by
   let E := AlgebraicClosure L
@@ -75,7 +71,7 @@ theorem aroots_numbering (f : Polynomial K) (hsep : f.Separable)
     exact Polynomial.mem_aroots.mpr (Polynomial.mem_rootSet.mp (e i).property)
 
 theorem derivative_at_numbering (f : Polynomial K) (hf : f.Monic)
-    (hsep : f.Separable) (hs : f.Splits (algebraMap K L))
+    (hsep : f.Separable) (hs : (f.map (algebraMap K L)).Splits)
     (e : Fin f.natDegree ≃ f.rootSet L) (i : Fin f.natDegree) :
     f.derivative.eval₂ (algebraMap K L) (e i).val =
       ∏ j ∈ Finset.univ.erase i, ((e i).val-(e j).val) := by
@@ -89,12 +85,15 @@ theorem derivative_at_numbering (f : Polynomial K) (hf : f.Monic)
     rw [aroots_numbering K L f hsep e,Finset.erase_val]
     exact (Multiset.map_erase r hr i Finset.univ.val).symm
   change aeval (r i) f.derivative = ∏ j ∈ Finset.univ.erase i, (r i - r j)
-  rw [Polynomial.aeval_root_derivative_of_splits hf hs hroot,he,Multiset.map_map] <;> rfl
+  rw [Polynomial.aeval_def, ← Polynomial.eval_map, ← Polynomial.derivative_map,
+    hs.eval_root_derivative (hf.map _) hroot]
+  change (((f.aroots L).erase (r i)).map (r i - ·)).prod = _
+  rw [he,Multiset.map_map] <;> rfl
 
 /-- Pair the two ordered differences for each unordered pair. This
 is the discriminant sign identity, including degree zero. -/
 theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
-    (hsep : f.Separable) (hs : f.Splits (algebraMap K L))
+    (hsep : f.Separable) (hs : (f.map (algebraMap K L)).Splits)
     (e : Fin f.natDegree ≃ f.rootSet L) :
     rootValueProd K L f f.derivative =
       (-1 : L)^(f.natDegree*(f.natDegree-1)/2) *
@@ -151,7 +150,7 @@ theorem derivative_root_product_vandermonde (f : Polynomial K) (hf : f.Monic)
 /-- The signed norm derivative is the discriminant in the splitting
 field. There is no separate discriminant axiom. -/
 theorem signed_norm_derivative_map (f : Polynomial K) (hf : f.Monic)
-    (hsep : f.Separable) (hs : f.Splits (algebraMap K L))
+    (hsep : f.Separable) (hs : (f.map (algebraMap K L)).Splits)
     (e : Fin f.natDegree ≃ f.rootSet L) :
     algebraMap K L ((-1 : K)^(f.natDegree*(f.natDegree-1)/2) *
       normResultant K f f.derivative) =
@@ -173,7 +172,7 @@ theorem pellet_norm_proved [DecidableEq K] :
   intro hodd f hf hn
   by_cases hsq : Squarefree f
   · let E := f.SplittingField
-    have hs : f.Splits (algebraMap K E) := Polynomial.SplittingField.splits f
+    have hs : (f.map (algebraMap K E)).Splits := Polynomial.SplittingField.splits f
     have hsep : f.Separable := PerfectField.separable_iff_squarefree.mpr hsq
     let e : Fin f.natDegree ≃ f.rootSet E :=
       (Fintype.equivFinOfCardEq (Polynomial.card_rootSet_eq_natDegree hsep hs)).symm

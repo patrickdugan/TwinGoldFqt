@@ -20,17 +20,9 @@ permissions:
 jobs:
   lean:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
-        with:
-          build: "false"
-          use-mathlib-cache: "true"
-      - name: Collect migration diagnostics across the full source tree
-        run: |
-          python3 lean-audit/port_diagnostics.py
-          lake env lean PortCheck.lean > port.log 2>&1 || { cat port.log; exit 1; }
       - name: Independent finite arithmetic enumeration
         run: |
           python3 lean-audit/crt_check.py
@@ -42,6 +34,7 @@ jobs:
           node lean-audit/fiber_specialization_check.js
           node lean-audit/goldbach_long_check.js
           python3 lean-audit/gate_check.py
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
       - name: Recheck proof modules and expose axiom dependencies
         shell: bash
         run: |

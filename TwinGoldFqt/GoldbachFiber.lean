@@ -190,7 +190,7 @@ theorem reflectedLabel_uniform (hq : 2 ≤ fieldSize K) :
     omega
   have hcount := hbins n (j-k) nu Q (Q*h) (longBasePoint K (-B) Q h).1 hQ
     (mul_ne_zero hQ.ne_zero hh.1) hdegQ hdegH hu
-  simpa only [longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using hcount
+  simpa only [k,longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using! hcount
 
 theorem reflectedCompleteProduct_bound (p n j l : ℕ) [CharP K p]
     (hp : p.Prime) (hodd : p ≠ 2) (h B Q r : Polynomial K)
@@ -291,7 +291,7 @@ theorem reflectedScalar_abs (B v D : Polynomial K) (m : ℕ) (S : Finset (Polyno
   rw [abs_mul]
   apply mul_le_one₀ (fiberFamilyScalar_abs K B v (-D) m S) (abs_nonneg _)
   rw [Finset.abs_prod]
-  apply Finset.prod_le_one (fun _ _ => abs_nonneg _)
+  apply Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
   intro P _
   exact_mod_cast reflectionSign_abs K P D B
 

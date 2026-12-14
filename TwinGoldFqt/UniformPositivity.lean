@@ -15,7 +15,7 @@ theorem singularSeries_uniform_lower (hq : 3 ≤ fieldSize K) :
   intro h hh
   apply le_of_tendsto_of_tendsto' hprod (singularSeries_convergent_pos K h hh hq).1
   intro s
-  apply Finset.prod_le_prod (fun P _ => (singularFactor_pos K 1 P hq).le)
+  apply Finset.prod_le_prod₀ (fun P _ => (singularFactor_pos K 1 P hq).le)
   intro P _
   unfold singularFactor
   by_cases hp : P.Monic ∧ Irreducible P
@@ -48,7 +48,7 @@ theorem uniform_count_positive (hq : 3 ≤ fieldSize K) (c A : ℝ) (hc : 0 < c)
     exact hN.trans_le (by exact_mod_cast (by omega : N ≤ n))
   have hb : (n : ℝ) * rate K c n ≤ B * fieldSize K ^ n := by
     rw [← Real.rpow_natCast]
-    simpa only [rate,pow_one,sub_zero,one_mul] using hB n
+    simpa only [rate,pow_one,sub_zero,one_mul] using! hB n
   have hlt : A * rate K c n < mainTerm K n h := by
     apply lt_of_mul_lt_mul_left _ hn'.le
     calc

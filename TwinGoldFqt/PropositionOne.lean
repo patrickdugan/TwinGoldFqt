@@ -259,7 +259,7 @@ theorem proposition_one_of_inputs (p : ℕ) [CharP K p] (hp : 3 ≤ p)
       _ ≤ missingWeight K n g := div_le_self he.1 hphi
       _ ≤ (g.natDegree : ℝ) := he.2
       _ ≤ _ := by exact_mod_cast hmn
-  exact hmean'.trans ((add_le_add_left hE _).trans (hrate _ _ hD))
+  exact hmean'.trans ((add_le_add_right hE _).trans (hrate _ _ hD))
 
 #print axioms paper_base_large
 #print axioms paper_delta_properties

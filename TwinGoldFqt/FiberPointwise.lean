@@ -36,7 +36,7 @@ theorem derivative_kernel_powers (p d : ℕ) [CharP K p] (hp : p.Prime) :
       (polynomial_expand_eq K p Z).symm⟩
   · rintro ⟨Z,hZ,rfl⟩
     refine ⟨Z.map (frobenius K p),fiber_residue_map K (frobenius K p) _ Z hZ,?_⟩
-    rw [← Polynomial.map_expand,Polynomial.expand_char]
+    rw [← Polynomial.map_expand,Polynomial.map_frobenius_expand]
 
 theorem derivative_fiber_powers (p d : ℕ) [CharP K p] (hp : p.Prime)
     (W0 : Polynomial K) (hW0 : W0 ∈ monics K d) :
@@ -178,7 +178,7 @@ theorem fiberFamilyScalar_abs (A u D : Polynomial K) (n : ℕ)
     exact_mod_cast fiberScalarAt_abs K P A u
   have hp : |∏ P ∈ S, (fiberScalarAt K P A u : ℝ)^factorMultiplicity K D P| ≤ 1 := by
     rw [Finset.abs_prod]
-    apply Finset.prod_le_one
+    apply Finset.prod_le_one₀
     · intro P _
       exact abs_nonneg _
     · intro P _

@@ -128,12 +128,11 @@ theorem rootValueProd_split_eval [IsAlgClosed L] (f g : Polynomial K) :
     rootValueProd K L f g =
       (algebraMap K L g.leadingCoeff)^f.natDegree *
         pairRootProd L (f.aroots L) (g.aroots L) := by
-  have hf := Polynomial.natDegree_eq_card_roots
-    (IsAlgClosed.splits_codomain (f := algebraMap K L) f)
+  have hf : f.natDegree = (f.aroots L).card := by
+    simpa [Polynomial.aroots] using (IsAlgClosed.splits (f.map (algebraMap K L))).natDegree_eq_card_roots
   have he (x : L) : g.eval₂ (algebraMap K L) x =
       algebraMap K L g.leadingCoeff * ((g.aroots L).map (fun a => x-a)).prod := by
-    exact Polynomial.aeval_eq_prod_aroots_sub_of_splits
-      (IsAlgClosed.splits_codomain (f := algebraMap K L) g) x
+    exact (IsAlgClosed.splits (g.map (algebraMap K L))).aeval_eq_prod_aroots x
   unfold rootValueProd pairRootProd
   simp_rw [he]
   rw [Multiset.prod_map_mul]
@@ -152,9 +151,9 @@ theorem normResultant_reciprocity (f g : Polynomial K) (hf : f ≠ 0) (hg : g �
     rootValueProd_split_eval K E f g,rootValueProd_split_eval K E g f,
     pairRootProd_swap E (f.aroots E) (g.aroots E)]
   have hfc : (f.aroots E).card = f.natDegree :=
-    (Polynomial.natDegree_eq_card_roots (IsAlgClosed.splits_codomain (f := algebraMap K E) f)).symm
+    by simpa [Polynomial.aroots] using (IsAlgClosed.splits (f.map (algebraMap K E))).natDegree_eq_card_roots.symm
   have hgc : (g.aroots E).card = g.natDegree :=
-    (Polynomial.natDegree_eq_card_roots (IsAlgClosed.splits_codomain (f := algebraMap K E) g)).symm
+    by simpa [Polynomial.aroots] using (IsAlgClosed.splits (g.map (algebraMap K E))).natDegree_eq_card_roots.symm
   rw [hfc,hgc]
   ring
 

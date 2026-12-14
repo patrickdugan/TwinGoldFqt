@@ -123,7 +123,7 @@ theorem spectral_support (s : Finset ℂ) (c : ℂ → ℂ) (R : ℝ)
       expSum s c := by
     funext k
     calc
-      _ = expSum (insert a (s.erase a)) c k := by simp [expSum]
+      _ = expSum (insert a (s.erase a)) c k := by simp only [expSum, Finset.sum_insert (Finset.notMem_erase a s)]
       _ = _ := by rw [Finset.insert_erase ha]
   rw [he]
   exact hg

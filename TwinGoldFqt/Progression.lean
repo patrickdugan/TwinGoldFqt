@@ -136,7 +136,7 @@ theorem mean_from_pairwise {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     _ ≤ |a - (Q - E) / (s.card : ℝ)| + |E / (s.card : ℝ)| := by
       simpa only [Real.norm_eq_abs] using norm_sub_le
         (a - (Q - E) / (s.card : ℝ)) (E / (s.card : ℝ))
-    _ ≤ _ := by rw [abs_of_nonneg (div_nonneg he hd.le)]; exact add_le_add_right hm _
+    _ ≤ _ := by rw [abs_of_nonneg (div_nonneg he hd.le)]; exact add_le_add_left hm _
 
 #print axioms unit_group_betti_bound
 #print axioms grouped_mass_le

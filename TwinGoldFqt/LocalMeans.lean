@@ -231,7 +231,7 @@ theorem canonical_mean_product_bound (H f : Polynomial K)
   rw [Finset.abs_prod]
   calc
     _ ≤ ∏ P ∈ S, if P ∈ T then qpow q (-(P.natDegree : ℝ)) else 1 := by
-      apply Finset.prod_le_prod (fun P _ => abs_nonneg _)
+      apply Finset.prod_le_prod₀ (fun P _ => abs_nonneg _)
       intro P hP
       by_cases hp : P ∈ T
       · rw [if_pos hp]

@@ -2,22 +2,18 @@
 
 Source: Jared Duker Lichtman, *A short proof of the twin prime and Goldbach conjectures over F_q[T]*, upstream commit 67d6ad6bf08ec995e388916cc9f79ba55e717019, PDF git blob 4a61c812473e5639a8a7a91c7c482e97a6eceb21. Mathematical transcription was reviewed against the six-page Hexagon v1 rendering (https://hexagonmath.org/pdf/2612.01398v1); identity of the rendered publication and the GitHub PDF bytes has not been established. The original PDF and README are untouched.
 
-**Status: PARTIAL KERNEL CHECK / CONDITIONAL DRAFT.** GitHub Actions run 49088757548 compiled Pole and Bounds; their nine printed axiom reports contain only standard Lean axioms or no axioms. Arithmetic initially failed on two Nat-to-Real casts. The repaired three-module baseline at 97458c36c29f571ef225a7f0985cb0b97eacb538 passed its full build and all eleven printed axiom reports (run 49098725019). The local execution environment lacks Lean/Lake and DNS access to GitHub. No complete proof of the manuscript is claimed. The Lean code contains proposed proof scripts; they may need elaboration fixes. No project-specific global axioms or proof placeholders are intended. Mathematical inputs are explicit theorem arguments. In particular, an empty custom-axiom report would not discharge those arguments.
+**Conditional draft.** The current [source ledger](TGFQ-ASTRA-01.md) records the exact field hypotheses, uniform conclusions and remaining proof inputs. A standard-only axiom report does not discharge the hypotheses of a theorem. The notes below the reproduction instructions record earlier stages of the audit.
 
 ## Reproduction
 
-Pinned Lean v4.19.0 and mathlib commit c44e0c8ee63ca166450922a373c7409c5d26b00b.
+Use the checked-in Lean 4.35.0 toolchain and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. These match the pinned LeanEval Chowla project. From the repository root with Python 3, Node and Lean available, run
 
 ```sh
-lake update
 lake exe cache get
-lake build
-lake env lean TwinGoldFqt/Pole.lean
-lake env lean TwinGoldFqt/Bounds.lean
-lake env lean TwinGoldFqt/Arithmetic.lean
+bash lean-audit/reproduce.sh
 ```
 
-Review all theorem statements, check the printed axiom reports and reject any occurrence of sorryAx. The lockfile was constructed from the pinned mathlib manifest plus the direct mathlib entry. Confirm that Lake accepts it and that a fresh update preserves the expected revisions. The first CI run (49088658052) installed Lean 4.19.0 but failed before elaboration because the manifest was missing. This revision adds the manifest.
+The cache download is optional. The replay checks the original PDF, runs the finite enumerations, builds the project, rechecks each module and verifies each printed axiom report.
 
 ## Claim correspondence
 

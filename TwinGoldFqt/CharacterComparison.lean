@@ -81,7 +81,7 @@ theorem restricted_character_abs (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   have hw (Z : Polynomial K) : |longFiberLocalWeight K p n j l hp h B Q r Z| ≤ 1 := by
     unfold longFiberLocalWeight
     rw [Finset.abs_prod]
-    apply Finset.prod_le_one (fun _ _ => abs_nonneg _)
+    apply Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
     intro P hP
     have hgood := longPrimeSet_good K n l h B Q r P hP
     letI : Fact P.Monic := ⟨hgood.1⟩
@@ -107,7 +107,7 @@ theorem complete_character_abs (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   rw [long_complete_character_mean]
   unfold actualCompleteProduct
   rw [Finset.abs_prod]
-  apply Finset.prod_le_one (fun _ _ => abs_nonneg _)
+  apply Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
   intro P _
   exact completeMeanAt_abs K _ _ _ _ _ _ _ _ _ p hp
 

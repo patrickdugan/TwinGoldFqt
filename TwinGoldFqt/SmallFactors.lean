@@ -30,7 +30,7 @@ theorem prime_count_cutoff (g : Polynomial K) (hg : g ≠ 0) (L : ℕ) :
   let a := s.filter (fun P => P.natDegree < L)
   let b := s.filter (fun P => ¬ P.natDegree < L)
   have hsplit : a.card + b.card = s.card :=
-    Finset.filter_card_add_filter_neg_card_eq_card (s := s) (fun P => P.natDegree < L)
+    Finset.card_filter_add_card_filter_not (s := s) (fun P => P.natDegree < L)
   have has : a ⊆ smallMonics K L := by
     intro P hP
     have hh := Finset.mem_filter.mp hP

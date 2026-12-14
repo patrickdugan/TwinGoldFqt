@@ -44,9 +44,9 @@ theorem monicHWeight_hasProd (h : Polynomial K) (hh : h ≠ 0)
   let w := monicHWeight K h (fieldSize K)⁻¹
   let L := ∑' f : MonicPolynomial K,w f
   have hsum : HasSum w L := (monicHWeight_at_one_summable K h hh hq).hasSum
-  rw [HasSum,Metric.tendsto_atTop] at hsum
+  rw [HasSum,SummationFilter.unconditional,Metric.tendsto_atTop] at hsum
   change HasProd (singularFactor K h) L
-  rw [HasProd,Metric.tendsto_atTop]
+  rw [HasProd,SummationFilter.unconditional,Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨S,hS⟩ := hsum (ε/2) (by linarith)
   let U := S.biUnion (fun f => primeDivisors K f.val)

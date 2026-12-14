@@ -147,9 +147,9 @@ theorem quadratic_congruence_count (Q C V : Polynomial K)
         (signCode_dvd_sub K Q C V Y0 Y Z F hC (hcong Y0 h0)
           (hcong Y hY) (hcong Z hZ) hcode)
       calc
-        Y = Y %ₘ Q + Q * (Y /ₘ Q) := (Polynomial.modByMonic_add_div Y hQ).symm
+        Y = Y %ₘ Q + Q * (Y /ₘ Q) := (Polynomial.modByMonic_add_div Y Q).symm
         _ = Z %ₘ Q + Q * (Z /ₘ Q) := by rw [hmod,hdiv]
-        _ = Z := Polynomial.modByMonic_add_div Z hQ
+        _ = Z := Polynomial.modByMonic_add_div Z Q
     have hc := Finset.card_le_card_of_injOn enc hm hinj
     have hT : T.card = 2 ^ F.primes.card * Fintype.card K ^ (d/2+1) := by
       simp only [T, Finset.card_product, Finset.card_univ, Fintype.card_fun,

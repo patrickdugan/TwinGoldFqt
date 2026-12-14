@@ -15,7 +15,7 @@ theorem multiplicity_zero_of_not_mem (f P : Polynomial K) (hf : f ≠ 0)
     (hp : P ∉ primeDivisors K f) : factorMultiplicity K f P = 0 := by
   classical
   unfold factorMultiplicity
-  apply Multiset.count_eq_zero_of_not_mem
+  apply Multiset.count_eq_zero_of_notMem
   intro hm
   apply hp
   rw [← factorSupport_eq_primeDivisors K f hf]
@@ -226,7 +226,7 @@ theorem finite_hWeight_local (h P : Polynomial K) (hP : Irreducible P)
       rw [div_pow]
       ring
     rw [hscale] at hprod
-    exact (add_le_add_left hprod 1).trans (by
+    exact (add_le_add_right hprod 1).trans (by
       simpa [add_comm] using Real.add_one_le_exp (4*(t/fieldSize K)^P.natDegree))
 
 /-- Uniform absolute mass of regularized coefficients at any inverse
@@ -274,7 +274,7 @@ theorem hWeight_finite_uniform (h : Polynomial K) (hh : h ≠ 0)
   calc
     _ ≤ ∏ P ∈ T, ∑ e ∈ Finset.range (N+1), |hPowerWeight K h P t e| := hbox
     _ ≤ ∏ P ∈ T, a P*Real.exp (b P) :=
-      Finset.prod_le_prod (fun P _ => Finset.sum_nonneg (fun _ _ => abs_nonneg _)) hle
+      Finset.prod_le_prod₀ (fun P _ => Finset.sum_nonneg (fun _ _ => abs_nonneg _)) hle
     _ = (∏ P ∈ T,a P)*Real.exp (T.sum b) := by
       rw [Finset.prod_mul_distrib,Real.exp_sum]
     _ ≤ _ := mul_le_mul hprod (Real.exp_le_exp.mpr hbsum) (Real.exp_pos _).le (by positivity)

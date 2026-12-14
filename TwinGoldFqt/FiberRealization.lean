@@ -91,7 +91,7 @@ theorem longLabel_uniform (hq : 2 ≤ fieldSize K) :
     omega
   have hcount := hbins n (j-k) nu Q (Q*h) (longBasePoint K B Q h).1 hQ
     (mul_ne_zero hQ.ne_zero hh.1) hdegQ hdegH hu
-  simpa only [longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using hcount
+  simpa only [k,longLabel,show (1/4800 : ℝ)*(n : ℝ)=(n : ℝ)/4800 by ring] using! hcount
 
 /-- The sum of the two numerator degrees is at most 2n, by applying
 the Wronskian degree bound to an actual point of the derivative fiber. -/

@@ -117,7 +117,7 @@ theorem mobius_divisor_sum (f : Polynomial K) (hm : f.Monic) :
         simp [factorSupport]
       simp [hD]
     · have hn : (primeDivisors K f).Nonempty := by
-        by_contra! hnot
+        by_contra hnot
         have hempty := Finset.not_nonempty_iff_eq_empty.mp hnot
         have hF := factor_product K f
         rw [hm.leadingCoeff,map_one,one_mul,factorSupport_eq_primeDivisors K f hf,
@@ -131,6 +131,7 @@ theorem mobius_divisor_sum (f : Polynomial K) (hm : f.Monic) :
     have hpb : ∀ P ∈ b, P.Monic ∧ Irreducible P := fun P hP =>
       let hh := primeDivisor_properties K f P (Finset.mem_powerset.mp hb hP)
       ⟨hh.1,hh.2.1⟩
+    dsimp only at he
     rw [← prime_product_support K a hpa,← prime_product_support K b hpb,he]
 
 /-- Exact equation (1), prior to the short/long split. -/
