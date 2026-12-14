@@ -6,7 +6,7 @@ root=$PWD
 audit=$root/lean-audit
 work=$(mktemp -d)
 printf 'Staging and logs in %s\n' "$work"
-lake build TwinGoldFqt.AveragedAssembly
+lake build TwinGoldFqt.ExpansionAssembly
 mkdir -p "$work/.lake" "$work/LeanEval/Chowla" "$work/TwinGoldFqt"
 ln -s "$root/.lake/packages" "$work/.lake/packages"
 cp lean-toolchain lakefile.toml lake-manifest.json "$work/"

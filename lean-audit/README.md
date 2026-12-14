@@ -17,7 +17,7 @@ The cache download is optional. The replay checks the original PDF, runs the fin
 
 The optional [LeanEval bridge](TGFQ-ASTRA-01.md#optional-leaneval-bridge) checks the external progression proof under the remaining interval Betti bound. It uses the same pinned compiler and a separate source inventory.
 
-See the [averaged reduction](AVERAGED_PRIMITIVE.md#6-checked-reduction-and-its-exact-remaining-inputs) for the alternative long estimate and [the finite expansion](AVERAGED_PRIMITIVE.md#7-primitive-sums-on-both-sides) for the remaining arithmetic input.
+See the [averaged reduction](AVERAGED_PRIMITIVE.md#6-checked-reduction-and-its-exact-remaining-inputs) for the alternative long estimate and [the finite expansion](AVERAGED_PRIMITIVE.md#7-primitive-sums-on-both-sides) for the arithmetic proof. The [geometric integration](TGFQ-ASTRA-01.md#geometric-integration) distinguishes the checked conditional result from the pending full import.
 
 ## Claim correspondence
 

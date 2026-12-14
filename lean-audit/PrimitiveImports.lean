@@ -4,9 +4,9 @@ import Lean.Elab.ParseImportsFast
 open Lean System
 
 def main (args : List String) : IO Unit := do
-  let [chowla, stacks] := args | throw (IO.userError "Pass the Chowla and Stacks directories")
+  let chowla :: stacks :: roots := args | throw (IO.userError "Pass the Chowla and Stacks directories")
   let mut seen : Std.HashSet String := {}
-  let mut todo := ["LeanEval.Chowla.ChowlaDraft.ShortInterval.Statement"]
+  let mut todo := if roots.isEmpty then ["LeanEval.Chowla.ChowlaDraft.ShortInterval.Statement"] else roots
   while !todo.isEmpty do
     let name := todo.head!
     todo := todo.tail!

@@ -118,7 +118,7 @@ The default build uses only Mathlib. `lean-audit/ExternalBridge.lean` imports `P
 2. `external_progression_of_primitive` invokes `exists_primeProgression_power_saving_of_primitive` at ω = 1/50. Its output elaborates directly as `ExternalProgressionSaving K (1/50)` by definitional equality. It requires A ≥ 1 and `ChowlaAndTwinPrimeOverFqT.PrimitiveQuadraticShortBound K A` as defined in `QuadraticPrimitiveBoundAdapter.lean:27`. This input is uniform in the modulus, character, translate and box dimension. It remains an assumption. The separate theorem `ShortInterval/Statement.lean:44` would supply it with A = 2(√q+1) but requires the geometric dependencies.
 3. `twin_and_goldbach_of_primitive_and_support` combines this proof with `OddSupportComparison` and the original field assumptions, leaving the uniform conclusions unchanged. The progression saving is existential. This route does not prove the exact exponent stated in Proposition 1.
 
-For the additional 22 axiom reports run `bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA` from the checkout. The script stages the listed Lean sources in a temporary directory, checks their hashes before compilation, builds the external imports and applies the same strict parser to the bridge. These 22 reports are separate from the default CI inventory.
+For the additional 29 axiom reports run `bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA` from the checkout. The script stages the listed Lean sources in a temporary directory, checks their hashes before compilation, builds the external imports and applies the same strict parser to the bridge. These 29 reports are separate from the default CI inventory.
 
 ### Primitive character reduction
 
@@ -128,7 +128,23 @@ The following matches use [the same pinned short-interval sources](https://githu
 * `interval_betti_cost` sums the two possible weights in cohomological degrees t and t+1. It retains the external factor 2, the binomial (m−1 choose t) and q^(t/2).
 * `primitive_of_interval_betti` proves the full-interval case by nonprincipal character orthogonality. The triangle inequality handles every box where qᵗ is at most the envelope. Only the remaining boxes require `IntervalBettiInput`, the numerical conclusion of `Betti.lean:98` restricted to that range. Its proof from the étale theory is outstanding.
 * `progression_of_interval_betti` supplies the uniform short estimate. `twin_and_goldbach_of_betti_and_averaged` requires the field conditions, `IntervalBettiInput K` and `AveragedRegularInput K p`. It leaves no implicit geometric instance.
-* `twin_and_goldbach_of_betti_expansion` uses the same restricted Betti input for both estimates. Its other hypothesis, `SplitExpansionInput K p`, asks for the finite decomposition in [section 7](AVERAGED_PRIMITIVE.md#7-primitive-sums-on-both-sides). The CRT conversion from one affine sign per prime, the primitive saving and the summation over the allowed pieces are proved. The decomposition is open.
+* `split_expansion_proved` supplies `SplitExpansionInput K p` in the default project. The [finite proof](AVERAGED_PRIMITIVE.md#8-finite-expansion-proof) covers all the original signed classes. The bridge theorems `twin_and_goldbach_of_primitive` and `twin_and_goldbach_of_interval_betti` each use just one additional estimate beyond the field hypotheses.
+* `interval_reduce` replaces a by b=(a mod E)−((a mod E) mod Xᵗ). The resulting b has degree < deg E and is divisible by Xᵗ. This is a permutation of the box after reduction modulo E. `interval_zero_odd` uses a nonsquare constant c when b=0 and m=deg E is odd. Dilation by c permutes the box, and the Jacobi factor of c is (−1)ᵐ. The sum therefore vanishes. `interval_betti_of_reduced` restores the original Betti input and `twin_and_goldbach_of_reduced_betti` needs only `ReducedIntervalBettiInput` in addition to the field hypotheses.
+
+### Geometric integration
+
+The direct integration target is [BettiBridge.lean](BettiBridge.lean). It applies [exists_betti_bound](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft/ShortInterval/Betti.lean#L98) using t<m to supply 0<m and t≤m. It uses the same shift, norm polynomial, two cohomological degrees and real normalization. The direct import is **pending verification**. The full proof uses the quadratic cover, the degree-one point identification, the trace and weight bound, and `finrank_intervalCohomology_le`. Neither an import inventory nor a signature check verifies those dependencies.
+
+From the project root after `lake build`, use the following commands with the two pinned source trees. The paths refer to `stacks/LeanEval/Chowla` and the [Stacks root](https://github.com/AxiomMath/Stacks/tree/c496df0d9beea9deaeabcea8492605f9a0a2313b).
+
+```bash
+bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA
+python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --signature STAGING_PATH_FROM_REPLAY_BRIDGE
+python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --preflight PATH_TO_STACKS
+python3 lean-audit/replay_betti.py PATH_TO_CHOWLA --full PATH_TO_STACKS
+```
+
+Signature mode extracts the type from the hash-checked source and passes it explicitly as a hypothesis. Its 31 reports include the 29 bridge reports and two conditional checks. Preflight verifies the source closure of Betti (294 Chowla, 446 StacksCore and 20,489 StacksFrontier files) and asks Lake for already built targets. Missing artifacts cause a nonzero exit. Full mode can build missing targets and uses the actual theorem. It needs a writable Stacks checkout and sufficient space for the build. It applies the strict parser to the combined module, including `interval_betti_from_chowla` and `twin_and_goldbach_from_chowla`. Neither of those two direct applications is counted as verified here. The exact exponent of the original Proposition 1 and independent semantic review also remain open.
 
 Run `lean --run lean-audit/PrimitiveImports.lean PATH_TO_CHOWLA PATH_TO_STACKS | cut -d. -f1 | sort | uniq -c` with the two source pins above. The Lean header parser follows 302 LeanEval, 446 StacksCore and 20,489 StacksFrontier modules from ShortInterval.Statement alone. This excludes Mathlib and Lean. The count is an import inventory, separate from the 280 compiled files for the optional bridge.
 

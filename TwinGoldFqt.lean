@@ -65,3 +65,9 @@ import TwinGoldFqt.AveragedExceptions
 import TwinGoldFqt.AveragedBound
 import TwinGoldFqt.AveragedClasses
 import TwinGoldFqt.AveragedAssembly
+import TwinGoldFqt.ExpansionSlice
+import TwinGoldFqt.ExpansionGates
+import TwinGoldFqt.ExpansionLocal
+import TwinGoldFqt.ExpansionProduct
+import TwinGoldFqt.ExpansionWeight
+import TwinGoldFqt.ExpansionAssembly

@@ -1,11 +1,11 @@
-import TwinGoldFqt.AveragedAssembly
+import TwinGoldFqt.ExpansionAssembly
 import LeanEval.Chowla.ChowlaDraft.PrimeProgressionBound
 import LeanEval.Chowla.ChowlaDraft.ReciprocalCancellation
 import LeanEval.Chowla.ChowlaDraft.ShortInterval.NormCharacter
 import LeanEval.Chowla.ChowlaDraft.ShortInterval.NormPolynomial
 
 /-! Optional cross-project check against LeanEval-solutions 88fe48fb.
-The expansion route uses the restricted Betti estimate and a finite decomposition. -/
+The only additional input to the final theorem is the restricted Betti estimate. -/
 
 namespace TwinGoldFqt
 open ChowlaAndTwinPrimeOverFqT
@@ -191,20 +191,6 @@ def PrimitivePiece (n d t b : ℕ) (x : ℝ) : Prop :=
     E.natDegree ≤ 2*n+2*(d/100) ∧
     ∃ (a : K[X]) (w : ℕ) (z : ℝ), |z| ≤ 1 ∧ w ≤ t-b ∧ t-b ≤ w+t/100 ∧
       x = z * (quadraticShortCharacterSum K E χ a w : ℝ)
-
-def LocalSignPiece (n d t b : ℕ) (x : ℝ) : Prop :=
-  |x| ≤ fieldSize K ^ (t-b-t/100) ∨
-  ∃ (S : Finset K[X]) (u v : K[X] → K[X]) (w : ℕ) (c : ℝ),
-    (∀ P ∈ S, P.Monic ∧ Irreducible P) ∧ S.Nonempty ∧
-    (completeModulus K S).natDegree ≤ 2*n+2*(d/100) ∧
-    (∀ P ∈ S, IsCoprime (u P) P) ∧ |c| ≤ 1 ∧ w ≤ t-b ∧ t-b ≤ w+t/100 ∧
-    x = c * (↑(∑ J ∈ residues K w, ∏ P ∈ S, normLocalCharacter K P (v P + u P*J)) : ℝ)
-
-def PrimitiveExpansion (n d t : ℕ) (x : ℝ) : Prop :=
-  ∃ (F : K[X]) (M b : ℕ) (f : Fin M → ℝ),
-    F ≠ 0 ∧ F.natDegree ≤ 4*n ∧ b ≤ t/100 ∧
-    M ≤ Fintype.card K ^ b * (2 ^ (primeDivisors K F).card)^3 ∧
-    x = ∑ i, f i ∧ ∀ i, LocalSignPiece K n d t b (f i)
 
 theorem primitive_box_width (p n d t w m : ℕ) (hp : 3 ≤ p)
     (hd : 200 ≤ d) (hn : n < 200*d) (ht : t = fiberDim p (d-d/100))
@@ -489,22 +475,6 @@ open ChowlaAndTwinPrimeOverFqT
 open scoped Classical
 variable (K : Type*) [Field K] [Fintype K]
 
-/-- Exact finite decomposition on every surviving signed class.
-No estimate for a primitive sum is required in this input. -/
-def SplitExpansionInput (p : ℕ) : Prop :=
-  ∀ n j l, (j,l) ∈ longDegreeIndices n → ∀ T B Q, signedPair K n j l T B Q →
-    let d := j-longSmallDegree n l
-    let u := (longBasePoint K B Q T).1
-    let v := (longBasePoint K B Q T).2
-    200 ≤ d → ∀ R ∈ monics K (d/100), Irreducible R → IsCoprime R (Q*B*T) →
-      ∀ a ∈ residues K R.natDegree, validClass K R Q B u v a →
-      let D := d-R.natDegree
-      let t := fiberDim p D
-      ∀ Y ∈ monics K D,
-        splitRegular K (t/100) (Q*R) (B*R) (u+Q*a) (v+B*a) (Q*R*T) Y.derivative →
-        PrimitiveExpansion K n d t
-          (∑ Z ∈ residues K t, longAffineWeight K n l T B Q (a+R*(Y+Z^p)))
-
 theorem averaged_of_primitive_expansion (p : ℕ) [CharP K p] (hf : FieldSizeHypothesis K p)
     {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A)
     (hexp : SplitExpansionInput K p) : AveragedRegularInput K p := by
@@ -543,5 +513,139 @@ theorem twin_and_goldbach_of_betti_expansion (p : ℕ) [CharP K p]
 #print axioms averaged_of_primitive_expansion
 #print axioms twin_and_goldbach_of_primitive_expansion
 #print axioms twin_and_goldbach_of_betti_expansion
+end
+end TwinGoldFqt
+
+namespace TwinGoldFqt
+open ChowlaAndTwinPrimeOverFqT
+variable (K : Type*) [Field K] [Fintype K] (p : ℕ) [CharP K p]
+
+theorem twin_and_goldbach_of_primitive (hf : FieldSizeHypothesis K p)
+    {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) := by
+  have ho : p ≠ 2 := by obtain ⟨k,hk⟩ := hf.2.1; omega
+  exact twin_and_goldbach_of_primitive_expansion K p hf hA H
+    (split_expansion_proved K p hf.1 ho)
+
+theorem twin_and_goldbach_of_interval_betti (hf : FieldSizeHypothesis K p)
+    (H : IntervalBettiInput K) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) := by
+  have ho : p ≠ 2 := by obtain ⟨k,hk⟩ := hf.2.1; omega
+  exact twin_and_goldbach_of_betti_expansion K p hf H (split_expansion_proved K p hf.1 ho)
+
+#print axioms twin_and_goldbach_of_primitive
+#print axioms twin_and_goldbach_of_interval_betti
+end TwinGoldFqt
+
+/-! Normalize an interval modulo E and modulo its box. In odd modulus
+degree, the zero coset has exact cancellation by nonsquare dilation. -/
+namespace TwinGoldFqt
+noncomputable section
+open Polynomial
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+open ChowlaAndTwinPrimeOverFqT
+
+def intervalValue (E a : K[X]) (t : ℕ) : ℤ :=
+  ∑ v : Fin t → K, quadraticChar K (MvPolynomial.eval v (intervalNormPoly E a t))
+
+theorem interval_jacobi (hodd : ringChar K ≠ 2) (E a : K[X]) (t : ℕ)
+    (hm : E.Monic) (hs : Squarefree E) :
+    intervalValue K E a t =
+      ∑ Z ∈ residues K t, ChowlaAndTwinPrimeOverFqT.jacobiSymbol E (a+Z) := by
+  unfold intervalValue
+  rw [← primitive_norm_box K hodd E hm hs (quotientJacobi hm)
+    (quotientJacobi_isQuadratic hm) (quotientJacobi_squarefree_primitive hodd hm hs),
+    character_sum_residues]
+  simp only [quotientJacobi_mk]
+
+theorem interval_reduce (hodd : ringChar K ≠ 2) (E a : K[X]) (t : ℕ)
+    (hm : E.Monic) (hs : Squarefree E) (ht : t ≤ E.natDegree) :
+    ∃ b ∈ residues K E.natDegree, X^t ∣ b ∧ intervalValue K E a t = intervalValue K E b t := by
+  let u := a %ₘ E
+  let v := u %ₘ (X^t)
+  have hv : v ∈ residues K t := by
+    simpa only [natDegree_X_pow] using residue_remainder_mem K (X^t) u (monic_X_pow _)
+  refine ⟨u-v,residues_sub K _ _ _ (residue_remainder_mem K E a hm)
+    (residue_inclusion K _ _ v ht hv),remainder_congr K _ _ (monic_X_pow _),?_⟩
+  rw [interval_jacobi K hodd E a t hm hs,interval_jacobi K hodd E (u-v) t hm hs]
+  apply Finset.sum_bij (fun Z _ => v+Z)
+  · exact fun Z hZ => residues_add K _ _ _ hv hZ
+  · exact fun _ _ _ _ h => add_left_cancel h
+  · intro Y hY
+    exact ⟨Y-v,residues_sub K _ _ _ hY hv,by ring⟩
+  · intro Z _
+    apply jacobiSymbol_eq_of_dvd_sub hm
+    rw [show a+Z-(u-v+(v+Z)) = a-u by ring]
+    exact remainder_congr K E a hm
+
+theorem interval_zero_odd (hodd : ringChar K ≠ 2) (E : K[X]) (t : ℕ)
+    (hm : E.Monic) (hs : Squarefree E) (ho : Odd E.natDegree) :
+    intervalValue K E 0 t = 0 := by
+  obtain ⟨c,hc⟩ := quadraticChar_exists_neg_one hodd
+  have hc0 : c ≠ 0 := by intro h; rw [h,quadraticChar_zero] at hc; norm_num at hc
+  have hmul (z : K) (Z : K[X]) (hZ : Z ∈ residues K t) : C z*Z ∈ residues K t := by
+    rw [mem_residues_iff]
+    intro k hk
+    rw [coeff_C_mul,(mem_residues_iff K _ _).mp hZ _ hk,mul_zero]
+  have hchar : ChowlaAndTwinPrimeOverFqT.jacobiSymbol E (C c) = -1 := by
+    rw [ChowlaAndTwinPrimeOverFqT.jacobiSymbol,resultant_C_right,natDegree_C,pow_zero,
+      one_mul,map_pow,hc,ho.neg_one_pow]
+  rw [interval_jacobi K hodd E 0 t hm hs]
+  simp only [zero_add]
+  let J := ChowlaAndTwinPrimeOverFqT.jacobiSymbol E
+  have hsum : ∑ Z ∈ residues K t, -J Z = ∑ Z ∈ residues K t, J Z := by
+    apply Finset.sum_bij (fun Z _ => C c*Z)
+    · exact fun _ h => hmul _ _ h
+    · exact fun _ _ _ _ h => mul_left_cancel₀ (C_ne_zero.mpr hc0) h
+    · intro Y hY
+      exact ⟨_,hmul c⁻¹ Y hY,by rw [← mul_assoc,← map_mul,mul_inv_cancel₀ hc0,map_one,one_mul]⟩
+    · intro Z _
+      unfold J
+      rw [jacobiSymbol_mul hm,hchar,neg_one_mul]
+  rw [Finset.sum_neg_distrib] at hsum
+  change ∑ Z ∈ residues K t, J Z = 0
+  omega
+
+def ReducedIntervalBettiInput : Prop :=
+  ∀ E : K[X], E.Monic → Squarefree E → ∀ a ∈ residues K E.natDegree, ∀ t : ℕ,
+  X^t ∣ a → (a = 0 → ¬ Odd E.natDegree) →
+  t < E.natDegree → intervalEnvelope K E.natDegree t < (Nat.card K : ℝ)^t →
+  ∃ β : ℤ → ℕ,
+    (∀ i, β i ≤ if i = t then 2 * (E.natDegree-1).choose t
+      else if i = (t : ℤ)+1 then 2 * (E.natDegree-1).choose t else 0) ∧
+    ‖(intervalValue K E a t : ℝ)‖ ≤
+      ∑ᶠ i : ℤ, (β i : ℝ) * (Fintype.card K : ℝ)^((i : ℝ)/2)
+
+theorem interval_betti_of_reduced (hodd : ringChar K ≠ 2)
+    (H : ReducedIntervalBettiInput K) : IntervalBettiInput K := by
+  intro E hm hs a t ht hl
+  obtain ⟨b,hb,hdiv,he⟩ := interval_reduce K hodd E a t hm hs ht.le
+  unfold intervalValue at he
+  rw [he]
+  by_cases hz : b = 0 ∧ Odd E.natDegree
+  · obtain ⟨rfl,ho⟩ := hz
+    have h := interval_zero_odd K hodd E t hm hs ho
+    unfold intervalValue at h
+    exact ⟨fun _ => 0,fun i => Nat.zero_le _,by rw [h]; simp⟩
+  exact H E hm hs b hb t hdiv (fun h ho => hz ⟨h,ho⟩) ht hl
+
+theorem twin_and_goldbach_of_reduced_betti (p : ℕ) [CharP K p] (hf : FieldSizeHypothesis K p)
+    (H : ReducedIntervalBettiInput K) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) := by
+  have hodd : ringChar K ≠ 2 := by
+    rw [CharP.ringChar_of_prime_eq_zero hf.1 (CharP.cast_eq_zero K p)]
+    obtain ⟨k,hk⟩ := hf.2.1
+    omega
+  exact twin_and_goldbach_of_interval_betti K p hf (interval_betti_of_reduced K hodd H)
+
+#print axioms interval_jacobi
+#print axioms interval_reduce
+#print axioms interval_zero_odd
+#print axioms interval_betti_of_reduced
+#print axioms twin_and_goldbach_of_reduced_betti
 end
 end TwinGoldFqt
