@@ -8,7 +8,7 @@ compiler for module headers. No new theorems are introduced by this driver. -/
 open Lean
 
 unsafe def main (args : List String) : IO Unit := do
-  let [arg] := args | throw <| IO.userError "Pass exactly one public module"
+  let [arg, setupFile] := args | throw <| IO.userError "Pass a module and its Lake setup file"
   initSearchPath (← findSysroot)
   let moduleName := arg.toName
   let file ← findOLean moduleName
@@ -19,7 +19,13 @@ unsafe def main (args : List String) : IO Unit := do
   unless publicData.isModule && parts.size == 3 && privateData.constants.size > 0 do
     throw <| IO.userError "Expected a public module with three data parts and declarations"
   let imports := publicData.imports
+  -- Without Lake's artifact map the loader maps even the private parts of
+  -- every public dependency before selecting its import level.
+  let setup ← ModuleSetup.load setupFile
+  unless setup.name == moduleName && setup.isModule && !setup.importArts.isEmpty do
+    throw <| IO.userError s!"Invalid Lake setup for {arg}"
   let env ← importModules imports {} (level := .exported) (trustLevel := 0)
+    (arts := setup.importArts)
   let mut decls := {}
   for name in privateData.constNames, decl in privateData.constants do
     decls := decls.insert name decl

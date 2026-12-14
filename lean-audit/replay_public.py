@@ -15,7 +15,7 @@ import time
 
 from replay_betti import AUDIT, ROOT, closure, project, require, verify_file
 
-BRIDGES = ("ExternalBridge", "BettiBridge")
+BRIDGES = ("ExternalBridge", "BettiBridge", "PairMeaning")
 SECTION = b"\n@[expose] public section\n"
 
 
@@ -60,7 +60,7 @@ def stage(work, chowla, stacks, reuse):
             changed += public != original
             (work / name).write_bytes(public)
             index.write(f"{sha256(original).hexdigest()}  {sha256(public).hexdigest()}  {name}\n")
-    require(len(sources) == 564 and changed == 181, "Unexpected module inventory")
+    require(len(sources) == 565 and changed == 181, "Unexpected module inventory")
     print(f"Staged {len(sources)} sources with {changed} reversible header edits", flush=True)
 
 
@@ -97,10 +97,17 @@ def replay_proofs(work):
     # Replay each target's private proof terms against the same public
     # imports as the compiler. Use a separate process for each large import.
     targets = ("LeanEval.Chowla.ChowlaDraft.ShortInterval.Betti",
-               "TwinGoldFqt.ExternalBridge", "TwinGoldFqt.BettiBridge")
+               *("TwinGoldFqt." + name for name in BRIDGES))
     for target in targets:
-        sp.run(["lake", "env", "lean", "--run", AUDIT / "ReplayPublic.lean", target],
+        # Regenerate the artifact map in this stage even when reusing a build.
+        # A previous stage's setup may point to a different source directory.
+        src = target.replace(".", "/") + ".lean"
+        setup = work / (target + ".setup.json")
+        with setup.open("w") as out, (work / "setup.log").open("a") as log:
+            sp.run(["lake", "setup-file", src], cwd=work, stdout=out, stderr=log, check=True)
+        sp.run(["lake", "env", "lean", "--run", AUDIT / "ReplayPublic.lean", target, setup],
                cwd=work, check=True)
+        setup.unlink()
 
 
 def main():
@@ -109,7 +116,7 @@ def main():
     parser.add_argument("stacks", type=Path)
     parser.add_argument("--reuse", type=Path, help="Previous public replay stage")
     parser.add_argument("--kernel", action="store_true",
-                        help="Replay Betti and both bridges over their imports")
+                        help="Replay Betti, both bridges and the ordered counts over their imports")
     args = parser.parse_args()
     work = Path(tempfile.mkdtemp())
     print("Public replay in", work, flush=True)
