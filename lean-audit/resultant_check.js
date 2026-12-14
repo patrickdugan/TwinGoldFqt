@@ -420,7 +420,7 @@ if(typeof process!=="undefined" && typeof console!=="undefined") console.log(JSO
 function goldbachDivisorReplay() {
   const rows=[];
   for(const [p,maxN] of [[3,4],[5,3],[7,2]]) {
-    let targets=0,divisorTerms=0,progressions=0,constantModuli=0;
+    let targets=0,divisorTerms=0,progressions=0,constantModuli=0,dropChecks=0,positiveDrops=0,maxDrop=0;
     const cache=Array.from({length:maxN+1},(_,d)=>[...monics(d,p)]);
     const cp=(a,b)=>{while(b.length)[a,b]=[b,rem(a,b,p)];return a.length===1;};
     const mu=f=>{const a=factors(f,p);return a.every(([,e])=>e===1)?sgn(a.length):0;};
@@ -432,15 +432,19 @@ function goldbachDivisorReplay() {
       for(let j=0;j<=n;j++){
         let term=0;
         for(const C of cache[j]){
-          let s=0,prog=0;
+          let s=0,prog=0,kept=0;
           for(const B of cache[n-j]){
             const G=add(T,neg(mul(C,B,p),p),p);
             if(G.length!==n+1||G[n]!==1)throw Error("reflected progression not monic");
             s+=lam(G);
+            if(cp(B,T)) kept+=lam(G);
+            else if(cp(G,T)) throw Error('omitted partner unexpectedly coprime');
             if(cp(C,T)&&cp(B,T))term-=j*mu(C)*lam(G);
           }
           for(const G of cache[n])if(!rem(add(G,neg(T,p),p),C,p).length)prog+=lam(G);
           requireEqual(s,prog,"Goldbach reflected progression");
+          if(prog-kept<0||prog-kept>n)throw Error("Goldbach omitted weight bound");
+          dropChecks++;if(prog>kept)positiveDrops++;maxDrop=Math.max(maxDrop,prog-kept);
           progressions++;
           if(j===0)constantModuli++;
         }
@@ -449,7 +453,7 @@ function goldbachDivisorReplay() {
       requireEqual(direct,expanded,"Goldbach coprime divisor expansion");
       targets++;
     }
-    rows.push({p,targets,divisorTerms,progressions,constantModuli});
+    rows.push({p,targets,divisorTerms,progressions,constantModuli,dropChecks,positiveDrops,maxDrop});
   }
   return rows;
 }
