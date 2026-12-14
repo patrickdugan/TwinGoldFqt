@@ -118,5 +118,124 @@ theorem short_of_eventual_progression (δ C : ℝ) (d₀ : ℕ)
 #print axioms progression_external_range
 #print axioms progression_external_threshold
 #print axioms progression_external_representative
+
+/-! Arithmetic transport for LeanEval-solutions 88fe48fb. These definitions
+spell out the external conventions in Lean 4.19. See the source ledger for
+the declaration paths. No external estimate is imported by this section. -/
+
+open UniqueFactorizationMonoid
+attribute [local instance] Classical.propDecidable
+
+abbrev ExternalMonicDegree (d : ℕ) :=
+  {f : Polynomial K // f.Monic ∧ f.natDegree = d}
+
+def externalMangoldt (f : Polynomial K) : ℕ := by
+  classical
+  exact if (normalizedFactors f).toFinset.card = 1 then
+    ∑ P ∈ (normalizedFactors f).toFinset, P.natDegree
+  else 0
+
+def externalTotient (M : Polynomial K) : ℕ :=
+  Nat.card (Polynomial K ⧸ Ideal.span {M})ˣ
+
+def externalProgressionSum (M a : Polynomial K) (d : ℕ) : ℝ :=
+  ∑' g : ExternalMonicDegree K d, (externalMangoldt K (a + g.val * M) : ℝ)
+
+theorem external_mangoldt_eq (f : Polynomial K) (hf : f.Monic) :
+    (externalMangoldt K f : ℝ) = vonMangoldt K f := by
+  classical
+  rw [vonMangoldt_support K f hf, ← factorSupport_eq_primeDivisors K f hf.ne_zero]
+  unfold externalMangoldt factorSupport
+  split_ifs <;> simp
+
+theorem residue_unit_iff (M a : Polynomial K) :
+    IsUnit (AdjoinRoot.mk M a) ↔ IsCoprime a M := by
+  constructor
+  · rintro ⟨u,hu⟩
+    obtain ⟨b,hb⟩ := AdjoinRoot.mk_surjective (↑(u⁻¹) : AdjoinRoot M)
+    have he : AdjoinRoot.mk M (a*b-1) = 0 := by
+      rw [map_sub,map_mul,map_one,← hu,hb]
+      simp
+    obtain ⟨c,hc⟩ := AdjoinRoot.mk_eq_zero.mp he
+    refine ⟨b,-c,?_⟩
+    linear_combination hc
+  · intro h
+    have hm := h.map (AdjoinRoot.mk M)
+    have hz : AdjoinRoot.mk M M = 0 := AdjoinRoot.mk_eq_zero.mpr dvd_rfl
+    rwa [hz,isCoprime_zero_right] at hm
+
+/-- Reduced representatives give every unit exactly once, also for M = 1. -/
+theorem external_totient_eq (M : Polynomial K) (hm : M.Monic) :
+    (externalTotient K M : ℝ) = totient K M := by
+  classical
+  let encode : ↥(unitResidues K M) → (AdjoinRoot M)ˣ := fun a =>
+    ((residue_unit_iff K M a.val).mpr (Finset.mem_filter.mp a.property).2).unit
+  have hinj : Function.Injective encode := by
+    intro a b h
+    have he : AdjoinRoot.mk M a.val = AdjoinRoot.mk M b.val :=
+      congrArg (fun u : (AdjoinRoot M)ˣ => u.val) h
+    apply Subtype.ext
+    exact (residue_remainder_unique K M a.val a.val hm
+      (Finset.mem_filter.mp a.property).1 (by simp)).symm.trans
+        (residue_remainder_unique K M a.val b.val hm
+          (Finset.mem_filter.mp b.property).1 (AdjoinRoot.mk_eq_mk.mp he))
+  have hsurj : Function.Surjective encode := by
+    intro u
+    obtain ⟨f,hf⟩ := AdjoinRoot.mk_surjective u.val
+    have he : AdjoinRoot.mk M (f %ₘ M) = u.val :=
+      (AdjoinRoot.mk_eq_mk.mpr (remainder_congr K M f hm)).symm.trans hf
+    have hu : IsCoprime (f %ₘ M) M := (residue_unit_iff K M _).mp (he.symm ▸ u.isUnit)
+    exact ⟨⟨_,Finset.mem_filter.mpr ⟨residue_remainder_mem K M f hm,hu⟩⟩,Units.ext he⟩
+  have hc := Nat.card_congr (Equiv.ofBijective encode ⟨hinj,hsurj⟩)
+  rw [Nat.card_eq_fintype_card,Fintype.card_coe] at hc
+  change (Nat.card (AdjoinRoot M)ˣ : ℝ) = ((unitResidues K M).card : ℝ)
+  rw [hc]
+
+theorem external_progression_sum_eq (d : ℕ) (M a : Polynomial K)
+    (hm : M.Monic) (ha : a.degree < (↑(M.natDegree+d) : WithBot ℕ)) :
+    externalProgressionSum K M a d = ∑ g ∈ monics K d, vonMangoldt K (a+g*M) := by
+  classical
+  let e : ↥(monics K d) ≃ ExternalMonicDegree K d :=
+    ⟨fun g => ⟨g.val,(mem_monics_iff K d _).mp g.property⟩,
+     fun g => ⟨g.val,(mem_monics_iff K d _).mpr g.property⟩,
+     fun _ => rfl,fun _ => rfl⟩
+  unfold externalProgressionSum
+  rw [← Equiv.tsum_eq e,tsum_fintype,← Finset.sum_attach (monics K d)
+    (fun g => vonMangoldt K (a+g*M))]
+  apply Finset.sum_congr rfl
+  intro g _
+  change (externalMangoldt K (a+g.val*M) : ℝ) = _
+  apply external_mangoldt_eq
+  obtain ⟨hg,hd⟩ := (mem_monics_iff K d _).mp g.property
+  rw [add_comm]
+  apply (hg.mul hm).add_of_left
+  rw [Polynomial.degree_eq_natDegree (hg.mul hm).ne_zero,hg.natDegree_mul hm,hd,Nat.add_comm]
+  exact ha
+
+/-- The conclusion of exists_primeProgression_power_saving_of_primitive
+with its original order of quantifiers, norm, cardinality and summation. -/
+def ExternalProgressionSaving (ω : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, 0 < C ∧ ∃ d₀ : ℕ,
+    ∀ d : ℕ, d₀ ≤ d → ∀ M a : Polynomial K, M.Monic → Squarefree M → IsCoprime a M →
+    a.degree < (↑(M.natDegree+d) : WithBot ℕ) → (1-ω)*(M.natDegree : ℝ) ≤ d →
+    ‖externalProgressionSum K M a d -
+      (Nat.card K : ℝ)^(M.natDegree+d)/(externalTotient K M : ℝ)‖ ≤
+        C*(Nat.card K : ℝ)^((1-δ)*(d : ℝ))
+
+theorem eventual_progression_of_external (H : ExternalProgressionSaving K (1/50)) :
+    ∃ δ C : ℝ, ∃ d₀ : ℕ, 0 < δ ∧ 0 ≤ C ∧ EventualProgressionEstimate K δ C d₀ := by
+  obtain ⟨δ,hδ,C,hC,d₀,h⟩ := H
+  refine ⟨δ,C,d₀,hδ,hC.le,?_⟩
+  intro d hd M a hm hs hc ha hw
+  have he := h d hd M a hm hs hc ha hw
+  rw [external_progression_sum_eq K d M a hm ha,external_totient_eq K M hm,
+    Nat.card_eq_fintype_card,Real.norm_eq_abs] at he
+  exact he
+
+#print axioms external_mangoldt_eq
+#print axioms residue_unit_iff
+#print axioms external_totient_eq
+#print axioms external_progression_sum_eq
+#print axioms eventual_progression_of_external
 end
 end TwinGoldFqt
