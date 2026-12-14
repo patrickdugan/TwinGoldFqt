@@ -5,7 +5,15 @@ refer to the two explicitly defined character averages for T and -B. -/
 namespace TwinGoldFqt
 noncomputable section
 attribute [local instance] Classical.propDecidable
-variable (K : Type*) [Field K] [Fintype K] [DecidableEq K]
+variable (K : Type*) [Field K] [Fintype K]
+
+theorem derivativeFiber_member (d : ℕ) (r W : Polynomial K)
+    (hw : W ∈ derivativeFiber K d r) : W ∈ monics K d ∧ W.derivative = r := by
+  classical
+  unfold derivativeFiber at hw
+  exact Finset.mem_filter.mp hw
+
+variable [DecidableEq K]
 
 def GoldbachCharacterGeometryInput (p : ℕ) [CharP K p] (hp : p.Prime) : Prop :=
   ∀ n h, 0 < n → h ∈ residues K n →
@@ -122,7 +130,7 @@ theorem goldbach_fiber_input (p : ℕ) [CharP K p] (hp : p.Prime)
       have hsum : (derivativeFiber K d r).sum (goldbachAffineWeight K n l h B Q) = 0 := by
         apply Finset.sum_eq_zero
         intro W hW
-        obtain ⟨hWm,hWr⟩ := Finset.mem_filter.mp hW
+        obtain ⟨hWm,hWr⟩ := derivativeFiber_member K d r W hW
         exact goldbach_zero_weight K n j l h B Q W r hh hjl hbq' hWm hWr hz
       change (Finset.range (longPunctureCount K n l T (-B) Q r+1)).sum (a r) =
         (derivativeFiber K d r).sum (goldbachAffineWeight K n l h B Q) /
@@ -301,6 +309,7 @@ theorem twin_and_goldbach_of_character_geometry (p : ℕ) [CharP K p]
     simpa using congrArg (Polynomial.eval (0 : K)) hz
   exact goldbach_asymptotic_from_short_and_long K _ _ hd (by linarith) hdlong hq4 h2 h2poly hs hg
 
+#print axioms derivativeFiber_member
 #print axioms goldbach_regular_trace
 #print axioms goldbach_fiber_input
 #print axioms goldbach_expansion

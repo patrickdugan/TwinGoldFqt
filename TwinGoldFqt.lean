@@ -56,3 +56,4 @@ import TwinGoldFqt.GoldbachIntegration
 import TwinGoldFqt.CharacterComparison
 import TwinGoldFqt.ProgressionRange
 import TwinGoldFqt.UniformPositivity
+import TwinGoldFqt.ComparisonRoute
