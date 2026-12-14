@@ -70,11 +70,11 @@ In `OddSupport.lean`, write s(V) for `longOddSupportDegree` at slope V. A prime 
 
 ### Averaged alternative for the long sums
 
-[The auxiliary-prime argument](AVERAGED_PRIMITIVE.md) separates the two derivative numerators before conditioning. It gives a paper-level reduction of both long sums to the single primitive interval bound, with five Lean lemmas for separation and counting. It changes the partition and bypasses the original fiberwise inequality. The external input and the averaged proof still need formal integration.
+[The auxiliary-prime argument](AVERAGED_PRIMITIVE.md) changes the derivative partition and bypasses the old fiberwise comparison. The checked reduction now runs from the fresh prime and both exceptional-set counts through `long_inputs_of_averaged` to the original uniform conclusions. The precise remaining good-box estimate is `AveragedRegularInput`. See section 6 of the linked ledger.
 
 ## External ledger
 
-The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). The table records source inspection. The optional progression replay described below imports two entry modules. It excludes the étale development.
+The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). The table records source inspection. The optional progression replay described below imports four entry modules. It excludes the étale development.
 
 | File and result | Matching check |
 |---|---|
@@ -112,18 +112,29 @@ The [external project](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe
 
 ### Optional LeanEval bridge
 
-The default build uses only Mathlib. `lean-audit/ExternalBridge.lean` imports `PrimeProgressionBound` and `ReciprocalCancellation` from LeanEval-solutions 88fe48fb. Together they have 278 Chowla source files in their import closure. The only boundary library is Mathlib. The check uses the same Lean and Mathlib pins as the default build. The source hashes in `chowla35.sha256` are relative to `stacks/LeanEval/Chowla` at that revision.
+The default build uses only Mathlib. `lean-audit/ExternalBridge.lean` imports `PrimeProgressionBound`, `ReciprocalCancellation`, `ShortInterval.NormCharacter` and `ShortInterval.NormPolynomial` from LeanEval-solutions 88fe48fb. Together they have 280 Chowla source files in their import closure. The only boundary library is Mathlib. The check uses the same Lean and Mathlib pins as the default build. The source hashes in `chowla35.sha256` are relative to `stacks/LeanEval/Chowla` at that revision.
 
 1. `reciprocal_threshold` deduces 128 ≤ q from the strict manuscript threshold. The bridge applies `ReciprocalCancellation.lean:20`, `polynomialCorrectedReciprocalMobiusBound`, so no reciprocal estimate is supplied by the caller.
 2. `external_progression_of_primitive` invokes `exists_primeProgression_power_saving_of_primitive` at ω = 1/50. Its output elaborates directly as `ExternalProgressionSaving K (1/50)` by definitional equality. It requires A ≥ 1 and `ChowlaAndTwinPrimeOverFqT.PrimitiveQuadraticShortBound K A` as defined in `QuadraticPrimitiveBoundAdapter.lean:27`. This input is uniform in the modulus, character, translate and box dimension. It remains an assumption. The separate theorem `ShortInterval/Statement.lean:44` would supply it with A = 2(√q+1) but requires the geometric dependencies.
 3. `twin_and_goldbach_of_primitive_and_support` combines this proof with `OddSupportComparison` and the original field assumptions, leaving the uniform conclusions unchanged. The progression saving is existential. This route does not prove the exact exponent stated in Proposition 1.
 
-For the additional three axiom reports run `bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA` from the checkout. The script stages the listed Lean sources in a temporary directory, checks their hashes before compilation, builds the external imports and applies the same strict parser to the bridge. These three reports are separate from the default CI inventory.
+For the additional eight axiom reports run `bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA` from the checkout. The script stages the listed Lean sources in a temporary directory, checks their hashes before compilation, builds the external imports and applies the same strict parser to the bridge. These eight reports are separate from the default CI inventory.
+
+### Primitive character reduction
+
+The following matches use [the same pinned short-interval sources](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft/ShortInterval).
+
+* `primitive_norm_box` uses the actual primitive equality from NormCharacter, the coefficient-vector equivalence and `eval_intervalNormPoly` from NormPolynomial. The interval sum is integer-valued before taking the norm.
+* `interval_betti_cost` sums the two possible weights in cohomological degrees t and t+1. It retains the external factor 2, the binomial (m−1 choose t) and q^(t/2).
+* `primitive_of_interval_betti` proves the full-interval case by nonprincipal character orthogonality. The triangle inequality handles every box where qᵗ is at most the envelope. Only the remaining boxes require `IntervalBettiInput`, the numerical conclusion of `Betti.lean:98` restricted to that range. Its proof from the étale theory is outstanding.
+* `progression_of_interval_betti` supplies the uniform short estimate. `twin_and_goldbach_of_betti_and_averaged` requires the field conditions, `IntervalBettiInput K` and `AveragedRegularInput K p`. It leaves no implicit geometric instance.
+
+Run `lean --run lean-audit/PrimitiveImports.lean PATH_TO_CHOWLA PATH_TO_STACKS | cut -d. -f1 | sort | uniq -c` with the two source pins above. The Lean header parser follows 302 LeanEval, 446 StacksCore and 20,489 StacksFrontier modules from ShortInterval.Statement alone. This excludes Mathlib and Lean. The count is an import inventory, separate from the 280 compiled files for the optional bridge.
 
 ## Audit and replay
 
 Run `bash lean-audit/reproduce.sh` in a clean clone with the pinned toolchain, Python 3 and Node available. An optional `lake exe cache get` can populate Mathlib's build cache first. The replay runs all nine arithmetic programs, checks the PDF and module inventory, runs `lake build`, re-elaborates every proof module and applies `check_axioms.py`. The only permitted dependencies are `propext`, `Classical.choice` and `Quot.sound`. The added reports include 19 original supporting theorems. The text inventory is a guard for the repository's declaration style. Lean computes the transitive axiom dependencies.
 
-`gate_check.py` enumerates 1,555 slices, 252 affine maps, 996,750 local values and four mixed-degree examples of the two means. It also checks the auxiliary identity 972 times and enumerates 13,365 distinct probe images across three divisor tests. The direct reflected factorization program checks 151,116 weights across 331 targets. The extension of `fiber_specialization_check.js` compares 6,354 additional regular reflected point evaluations over F₃ and F₅ against direct factorization, including negative signs on 202 regular fibers. It checks 47 zero fibers, 600 complete quotients with 124,018 tuples, and 34 surjective mean equalities. These finite checks neither prove the uniform estimates nor substitute for independent review of the mathematical correspondence.
+`gate_check.py` enumerates 1,555 slices, 252 affine maps, 996,750 local values and five mixed-degree examples of the two means. It also checks the auxiliary identity 972 times and enumerates 13,365 distinct probe images across three divisor tests. The direct reflected factorization program checks 151,116 weights across 331 targets. The extension of `fiber_specialization_check.js` compares 6,354 additional regular reflected point evaluations over F₃ and F₅ against direct factorization, including negative signs on 202 regular fibers. It checks 47 zero fibers, 600 complete quotients with 124,018 tuples, and 34 surjective mean equalities. These finite checks neither prove the uniform estimates nor substitute for independent review of the mathematical correspondence.
 
 The manuscript, arithmetic definitions, dependency pins and earlier strict parser are unchanged. This ledger supersedes the candidate status in `GOLDBACH_LONG.md`. CI and bundle identities belong in the delivery record so the source does not refer to its own commit hash.

@@ -6,7 +6,7 @@ root=$PWD
 audit=$root/lean-audit
 work=$(mktemp -d)
 printf 'Staging and logs in %s\n' "$work"
-lake build TwinGoldFqt.OddSupport
+lake build TwinGoldFqt.AveragedAssembly
 mkdir -p "$work/.lake" "$work/LeanEval/Chowla" "$work/TwinGoldFqt"
 ln -s "$root/.lake/packages" "$work/.lake/packages"
 cp lean-toolchain lakefile.toml lake-manifest.json "$work/"
@@ -22,6 +22,8 @@ done < "$audit/chowla35.sha256"
 (
   cd "$work"
   lake build LeanEval.Chowla.ChowlaDraft.PrimeProgressionBound \
+    LeanEval.Chowla.ChowlaDraft.ShortInterval.NormCharacter \
+    LeanEval.Chowla.ChowlaDraft.ShortInterval.NormPolynomial \
     LeanEval.Chowla.ChowlaDraft.ReciprocalCancellation 2>&1 | tee build.log
 )
 cp "$audit/ExternalBridge.lean" "$work/TwinGoldFqt/"

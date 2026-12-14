@@ -60,3 +60,8 @@ import TwinGoldFqt.ComparisonRoute
 import TwinGoldFqt.StatementAudit
 import TwinGoldFqt.GateDeletion
 import TwinGoldFqt.OddSupport
+import TwinGoldFqt.AveragedSplit
+import TwinGoldFqt.AveragedExceptions
+import TwinGoldFqt.AveragedBound
+import TwinGoldFqt.AveragedClasses
+import TwinGoldFqt.AveragedAssembly

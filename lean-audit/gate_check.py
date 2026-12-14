@@ -145,7 +145,58 @@ def check_overlap():
     print(f'Cross identities {cross}, distinct probe images across three tests {images}')
 
 
+
+def check_averaged_classes():
+    """Count the new classes and their derivative boxes for both signs."""
+    total = Counter()
+    for p in (3, 5):
+        d = 5
+        Q, B0, u = (0, 1), (1, 1), (1,)
+        for reflected in (False, True):
+            B = (p-1, p-1) if reflected else B0
+            # The reflected target has full degree d+2 and leading coefficient two.
+            v = (2, 2) + (0,)*(d-2) + ((0, 2) if reflected else (1,))
+            T = sub(mul(Q, v, p), mul(B, u, p), p)
+            assert T[-1] == (2 if reflected else 1)
+            assert len(T)-1 == d+1+reflected
+            assert divrem(T, B, p)[1] and divrem(T, Q, p)[1]
+            G = mul(mul(Q, B, p), T, p)
+            for degree in (1, 2):
+                primes = [R for R in monics(degree, p)
+                          if factor(R, p)[1] == ((R, 1),) and divrem(G, R, p)[1]]
+                if not primes:
+                    continue
+                R = primes[0]
+                D = d-degree
+                t = (D+p-1)//p
+                W = set()
+                bad = 0
+                for a in box(degree, p):
+                    x = add(u, mul(Q, a, p), p)
+                    y = add(v, mul(B, a, p), p)
+                    bad += int(not divrem(x, R, p)[1] or not divrem(y, R, p)[1])
+                    fibers = {}
+                    for Y in monics(D, p):
+                        w = add(a, mul(R, Y, p), p)
+                        assert w not in W and divrem(w, R, p) == (Y, a)
+                        W.add(w)
+                        C = add(x, mul(mul(Q, R, p), Y, p), p)
+                        Z = add(y, mul(mul(B, R, p), Y, p), p)
+                        assert sub(mul(Q, Z, p), mul(B, C, p), p) == T
+                        fibers.setdefault(derivative(Y, p), set()).add(Y)
+                    for ys in fibers.values():
+                        Y0 = next(iter(ys))
+                        assert ys == {add(Y0, power(z, p, p), p) for z in box(t, p)}
+                    total['boxes'] += len(fibers)
+                assert bad <= 2 and W == set(monics(d, p))
+                total['bad classes'] += bad
+                total['reflected' if reflected else 'ordinary'] += len(W)
+    assert total['reflected'] and total['ordinary'] and total['bad classes']
+    print('Averaged split', dict(total))
+
+
 if __name__ == '__main__':
+    check_averaged_classes()
     check_overlap()
     total = Counter()
     for p in (3, 5):

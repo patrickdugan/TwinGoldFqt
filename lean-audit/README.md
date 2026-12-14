@@ -15,7 +15,9 @@ bash lean-audit/reproduce.sh
 
 The cache download is optional. The replay checks the original PDF, runs the finite enumerations, builds the project, rechecks each module and verifies each printed axiom report.
 
-The optional [LeanEval bridge](TGFQ-ASTRA-01.md#optional-leaneval-bridge) checks the external progression proof with the primitive character bound left explicit. It uses the same pinned compiler and a separate source inventory.
+The optional [LeanEval bridge](TGFQ-ASTRA-01.md#optional-leaneval-bridge) checks the external progression proof under the remaining interval Betti bound. It uses the same pinned compiler and a separate source inventory.
+
+See the [averaged reduction](AVERAGED_PRIMITIVE.md#6-checked-reduction-and-its-exact-remaining-inputs) for the alternative long estimate and remaining good-box inequality.
 
 ## Claim correspondence
 
