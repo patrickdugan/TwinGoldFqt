@@ -192,11 +192,19 @@ def PrimitivePiece (n d t b : ℕ) (x : ℝ) : Prop :=
     ∃ (a : K[X]) (w : ℕ) (z : ℝ), |z| ≤ 1 ∧ w ≤ t-b ∧ t-b ≤ w+t/100 ∧
       x = z * (quadraticShortCharacterSum K E χ a w : ℝ)
 
+def LocalSignPiece (n d t b : ℕ) (x : ℝ) : Prop :=
+  |x| ≤ fieldSize K ^ (t-b-t/100) ∨
+  ∃ (S : Finset K[X]) (u v : K[X] → K[X]) (w : ℕ) (c : ℝ),
+    (∀ P ∈ S, P.Monic ∧ Irreducible P) ∧ S.Nonempty ∧
+    (completeModulus K S).natDegree ≤ 2*n+2*(d/100) ∧
+    (∀ P ∈ S, IsCoprime (u P) P) ∧ |c| ≤ 1 ∧ w ≤ t-b ∧ t-b ≤ w+t/100 ∧
+    x = c * (↑(∑ J ∈ residues K w, ∏ P ∈ S, normLocalCharacter K P (v P + u P*J)) : ℝ)
+
 def PrimitiveExpansion (n d t : ℕ) (x : ℝ) : Prop :=
   ∃ (F : K[X]) (M b : ℕ) (f : Fin M → ℝ),
     F ≠ 0 ∧ F.natDegree ≤ 4*n ∧ b ≤ t/100 ∧
     M ≤ Fintype.card K ^ b * (2 ^ (primeDivisors K F).card)^3 ∧
-    x = ∑ i, f i ∧ ∀ i, PrimitivePiece K n d t b (f i)
+    x = ∑ i, f i ∧ ∀ i, LocalSignPiece K n d t b (f i)
 
 theorem primitive_box_width (p n d t w m : ℕ) (hp : 3 ≤ p)
     (hd : 200 ≤ d) (hn : n < 200*d) (ht : t = fiberDim p (d-d/100))
@@ -250,6 +258,139 @@ theorem primitive_box_bound (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K
 end
 end TwinGoldFqt
 
+/-! Distinct surviving affine signs give a primitive piece by CRT. -/
+namespace TwinGoldFqt
+noncomputable section
+open ChowlaAndTwinPrimeOverFqT Polynomial
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+
+theorem prime_shift_CRT (S : Finset K[X]) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P)
+    (r : K[X] → K[X]) : ∃ a : K[X], ∀ P ∈ S, P ∣ a-r P := by
+  let v := fun P : S => AdjoinRoot.mk (P : K[X]) (r P)
+  obtain ⟨y,hy⟩ := (completeCRT K S hS).surjective v
+  obtain ⟨a,rfl⟩ := AdjoinRoot.mk_surjective y
+  refine ⟨a, fun P hP => ?_⟩
+  rw [← residue_eq_zero_iff K,map_sub,sub_eq_zero]
+  exact congrFun hy ⟨P,hP⟩
+
+theorem jacobi_modulus_product (S : Finset K[X]) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P)
+    (f : K[X]) :
+    ChowlaAndTwinPrimeOverFqT.jacobiSymbol (completeModulus K S) f =
+      ∏ P ∈ S, ChowlaAndTwinPrimeOverFqT.jacobiSymbol P f := by
+  induction S using Finset.induction_on with
+  | empty => simp [completeModulus]
+  | @insert P S hP ih =>
+    have hs : ∀ Q ∈ S, Q.Monic ∧ Irreducible Q :=
+      fun Q hQ => hS Q (Finset.mem_insert_of_mem hQ)
+    unfold completeModulus at *
+    rw [Finset.prod_insert hP,Finset.prod_insert hP,
+      jacobiSymbol_mul_left (hS P (Finset.mem_insert_self _ _)).1
+        (show (∏ Q ∈ S, Q).Monic from completeModulus_monic K S hs),ih hs]
+
+theorem jacobi_modulus_nonprincipal (hodd : ringChar K ≠ 2)
+    (S : Finset K[X]) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P) (hne : S.Nonempty) :
+    quotientJacobi (completeModulus_monic K S hS) ≠ 1 := by
+  obtain ⟨P,hP⟩ := hne
+  obtain ⟨g,hg⟩ := jacobiSymbol_exists_neg_one_of_irreducible hodd (hS P hP).1 (hS P hP).2
+  obtain ⟨a,ha⟩ := prime_shift_CRT K S hS (fun Q => if Q=P then g else 1)
+  have hv : ChowlaAndTwinPrimeOverFqT.jacobiSymbol (completeModulus K S) a = -1 := by
+    rw [jacobi_modulus_product K S hS,Finset.prod_eq_single_of_mem P hP]
+    · simpa [hg] using jacobiSymbol_eq_of_dvd_sub (hS P hP).1 (ha P hP)
+    · intro Q hQ hne
+      simpa [hne] using jacobiSymbol_eq_of_dvd_sub (hS Q hQ).1 (ha Q hQ)
+  let x := Ideal.Quotient.mk (Ideal.span {completeModulus K S}) a
+  have he : quotientJacobi (completeModulus_monic K S hS) x = -1 := hv
+  have hu : IsUnit x := by
+    by_contra hn
+    have hz := (quotientJacobi_eq_zero_iff (completeModulus_monic K S hS) x).mpr hn
+    omega
+  intro h
+  rw [h,MulChar.one_apply hu] at he
+  norm_num at he
+
+theorem signed_affine_CRT (p : ℕ) [CharP K p] (hp : p.Prime) (ho : p ≠ 2)
+    (S : Finset K[X]) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P)
+    (u v : K[X] → K[X]) (hu : ∀ P ∈ S, IsCoprime (u P) P) :
+    ∃ (a : K[X]) (z : ℤ), z^2 = 1 ∧ ∀ J : K[X],
+      (∏ P ∈ S, normLocalCharacter K P (v P + u P*J)) =
+        z * quotientJacobi (completeModulus_monic K S hS)
+          (Ideal.Quotient.mk (Ideal.span {completeModulus K S}) (a+J)) := by
+  have hex : ∀ P ∈ S, ∃ r : K[X], P ∣ v P - u P*r := by
+    intro P hP
+    obtain ⟨x,y,h⟩ := hu P hP
+    refine ⟨x*v P,y*v P,?_⟩
+    linear_combination -v P*h
+  choose! r hr using hex
+  obtain ⟨a,ha⟩ := prime_shift_CRT K S hS r
+  refine ⟨a, ∏ P ∈ S, ChowlaAndTwinPrimeOverFqT.jacobiSymbol P (u P), ?_, ?_⟩
+  · rw [← Finset.prod_pow]
+    exact Finset.prod_eq_one fun P hP => jacobiSymbol_sq_eq_one (hu P hP).symm
+  intro J
+  rw [quotientJacobi_mk,jacobi_modulus_product K S hS,← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro P hP
+  obtain ⟨hm,hi⟩ := hS P hP
+  rw [normLocalCharacter_eq K P _ hm hi p hp ho,residueNorm,
+    AdjoinRoot.norm_mk_eq_resultant hm,← jacobiSymbol_mul hm]
+  apply jacobiSymbol_eq_of_dvd_sub hm
+  convert dvd_sub (hr P hP) (dvd_mul_of_dvd_right (ha P hP) (u P)) using 1
+  ring
+
+#print axioms prime_shift_CRT
+#print axioms jacobi_modulus_product
+#print axioms jacobi_modulus_nonprincipal
+#print axioms signed_affine_CRT
+end
+end TwinGoldFqt
+
+namespace TwinGoldFqt
+noncomputable section
+open ChowlaAndTwinPrimeOverFqT Polynomial
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+
+theorem character_sum_residues (E : K[X]) (χ : MulChar (K[X] ⧸ Ideal.span {E}) ℤ)
+    (a : K[X]) (w : ℕ) :
+    quadraticShortCharacterSum K E χ a w =
+      ∑ J ∈ residues K w, χ (Ideal.Quotient.mk (Ideal.span {E}) (a+J)) := by
+  let _ : Fintype (degreeLT K w) := Fintype.ofEquiv _ (degreeLTEquiv K w).symm.toEquiv
+  rw [quadraticShortCharacterSum,tsum_fintype]
+  refine Finset.sum_bij (fun J _ => J.val) ?_ ?_ ?_ (fun _ _ => rfl)
+  · exact fun J _ => (residue_degree_iff K w J).mpr (mem_degreeLT.mp J.property)
+  · exact fun _ _ _ _ h => Subtype.ext h
+  · intro J hJ
+    exact ⟨⟨J,mem_degreeLT.mpr ((residue_degree_iff K w J).mp hJ)⟩,Finset.mem_univ _,rfl⟩
+
+/-- One translated local quadratic sign at each remaining prime.
+The domain is the companion's own residue box, with any scalar of norm at most one. -/
+theorem primitive_piece_of_local_signs (p : ℕ) [CharP K p] (hp : p.Prime) (ho : p ≠ 2)
+    (n d t b w : ℕ) (hw : w ≤ t-b) (hw' : t-b ≤ w+t/100)
+    (S : Finset K[X]) (hS : ∀ P ∈ S, P.Monic ∧ Irreducible P) (hne : S.Nonempty)
+    (hdeg : (completeModulus K S).natDegree ≤ 2*n+2*(d/100))
+    (u v : K[X] → K[X]) (hu : ∀ P ∈ S, IsCoprime (u P) P) (c : ℝ) (hc : |c| ≤ 1) :
+    PrimitivePiece K n d t b
+      (c * (↑(∑ J ∈ residues K w, ∏ P ∈ S, normLocalCharacter K P (v P + u P*J)) : ℝ)) := by
+  obtain ⟨a,z,hz,h⟩ := signed_affine_CRT K p hp ho S hS u v hu
+  have hm := completeModulus_monic K S hS
+  have hs : Squarefree (completeModulus K S) := squarefree_monic_prime_product K S
+    (fun P hP => ⟨(hS P hP).1,(hS P hP).2.prime⟩)
+  have hodd : ringChar K ≠ 2 := by
+    rwa [CharP.ringChar_of_prime_eq_zero hp (CharP.cast_eq_zero K p)]
+  refine Or.inr ⟨_,hm,hs,quotientJacobi hm,quotientJacobi_isQuadratic hm,
+    jacobi_modulus_nonprincipal K hodd S hS hne,
+    quotientJacobi_squarefree_primitive hodd hm hs,hdeg,a,w,c*z,?_,hw,hw',?_⟩
+  · have hz' : (z : ℝ)^2 = 1 := by exact_mod_cast hz
+    rw [abs_mul,show |(z : ℝ)| = 1 by nlinarith [sq_abs (z : ℝ),abs_nonneg (z : ℝ)],mul_one]
+    exact hc
+  · rw [Finset.sum_congr rfl (fun J _ => h J),← Finset.mul_sum,Int.cast_mul,
+      character_sum_residues,mul_assoc]
+
+#print axioms character_sum_residues
+#print axioms primitive_piece_of_local_signs
+end
+end TwinGoldFqt
+
 namespace TwinGoldFqt
 noncomputable section
 open ChowlaAndTwinPrimeOverFqT Polynomial
@@ -287,7 +428,7 @@ theorem primitive_piece_saving (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesi
     (Nat.cast_nonneg (α := ℝ) w)
   linarith only [hwt,h₁,mul_le_mul_of_nonneg_left hn' he.le]
 
-theorem primitive_expansion_saving (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p)
+theorem primitive_expansion_saving (p : ℕ) [CharP K p] (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p)
     {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A) :
     ∃ e C : ℝ, 0 < e ∧ 0 ≤ C ∧ ∀ n d t : ℕ, 200 ≤ d → n < 200*d →
       t = fiberDim p (d-d/100) → ∀ x, PrimitiveExpansion K n d t x →
@@ -313,9 +454,15 @@ theorem primitive_expansion_saving (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypot
     hfac (2*n) F hF (by omega)
   have hc := hcard.trans (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity) hfac' 3) (pow_nonneg hq0.le _))
+  have hpiece (i : Fin M) : PrimitivePiece K n d t b (f i) := by
+    rcases hf' i with h|⟨S,u,v,w,c,hS,hne,hm,hu,hc,hw,hw',hx⟩
+    · exact Or.inl h
+    rw [hx]
+    exact primitive_piece_of_local_signs K p hf.1 (by omega) n d t b w hw hw'
+      S hS hne hm u v hu c hc
   have hbnd := sum_bound_card Finset.univ f _
     (fun i _ => primitive_piece_saving K p hp hf hA H e he (min_le_left _ _) (min_le_right _ _)
-      n d t b hd hn ht hb _ (hf' i))
+      n d t b hd hn ht hb _ (hpiece i))
   rw [Finset.card_univ,Fintype.card_fin] at hbnd
   apply hbnd.trans
   apply (mul_le_mul_of_nonneg_right hc (mul_nonneg hA0 (qpow_nonneg _ _ hq0.le))).trans
