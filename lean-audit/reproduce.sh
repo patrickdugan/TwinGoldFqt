@@ -12,6 +12,7 @@ node lean-audit/pellet_extension_check.js
 node lean-audit/fiber_pointwise_check.js
 node lean-audit/fiber_specialization_check.js
 node lean-audit/goldbach_long_check.js
+python3 lean-audit/gate_check.py
 
 mapfile -t modules < <(sed -n 's/^import TwinGoldFqt\.//p' TwinGoldFqt.lean)
 python3 lean-audit/check_coverage.py "${modules[@]}"

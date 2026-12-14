@@ -130,7 +130,6 @@ theorem slice_small (P a : Polynomial K) (hm : P.Monic) (t : ℕ) (ht : t ≤ P.
     _ = (S.card : ℝ) := by simp
     _ ≤ 1 := by exact_mod_cast hs
 
-
 /-- Uniformity under affine substitutions is needed because the restriction
 to a removed residue class replaces Z by a + P Y. The second mean can be
 taken over any sufficiently long residue box. -/
@@ -277,7 +276,6 @@ theorem affine_delete (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison
   exact affine_delete_class K M F H A B P a hm hi.natDegree_pos
     (residue_remainder_mem K P f hm) t b ht hb
 
-
 /-- F is recovered from G by restoring deletions. The extra multiplier W
 lets us apply this implication one factor at a time inside a product. -/
 def Restores (m : ℕ) (F : Polynomial K → ℝ) (r : ℕ) (G : Polynomial K → ℝ) : Prop :=
@@ -405,8 +403,6 @@ theorem restores_local (a b : AdjoinRoot P) (e f : ℕ) (T : Polynomial K) (hT :
 
 end Local
 
-
-
 /-- A pointwise bound and a genuine period of degree at most m.
 The period need not be minimal or squarefree. -/
 def BoundedPeriod (m : ℕ) (F : Polynomial K → ℝ) : Prop :=
@@ -426,6 +422,7 @@ theorem period_mul (m n : ℕ) (F G : Polynomial K → ℝ)
     rw [abs_mul]
     exact (mul_le_mul (hf z) (hg z) (abs_nonneg _) zero_le_one).trans (by norm_num)
   · intro u v h
+    change F u * G u = F v * G v
     rw [hu u v (dvd_trans (dvd_mul_right D E) h),hv u v (dvd_trans (dvd_mul_left E D) h)]
 
 theorem period_prod {ι : Type*} (S : Finset ι) (R : ι → ℕ × (Polynomial K → ℝ))
@@ -486,8 +483,9 @@ theorem period_rootPower (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)
   by_cases hz : e = 0
   · subst e
     simpa [rootPower] using period_one K
-  refine ⟨?_,P,Fact.out,by simpa only [one_mul] using
-    Nat.mul_le_mul_right P.natDegree (show 1 ≤ e by omega),?_⟩
+  have hd : P.natDegree ≤ e * P.natDegree := by
+    simpa only [one_mul] using Nat.mul_le_mul_right P.natDegree (show 1 ≤ e by omega)
+  refine ⟨?_,P,Fact.out,hd,?_⟩
   · intro z
     unfold rootPower
     rw [← Int.cast_abs]
@@ -507,7 +505,6 @@ theorem period_oddPair (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
   · exact period_rootPower K P a _
   · simp only [add_mul]
     exact period_mul K _ _ _ _ (period_rootPower K P a _) (period_rootPower K P b _)
-
 
 variable [DecidableEq K]
 
@@ -572,8 +569,6 @@ theorem long_complete_box (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   simp_rw [long_character_weight_CRT K p n j l hp T B Q r]
   exact residue_quotient_average K m (completeModulus_monic K S hs) b hb F
 
-
-
 theorem period_oddFiberAt (P Q B u v W D E : Polynomial K) (p : ℕ) [CharP K p] (hp : p.Prime) :
     let R := oddFiberAt K P Q B u v W D E p hp
     BoundedPeriod K R.1 R.2 := by
@@ -623,7 +618,6 @@ theorem long_difference_of_odd_part (p n j l : ℕ) [CharP K p] (hp : p.Prime)
   simp only [one_mul,zero_add] at he
   rw [← long_complete_box K p n j l hp T B Q r b (le_max_left d M)]
   exact he
-
 
 /-- Unconditional (6) with arbitrary gates and even exponents whenever
 the odd roots after merging have total geometric degree at most two. -/

@@ -1,0 +1,118 @@
+"""Finite regression for GateDeletion using direct polynomial arithmetic.
+
+The fields here are intentionally small. No geometric estimate is assumed.
+"""
+from collections import Counter
+from fractions import Fraction
+from itertools import product
+from math import comb, isqrt
+
+from crt_check import add, divrem, factor, monics, mul, sub, trim
+
+
+def box(t, p):
+    for coefficients in product(range(p), repeat=t):
+        yield trim(coefficients, p)
+
+
+def check_slices(p, P):
+    """Compare the complete list on the deleted class to its parametrization."""
+    e = len(P) - 1
+    field = list(box(e, p))
+    counts = Counter()
+    for t in range(5):
+        zs = list(box(t, p))
+        fibers = {a: set() for a in field}
+        for z in zs:
+            fibers[divrem(z, P, p)[1]].add(z)
+        for a, actual in fibers.items():
+            if t < e:
+                assert len(actual) <= 1
+            else:
+                assert actual == {add(a, mul(P, y, p), p) for y in box(t-e, p)}
+            counts['slices'] += 1
+    # Include constant, nonunit, and nonconstant invertible multipliers.
+    for A, B in product([(), (1,), (1, 1)], [(), P, (1,), (0, 1)]):
+        images = {z: divrem(add(A, mul(B, z, p), p), P, p)[1] for z in field}
+        if not divrem(B, P, p)[1]:
+            assert len(set(images.values())) == 1
+        else:
+            assert set(images.values()) == set(field)
+        counts['affine maps'] += 1
+    squares = {divrem(mul(z, z, p), P, p)[1] for z in field if z}
+
+    def chi(x, a):
+        y = sub(x, a, p)
+        return 0 if not y else 1 if y in squares else -1
+
+    # The gate is at the first root as in fiberLocalAt.
+    for a, b, i, j, gate in product(field[:3], field, range(5), range(5), (False, True)):
+        exponents = Counter({a: i})
+        exponents[b] += j
+        odd = {z for z, k in exponents.items() if k % 2}
+        deleted = {z for z, k in exponents.items() if k and not k % 2}
+        if gate:
+            deleted.add(a)
+        assert len(odd) + len(deleted) <= (i > 0) + (j > 0) + gate
+        for x in field:
+            raw = 0 if gate and x == a else chi(x, a)**i * chi(x, b)**j
+            reduced = int(x not in deleted)
+            for z in odd:
+                reduced *= chi(x, z)
+            assert raw == reduced
+            counts['local values'] += 1
+    return counts
+
+
+def check_mean(p, t, data):
+    """Direct evaluation in residue fields of possibly different degrees."""
+    tables = []
+    complete = Fraction(1)
+    m = r = 0
+    for P, a, b, i, j, gate in data:
+        e = len(P)-1
+        field = list(box(e, p))
+        assert factor(P, p)[1] == ((P, 1),)
+        assert a in field and b in field
+        squares = {divrem(mul(z, z, p), P, p)[1] for z in field if z}
+        values = {(): 0}
+        values.update({z: 1 if z in squares else -1 for z in field if z})
+        w = {x: 0 if gate and x == a else
+             values[sub(x, a, p)]**i * values[sub(x, b, p)]**j for x in field}
+        tables.append((P, w))
+        complete *= Fraction(sum(w.values()), p**e)
+        m += e*((i > 0)+(j > 0)+gate)
+        r += e*((i+j) % 2 if a == b else i % 2 + j % 2)
+    assert r <= 2 and t < sum(len(P)-1 for P, _ in tables)
+    restricted = 0
+    for z in box(t, p):
+        v = 1
+        for P, w in tables:
+            v *= w[divrem(z, P, p)[1]]
+        restricted += v
+    error = abs(Fraction(restricted, p**t) - complete)
+    # Ceiling in the denominator makes this a stronger rational check.
+    bound = 2*sum(Fraction(comb(m, i), (isqrt(p)+1)**i) for i in range(t-1, m+1))
+    assert error <= bound
+    print(f'p={p} t={t} odd_degree={r} budget={m} error={error} bound>={bound}')
+
+
+if __name__ == '__main__':
+    total = Counter()
+    for p in (3, 5):
+        for degree in (1, 2):
+            for P in monics(degree, p):
+                if factor(P, p)[1] == ((P, 1),):
+                    total.update(check_slices(p, P))
+    print(dict(total))
+    Q = (1, 0, 1)
+    X = (0, 1)
+    Y = (1, 1)
+    check_mean(3, 2, [(Q, (), X, 1, 2, True), (X, (), (), 3, 1, False)])
+    check_mean(3, 3, [(Q, X, X, 1, 1, False), (X, (), (1,), 1, 1, True),
+                      (Y, (1,), (), 0, 0, True)])
+    check_mean(19, 3, [(Q, (), (), 0, 0, True), (X, (), (1,), 1, 0, False),
+                      (Y, (), (1,), 1, 0, False)])
+    check_mean(19, 3, [(Q, X, X, 0, 2, False), (X, (), (), 0, 0, True),
+                      (Y, (), (), 4, 0, False)])
+    print('PASS')
