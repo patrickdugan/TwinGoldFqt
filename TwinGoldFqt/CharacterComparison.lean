@@ -39,7 +39,7 @@ theorem residue_quotient_average (m : Polynomial K) (hm : m.Monic)
       change F (L z + L f) = F (L (z+a))
       rw [he,map_add]
   have hx (z : Polynomial K) : (∑ x : AdjoinRoot m, F (L z + x)) = ∑ x, F x :=
-    (Equiv.addLeft (L z)).sum_comp F
+    Equiv.sum_comp (Equiv.addLeft (L z)) F
   have hc : (S.card : ℝ) = fieldSize K ^ t := by
     simp only [S,residues_card,Nat.cast_pow,fieldSize]
   have hq : 0 < fieldSize K := lt_trans zero_lt_one (fieldSize_gt_one K)
@@ -147,13 +147,14 @@ theorem comparison_arrays (M t : ℕ) (x A B : ℝ) (hx : 0 ≤ x)
         constructor
         · rw [abs_div,abs_of_pos (by positivity : 0 < 2*L)]
           exact (div_le_iff₀ (by positivity : 0 < 2*L)).mpr (by linarith)
-        · field_simp
+        · field_simp <;> ring
     let f := fun (s : ℝ) (i : ℕ) => single c i + s*w i
     have hf (s : ℝ) (hs : |s| ≤ 1) (i : ℕ) :
         |f s i| ≤ (M.choose i : ℝ)*x^i := by
       by_cases hi : i = 0
       · subst i
-        simpa [f,single,w,show ¬ t-1 ≤ 0 by omega] using hc
+        have hzero : w 0 = 0 := if_neg (by omega)
+        simpa [f,single,hzero] using hc
       · simp only [f,single,if_neg hi,zero_add,abs_mul]
         unfold w
         split_ifs
@@ -167,7 +168,7 @@ theorem comparison_arrays (M t : ℕ) (x A B : ℝ) (hx : 0 ≤ x)
     refine ⟨f k,f (-k),?_,fun i _ => hf k hk.1 i,
       fun i _ => hf (-k) (by simpa using hk.1) i,?_,?_⟩
     · intro i _ hi
-      simp [f,w,not_le.mpr hi]
+      simp only [f,w,if_neg (not_le.mpr hi),mul_zero]
     · rw [hsum,hk.2]
       dsimp [c]
       ring
