@@ -7,3 +7,64 @@ This branch proposes ten further audited declarations. The actual long degree in
 RegularFiberCharacterGeometry specifies the outstanding geometric packet for these two concrete averages, before multiplying by the arithmetic scalar. Its weight and low-degree agreement conditions are explicit. The adapter constructs the older RegularFiberTrace from this packet by multiplying each degree component by the fixed scalar, and the final adapter uses the proposed Pellet theorem. This is a sufficient geometric hypothesis; no claim that the source paper supplies it has yet been audited. In particular, the new packet conditions remain assumptions, and the Proposition 1 geometry and slope-minus-one Goldbach transport remain separate.
 
 New scripts await CI. No additional verified declarations counted yet. Independent arithmetic replay remains in the workflow, including the 82,884 regular pointwise checks, 216 zero-Wronskian checks, and 7,338 fiber comparisons. No local Lean/Lake or standalone Git bundle available. Keep the original manuscript unchanged, upstream PR draft, author notification withheld.
+
+
+## Independent actual-index and CRT regression
+
+Executed the exact checker in the JS isolate. It uses the manuscript's long cutoff floor(101*n/200), n=2,3,4, all l and eligible j, both divisor branches, six shift candidates (including repeated and nonmonic shifts where admissible), and deterministic samples of at most three eligible B,Q pairs and derivative fibers per block. The unique bounded intercept is solved by direct enumeration. Every selected derivative fiber is compared against its entire direct enumeration. Complete quotients are exhaustively checked when their cardinality is at most 625. The CRT tuple map is checked for injectivity and exact cardinality; complete and product means are compared using integer numerators with the same denominator. The checker shares polynomial arithmetic with the independent pointwise suite; its direct factorization weights and tuple enumeration test the specialization and do not establish geometric claims.
+
+```json
+{
+  "result": [
+    {
+      "p": 3,
+      "blocks": 230,
+      "lower": 138,
+      "upper": 92,
+      "fibers": 586,
+      "regular": 538,
+      "zero": 48,
+      "points": 1830,
+      "complete": 502,
+      "completePoints": 28026,
+      "emptyModulus": 6,
+      "nonmonicShifts": 69,
+      "repeatedShifts": 34,
+      "zeroScalar": 29
+    },
+    {
+      "p": 5,
+      "blocks": 296,
+      "lower": 172,
+      "upper": 124,
+      "fibers": 756,
+      "regular": 756,
+      "zero": 0,
+      "points": 3780,
+      "complete": 448,
+      "completePoints": 117800,
+      "emptyModulus": 0,
+      "nonmonicShifts": 97,
+      "repeatedShifts": 46,
+      "zeroScalar": 36
+    }
+  ],
+  "totals": {
+    "blocks": 526,
+    "lower": 310,
+    "upper": 216,
+    "fibers": 1342,
+    "regular": 1294,
+    "zero": 48,
+    "points": 5610,
+    "complete": 950,
+    "completePoints": 145826,
+    "emptyModulus": 6,
+    "nonmonicShifts": 166,
+    "repeatedShifts": 80,
+    "zeroScalar": 65
+  }
+}
+```
+
+Replay: `node lean-audit/fiber_specialization_check.js`. All assertions passed in this finite replay. Counts are evaluations across sampled blocks, not unique polynomials. CI on the new commit is required.
