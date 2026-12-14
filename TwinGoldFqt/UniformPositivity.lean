@@ -47,7 +47,8 @@ theorem uniform_count_positive (hq : 3 ≤ fieldSize K) (c A : ℝ) (hc : 0 < c)
     apply (div_lt_iff₀ hpos).mp
     exact hN.trans_le (by exact_mod_cast (by omega : N ≤ n))
   have hb : (n : ℝ) * rate K c n ≤ B * fieldSize K ^ n := by
-    simpa only [rate,pow_one,sub_zero,one_mul,Real.rpow_natCast] using hB n
+    rw [← Real.rpow_natCast]
+    simpa only [rate,pow_one,sub_zero,one_mul] using hB n
   have hlt : A * rate K c n < mainTerm K n h := by
     apply lt_of_mul_lt_mul_left _ hn'.le
     calc
