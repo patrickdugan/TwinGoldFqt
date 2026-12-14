@@ -128,7 +128,7 @@ theorem goldbach_unweight_pair_count (c : ℝ)
       field_simp <;> ring
     _ = |(n : ℝ) ^ 2 * goldbachCount K n h - mainTerm K n (goldbachTarget K n h)| / (n : ℝ) ^ 2 := by
       rw [abs_div, abs_of_pos hn2]
-    _ ≤ _ := div_le_div_of_nonneg_right (hc n h hh) hn2.le
+    _ ≤ _ := div_le_div_of_nonneg_right (hc n h hn hh) hn2.le
 
 
 theorem goldbach_asymptotic_from_short_and_long (delta d : ℝ)
@@ -170,10 +170,16 @@ theorem goldbach_asymptotic_from_short_and_long (delta d : ℝ)
     (shortMain K n (goldbachTarget K n h)-mainTerm K n (goldbachTarget K n h)))))| ≤
     A*rate K c n at hb
   change |(n : ℝ)^2*goldbachCount K n h-mainTerm K n (goldbachTarget K n h)| ≤ A*rate K c n
-  convert hb using 1
-  congr 1
-  rw [goldbach_coprime_split K n h]
-  ring
+  have heq : (n : ℝ)^2*goldbachCount K n h-mainTerm K n (goldbachTarget K n h) =
+    (n : ℝ)^2*goldbachCount K n h-goldbachCorrelation K n h+
+    ((goldbachCorrelation K n h-goldbachCoprimeCorrelation K n h)+
+    ((goldbachShortPart K n h-shortMain K n (goldbachTarget K n h))+
+    (goldbachLongPart K n h+
+    (shortMain K n (goldbachTarget K n h)-mainTerm K n (goldbachTarget K n h))))) := by
+    rw [goldbach_coprime_split K n h]
+    ring
+  rw [heq]
+  exact hb
 
 #print axioms goldbach_coprime_split
 #print axioms goldbach_uniform_weaken
