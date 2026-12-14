@@ -52,6 +52,27 @@ theorem tail_block (M e t : ℕ) (x : ℝ) (hx : 0 ≤ x) (he : 0 < e) :
 
 variable (K : Type*) [Field K] [Fintype K]
 
+def lowMean (t : ℕ) (F : Polynomial K → ℝ) : ℝ :=
+  (∑ z ∈ residues K t, F z) / fieldSize K ^ t
+
+theorem lowMean_abs (t : ℕ) (F : Polynomial K → ℝ) (h : ∀ z, |F z| ≤ 1) :
+    |lowMean K t F| ≤ 1 := by
+  have hq : 0 < fieldSize K := lt_trans zero_lt_one (fieldSize_gt_one K)
+  rw [lowMean,abs_div,abs_of_pos (pow_pos hq _)]
+  apply (div_le_iff₀ (pow_pos hq _)).mpr
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  calc
+    _ ≤ ∑ _z ∈ residues K t, (1 : ℝ) := Finset.sum_le_sum fun z _ => h z
+    _ = _ := by simp [residues_card,fieldSize]
+
+theorem residue_degree_iff (t : ℕ) (z : Polynomial K) :
+    z ∈ residues K t ↔ z.degree < (t : WithBot ℕ) :=
+  (mem_residues_iff K t z).trans (Polynomial.degree_lt_iff_coeff_zero z t).symm
+
+theorem residue_inclusion (s t : ℕ) (z : Polynomial K) (h : s ≤ t) (hz : z ∈ residues K s) :
+    z ∈ residues K t :=
+  (mem_residues_iff K t z).mpr fun i hi => (mem_residues_iff K s z).mp hz i (h.trans hi)
+
 /-! Auxiliary prime separation for an averaged approach. This changes the
 derivative partition itself. It makes no assertion about a single old fiber. -/
 
@@ -140,27 +161,6 @@ theorem derivative_divisor_count (p d s : ℕ) [CharP K p] (hp : p.Prime)
   have h := Finset.card_le_card_of_injOn f hmem hinj
   rw [Finset.card_product,residues_card,monics_card] at h
   exact h
-
-def lowMean (t : ℕ) (F : Polynomial K → ℝ) : ℝ :=
-  (∑ z ∈ residues K t, F z) / fieldSize K ^ t
-
-theorem lowMean_abs (t : ℕ) (F : Polynomial K → ℝ) (h : ∀ z, |F z| ≤ 1) :
-    |lowMean K t F| ≤ 1 := by
-  have hq : 0 < fieldSize K := lt_trans zero_lt_one (fieldSize_gt_one K)
-  rw [lowMean,abs_div,abs_of_pos (pow_pos hq _)]
-  apply (div_le_iff₀ (pow_pos hq _)).mpr
-  apply (Finset.abs_sum_le_sum_abs _ _).trans
-  calc
-    _ ≤ ∑ _z ∈ residues K t, (1 : ℝ) := Finset.sum_le_sum fun z _ => h z
-    _ = _ := by simp [residues_card,fieldSize]
-
-theorem residue_degree_iff (t : ℕ) (z : Polynomial K) :
-    z ∈ residues K t ↔ z.degree < (t : WithBot ℕ) :=
-  (mem_residues_iff K t z).trans (Polynomial.degree_lt_iff_coeff_zero z t).symm
-
-theorem residue_inclusion (s t : ℕ) (z : Polynomial K) (h : s ≤ t) (hz : z ∈ residues K s) :
-    z ∈ residues K t :=
-  (mem_residues_iff K t z).mpr fun i hi => (mem_residues_iff K s z).mp hz i (h.trans hi)
 
 theorem residue_mul_iff (P z : Polynomial K) (hm : P.Monic) (s : ℕ) :
     P*z ∈ residues K (P.natDegree+s) ↔ z ∈ residues K s := by

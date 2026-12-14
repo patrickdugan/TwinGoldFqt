@@ -1,0 +1,73 @@
+# An averaged route using only the primitive interval estimate
+
+This is a paper argument for the long sums, with a partial Lean implementation. It changes the derivative partition and therefore does **not** prove the comparison for every original fiber. The goal here is a power saving uniform in all eligible parameters. Its deep input is the primitive quadratic short-interval estimate below. The last section records the source matches and the open formalization steps.
+
+## 1. Separate the two families before taking derivatives
+
+Fix the data of (5) on page 5. Write k=deg Q, d=j−k>n/200, deg B=n−j. In the reflected case B in this note denotes the signed coefficient −B₀ with B₀ monic. Thus
+```
+C = u + QW,    Z = v + BW,    Qv − Bu = T,    deg u < k,
+```
+with u=0 allowed, T nonzero of degree at most n and Q,B,T pairwise coprime. The two polynomials are monic of degrees j and n−k for monic W of degree d. We need a bound for the sum over W of μ(C) times the indicator (C,T)=1, with the additional factor μ(Z) in the paired case. The other branch has the constant factor μ(Q), of modulus at most one.
+
+Take ρ=⌊d/100⌋ and a monic irreducible R of degree ρ coprime to QBT. We work for d sufficiently large depending only on q. Such an R exists since the total degree of irreducibles of degree ρ is q^ρ+O_q(ρ q^(ρ/2)), whereas deg(QBT)≤2n<400d. This count also follows by subtracting proper powers in the total von Mangoldt identity. Bounded d implies bounded n and can be absorbed uniformly into the final constant.
+
+Write W=a+RY with deg a<ρ and Y monic of degree D=d−ρ. At most two a make either u+Qa or v+Ba zero modulo R. Their normalized contribution is at most 2q^(−ρ). For each other a let
+```
+A₁ = QR,    c₁ = u + Qa,    A₂ = BR,    c₂ = v + Ba.
+```
+Then (Aᵢ,cᵢ)=1. This follows modulo R by the exclusion and modulo Q and B from the relation for T. Also (A₁,T)=1. In the reflected case the second multiplier has leading coefficient −1, but the polynomial Z is still monic. For r=Y′ put Nᵢ=Aᵢ²r+Aᵢcᵢ′−Aᵢ′cᵢ. A vanishing Nᵢ for a factor actually used kills its Möbius weight by coprimality, positive degree and perfectness. Omit the second numerator and every overlap condition in the single case.
+
+The key identity for the paired case is
+```
+A₁² N₂ − A₂² N₁ = R² ((QBR)T′ − (QBR)′T) = E.
+```
+E is independent of r and a, has degree O(n), and is nonzero. Indeed the parenthesis modulo R is −QB R′T, nonzero by separability and the choice of R. This handles even a p-th power T/(QB), for which working directly with the old derivatives can leave identical numerators. The construction uses no leading coefficient or strict smaller-degree assumption on T.
+
+## 2. Two exceptional sets
+
+Put t=⌈D/p⌉ and s=⌊t/100⌋. For large D we have s≥1 and 1+sp<D. Each attained derivative has q^t monic preimages by the derivative kernel calculation.
+
+First consider primes outside A₁A₂ dividing both N₁ and N₂. Let L be their squarefree product. It divides E. For fixed L with deg L≥s the fraction of Y satisfying L∣N₁ is at most q^(−s). Indeed, for all such Y and deg z<s the map
+```
+(Y,z) ↦ Y + X z^p
+```
+is injective into the monic polynomials of degree D. Equality of two outputs gives L∣A₁²(zᵖ−wᵖ) after differentiation. Since (L,A₁)=1 and L is squarefree, L∣z−w. Hence z=w and then Y is determined. There are q^o(n) possible L, uniformly in E. For clarity, for any fixed cutoff h the number of distinct primes of degree at most h is bounded in terms of q,h and there are O(n/h) larger factors. Let h grow after taking the upper limit in n. This proves the asserted subexponential bound for squarefree divisors, also for all other polynomials of degree O(n) below. Thus deg L≥s costs at most q^(−s+o(n)).
+
+Second let ν be the total degree of the odd prime factors of N₁ outside A₁T, counting each once. The number of derivatives with ν≤s is at most
+```
+(s+1) C_q q^(D/2 + n/4800 + s)
+```
+by `canonicalDegreeLabel_uniform` with coefficient A₁, offset c₁ and H=A₁T. Indeed deg c₁≤deg A₁, deg A₁≤n and deg H≤2n. The fraction of Y in these bins is at most this expression times q^(t−D). Its exponent apart from the polynomial factor is at most
+```
+−D/2 + n/4800 + 1.01(D/3 + 1) ≤ −0.1 d + O(1)
+```
+since p≥3, D≥0.99d and n<200d. These bounds are uniform in a and R.
+
+## 3. The remaining fibers have a primitive sign
+
+Fix a remaining derivative and write Y=Y₀+U^p with deg U<t. Apply the shifted Pellet identities of pages 5–6 to the new coefficients. For reflection use the monic multiplier B₀R and parameters −Y₀ and −U, absorbing the sign in a scalar of modulus at most one. At each prime the local factors are quadratic characters with a translated root, raised to the numerator multiplicity when the multiplier is invertible, together with a possible excluded residue from the target. A positive even power deletes a residue. A prime dividing its multiplier contributes no translated sign from that form.
+
+Fix U modulo L in all possible ways, writing U=b+LV, with b reduced and deg V<t−deg L. This costs no factor in the normalized estimate since the classes have equal size. The local weights at primes of L are now constants. At every other prime at most one form contributes a positive exponent. There is at least one odd sign left, since ν>s>deg L. In the single case L=1. No separation at infinity or general-position hypothesis on the original roots is needed.
+
+Away from L, expand the remaining exclusions by inclusion-exclusion. These are even-power zeros and target gates. There are q^o(n) terms by the same factor count applied to N₁N₂T (or N₁T). Each consistent term fixes at most one value per selected prime, hence fixes V modulo a squarefree G coprime to L. Inconsistent choices give zero. For deg G≥s its relative mass is at most q^(−s), by polynomial division or uniqueness if deg G exceeds the available dimension. For deg G<s write V=c+GJ with c reduced, leaving
+```
+w = t − deg L − deg G ≥ 0.98 t.
+```
+The odd signs outside L that supply ν occur at primes outside T. A simultaneous positive exponent of the other form there would put that prime in L. Thus none of those surviving signs is removed by any selected exclusion. After evaluating the constants at G, the remaining signs form a nonempty product indexed by distinct primes not dividing LG. The product of these primes, C₀, is squarefree and monic. Each affine function of J has invertible slope modulo its prime. Factor the slopes out of the quadratic characters and use CRT on the shifts. Up to a scalar of modulus at most one, the product is χ(J+z) for a **single primitive quadratic character** modulo C₀. Every local component is the nontrivial residue-field quadratic character, extended by zero. Consequently the character is nonprincipal and is primitive in the precise local sense used by the external theorem.
+
+## 4. Saving and uniformity
+
+Let m=deg C₀. We have m≤deg N₁+deg N₂≤2n+2ρ, using deg Nᵢ≤deg Aᵢ+deg(cᵢ+AᵢY) directly from the Wronskian. For a single factor the same bound applies. If w≥m the complete mean is zero by CRT. Otherwise use the external primitive estimate with constant 2(√q+1). After dividing by q^w the bound is
+```
+2(√q+1) binom(m−1,w) q^(−w/2) ≤ 2(√q+1) (e m/(w √q))^w.
+```
+Here m/w≤(400.02/(0.98·0.99))p<413p, so the base is less than 413/600 under the strict manuscript threshold. The factor 2(√q+1) depends only on the fixed field. Since w≥0.98·0.99d/p and d>n/200, the gain absorbs the q^o(n) inclusion-exclusion cost. The same holds for each exceptional contribution above. This gives O_q(q^(d−c n)) for some c=c(q)>0 for the original W sum. Summing over at most q^(n−d) eligible pairs and the polynomially many weighted blocks preserves a positive saving. The choice of R may depend on the target and coefficients. The constants and all sufficiently-large cutoffs do not.
+
+## 5. Source and formalization boundary
+
+* The manuscript uses (5) and (6) on page 5 and the derivative bins on page 6. This variant bypasses (6) by bounding a different average. The original theorem of comparison for a fixed fiber remains open.
+* In `GateDeletion.lean`, `auxiliary_cross`, `auxiliary_cross_ne_zero`, `auxiliary_common_dvd`, `derivative_probe` and `derivative_divisor_count` address the algebra and injection in sections 1–2. The existing arithmetic bin estimate is `canonicalDegreeLabel_uniform` in `ConcreteLong.lean`. The new coefficient pair shares R. Do not apply an old eligible-pair theorem requiring coprime multipliers to that pair.
+* At [LeanEval-solutions 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft), `ShortInterval/Statement.lean` gives `quadraticShortCharacterSum_le`. The additive box is `ShortCharacterSums.lean:25`, the local primitivity predicate is `PrimitiveQuadraticCharacter.lean:212`, and the quantitative interface is `QuadraticPrimitiveBoundAdapter.lean:27`. The field, modulus, character, shift, dimension and normalization above are chosen to match these declarations.
+* The auxiliary splitting idea is related to `UniformRationalAffineBound.lean` and the overlap count to `DerivativeExceptionalOverlap.lean`. This argument does not invoke their conclusions. It proves separation and counts monic parameters directly, allowing the reflected slope, arbitrary offsets and the coprimality gate.
+* Still required in Lean are the uniform choice and partition by R, the exceptional unions and asymptotic losses, re-specialization of both local products after the split, the CRT and inclusion-exclusion transport to the primitive estimate, that estimate's checked proof, and the new averaged assembly. The argument is subject to independent mathematical review.

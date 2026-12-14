@@ -7,7 +7,7 @@ from fractions import Fraction
 from itertools import product
 from math import comb, isqrt
 
-from crt_check import add, divrem, factor, monics, mul, sub, trim
+from crt_check import add, derivative, divrem, factor, monics, mul, power, sub, trim
 
 
 def box(t, p):
@@ -97,7 +97,49 @@ def check_mean(p, t, data):
     print(f'p={p} t={t} odd_degree={r} budget={m} error={error} bound>={bound}')
 
 
+
+def check_overlap():
+    """Test both signed multipliers and a target with zero derivative."""
+    p, X, R = 3, (0, 1), (1, 1)
+
+    def offset(A, u):
+        return sub(mul(A, derivative(u, p), p), mul(derivative(A, p), u, p), p)
+
+    def numerator(A, u, y):
+        return offset(A, add(u, mul(A, y, p), p))
+
+    cross = 0
+    for Q, B, u, v in [((1,), (1,), (), (1,)), ((1,), (2,), (), (1, 0, 0, 2)),
+                        (X, (1,), (1,), (0, 1, 1)), (X, (2,), (1,), (1, 0, 2))]:
+        T = sub(mul(Q, v, p), mul(B, u, p), p)
+        if not divrem(T, R, p)[1]:
+            continue
+        A, D = mul(Q, R, p), mul(B, R, p)
+        E = mul(power(R, 2, p), offset(mul(A, B, p), T), p)
+        assert E
+        for a, y in product(box(1, p), monics(4, p)):
+            first = numerator(A, add(u, mul(Q, a, p), p), y)
+            second = numerator(D, add(v, mul(B, a, p), p), y)
+            assert E == sub(mul(power(A, 2, p), second, p), mul(power(D, 2, p), first, p), p)
+            cross += 1
+    images = 0
+    for L, d, s in [(X, 5, 1), ((1, 0, 1), 8, 2), ((0, 2, 1), 8, 2)]:
+        seen = set()
+        for y in monics(d, p):
+            if divrem(numerator(R, (1,), y), L, p)[1]:
+                continue
+            for z in box(s, p):
+                out = add(y, mul(X, power(z, p, p), p), p)
+                assert out not in seen and len(out) == d+1 and out[-1] == 1
+                assert derivative(out, p) == add(derivative(y, p), power(z, p, p), p)
+                seen.add(out)
+        assert 0 < len(seen) <= p**d
+        images += len(seen)
+    print(f'Cross identities {cross}, distinct probe images across three tests {images}')
+
+
 if __name__ == '__main__':
+    check_overlap()
     total = Counter()
     for p in (3, 5):
         for degree in (1, 2):
