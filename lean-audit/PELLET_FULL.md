@@ -158,3 +158,7 @@ The local transport module from 8a0ee634fa7f7c1e0ef7906dca874730886f0cec passed 
 ## Last finite-product parser repair
 
 Run 49181249534 failed on a single remaining unparenthesized summand in the nested derivative-root product at line 125. Its scalar tower, root-multiset transport and derivative evaluation repairs printed clean reports; the three downstream PelletDescent reports retained recovery sorryAx because of that parser error. Parenthesized the remaining summand. The main Euler/resultant integration 598ddd55ff1174786605e1f2c1e7bb75874e8be8 has now passed full CI 49180581150 with 391 standard-only reports. Local transport separately passed 343 reports (six additional declarations). The full Pellet proof still needs a green audit. No statement changed.
+
+## Off-diagonal decidability repair
+
+Runs 49182384319 and 49182423864 passed independent enumeration but failed in the same single off-diagonal product conversion. The actual finite products have identical index sets; the pinned Mathlib lemma uses LinearOrder.toDecidableEq where the target uses instDecidableEqFin. The repaired proof explicitly transports across equality of the erase finsets via extensionality, rather than relying on definitional equality. All 16 FiberPointwise declarations printed standard-only reports in 49182423864, although the combined job failed because PelletDescent remained broken. No count is added until a fresh full audit succeeds. No mathematical statement changes.
