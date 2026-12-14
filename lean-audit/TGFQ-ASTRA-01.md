@@ -1,6 +1,6 @@
 # TGFQ-ASTRA-01 • Source and dependency ledger
 
-**Status — conditional.** No unconditional proof of either asymptotic or of Proposition 1 is claimed. This is an internal source review. An independent mathematical review is still required.
+**Verification scope.** The default Mathlib project is conditional. The separate [public-module replay](#public-module-replay) builds the actual external geometric proof and checks the four direct applications. The original progression exponent and an independent mathematical review remain open. This ledger records an internal source review.
 
 The [pinned six-page manuscript](https://github.com/patrickdugan/TwinGoldFqt/blob/d79c7bdebccd50527531b6bcfb4bbc02a5ef1087/TwinGoldFqt.pdf) has SHA-256 `8e99933b5341608c118005f0a9f4b3bfb9abfd68be70320e2bec905c5ffee96c`. The project uses Lean 4.35.0 and [Mathlib 56a0058](https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679). The [compiler repair](https://github.com/patrickdugan/TwinGoldFqt/commit/2dc4526470ce8b789691614a16158d498705c8ad) passed [all 466 original reports](https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49212208151). It proves equality of the two filtered sets by membership, avoiding a rewrite through a dependent decision procedure.
 
@@ -135,7 +135,7 @@ The following matches use [the same pinned short-interval sources](https://githu
 
 ### Geometric integration
 
-The direct integration target is [BettiBridge.lean](BettiBridge.lean). It applies [exists_betti_bound](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft/ShortInterval/Betti.lean#L98) using t<m to supply 0<m and t≤m. It uses the same shift, norm polynomial, two cohomological degrees and real normalization. The direct import is **pending verification**. The full proof uses the quadratic cover, the degree-one point identification, the trace and weight bound, and `finrank_intervalCohomology_le`. Neither an import inventory nor a signature check verifies those dependencies.
+The direct integration target is [BettiBridge.lean](BettiBridge.lean). It applies [exists_betti_bound](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft/ShortInterval/Betti.lean#L98) using t<m to supply 0<m and t≤m. It uses the same shift, norm polynomial, two cohomological degrees and real normalization. The unchanged-header import hit a Linux mapping limit at `LocalModel.MonicDatum`. The public-module replay below offers a separate path through the same proof bodies. The full proof uses the quadratic cover, the degree-one point identification, the trace and weight bound, and `finrank_intervalCohomology_le`. Neither an import inventory nor a signature check verifies those dependencies.
 
 Use the [Chowla directory](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla) and the [Stacks root](https://github.com/AxiomMath/Stacks/tree/c496df0d9beea9deaeabcea8492605f9a0a2313b). From the project root after `lake build`, run the following commands for the direct proof.
 
@@ -149,7 +149,7 @@ python3 -B lean-audit/replay_betti.py PATH_TO_CHOWLA --full PATH_TO_STACKS --com
 * The second step stages the exact union of the Betti and bridge sources. Lake checks the dependencies and builds the missing modules. The flag `--compact` discards the generated Chowla setup files after successful module builds. To resume after interruption add `--reuse PRIOR_STAGE` with the directory printed by the previous run. Only compiled dependencies are shared. Both bridge files are recompiled as distinct modules. The strict parser checks 29 reports for ExternalBridge and four for BettiBridge.
 * The direct targets are `interval_betti_from_chowla`, `short_and_long_from_chowla`, `twin_and_goldbach_from_chowla` and `prime_witnesses_from_chowla`. The short saving is existential. Both long bounds use one positive saving. The original Proposition 1 exponent and an independent mathematical review remain open.
 
-For the smaller checks, run the below separately. Signature mode extracts the type of the source theorem and passes it as a hypothesis. Its 33 reports include 29 repeated reports and four **conditional** applications. Preflight checks whether the external dependencies are available without compiling them. It can return a cache miss on a fresh project.
+The smaller checks can also be run separately. Signature mode extracts the type of the source theorem and passes it as a hypothesis. Its 33 reports include 29 repeated reports and four **conditional** applications. Preflight checks whether the external dependencies are available without compiling them. It can return a cache miss on a fresh project.
 
 ```bash
 bash lean-audit/replay_bridge.sh PATH_TO_CHOWLA
@@ -158,6 +158,22 @@ python3 -B lean-audit/replay_betti.py PATH_TO_CHOWLA --preflight PATH_TO_STACKS 
 ```
 
 Run `lean --run lean-audit/PrimitiveImports.lean PATH_TO_CHOWLA PATH_TO_STACKS | cut -d. -f1 | sort | uniq -c` with the two source pins above. The Lean header parser follows 302 LeanEval, 446 StacksCore and 20,489 StacksFrontier modules from ShortInterval.Statement alone. This excludes Mathlib and Lean. The count is an import inventory, separate from the 280 compiled files for the optional bridge.
+
+### Public-module replay
+
+The original external tree mixes Lean modules and files with legacy imports. Legacy imports can require more than 65,530 simultaneous memory mappings. On the audit machine the loader reported an allocation failure while opening `InvertibleTrivialization.Basic.olean` for `LocalModel.MonicDatum`. The original source files and their default builds are preserved. The alternative uses the stock toolchain with public imports in an isolated project.
+
+After the optional Stacks cache restore above, run
+
+```bash
+python3 -B lean-audit/replay_public.py PATH_TO_CHOWLA PATH_TO_STACKS --kernel
+```
+
+The script checks the source pins, stages 489 Chowla files and 75 companion files and records both SHA-256 digests for each file in `sources.sha256`. It leaves existing Lean modules unchanged. For the other 106 Chowla files and 75 companion files, it adds `module`, changes each import to `public import` and inserts `@[expose] public section` immediately after the imports. Reversing these edits must recover the original bytes. This changes declaration visibility and which private declarations are available during elaboration. It leaves every mathematical statement and proof body byte-for-byte intact. The replay does not alter Stacks or Mathlib.
+
+Lake compiles all 75 companion modules. The strict parser reads the reports for the 73 default modules, ExternalBridge and BettiBridge. The command saves its output in the printed staging directory. To resume, add `--reuse PRIOR_PUBLIC_STAGE`. With `--kernel`, [ReplayPublic.lean](ReplayPublic.lean) invokes Lean’s kernel replay on the full private declarations of Betti and the two bridges against their public imports. The driver follows [LeanChecker.lean at the pinned release](https://github.com/leanprover/lean4/blob/v4.35.0/src/lean/LeanChecker.lean#L16-L40), with the import level matching the public compiler mode. It does not replay the entire imported library from an empty environment.
+
+The published cache is a trust boundary. Rebuilding the complete Stacks closure from source, an independent check of the mathematical interpretation and the separate proof of the manuscript's geometric lemmas are outside this replay. The manuscript itself credits earlier work by Sawin and Shusterman on the polynomial twin-prime result and describes Goldbach in a remark. The companion’s Goldbach conclusion explicitly fixes two monic degree-n summands. It gives one count per ordered pair.
 
 ## Audit and replay
 

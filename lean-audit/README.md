@@ -2,7 +2,7 @@
 
 Source: Jared Duker Lichtman, *A short proof of the twin prime and Goldbach conjectures over F_q[T]*, upstream commit 67d6ad6bf08ec995e388916cc9f79ba55e717019, PDF git blob 4a61c812473e5639a8a7a91c7c482e97a6eceb21. Mathematical transcription was reviewed against the six-page Hexagon v1 rendering (https://hexagonmath.org/pdf/2612.01398v1); identity of the rendered publication and the GitHub PDF bytes has not been established. The original PDF and README are untouched.
 
-**Conditional draft.** The current [source ledger](TGFQ-ASTRA-01.md) records the exact field hypotheses, uniform conclusions and remaining proof inputs. A standard-only axiom report does not discharge the hypotheses of a theorem. The notes below the reproduction instructions record earlier stages of the audit.
+**Draft under mathematical review.** The current [source ledger](TGFQ-ASTRA-01.md) records the exact field hypotheses, uniform conclusions and remaining proof inputs. A standard-only axiom report does not discharge the hypotheses of a theorem. The notes below the reproduction instructions record earlier stages of the audit.
 
 ## Reproduction
 
@@ -17,7 +17,7 @@ The cache download is optional. The replay checks the original PDF, runs the fin
 
 The optional [LeanEval bridge](TGFQ-ASTRA-01.md#optional-leaneval-bridge) checks the external progression proof under the remaining interval Betti bound. It uses the same pinned compiler and a separate source inventory.
 
-See the [averaged reduction](AVERAGED_PRIMITIVE.md#6-checked-reduction-and-its-exact-remaining-inputs) for the alternative long estimate and [the finite expansion](AVERAGED_PRIMITIVE.md#7-primitive-sums-on-both-sides) for the arithmetic proof. The [geometric integration](TGFQ-ASTRA-01.md#geometric-integration) distinguishes the checked conditional result from the pending full import.
+See the [averaged reduction](AVERAGED_PRIMITIVE.md#6-checked-reduction-and-its-exact-remaining-inputs) for the alternative long estimate and [the finite expansion](AVERAGED_PRIMITIVE.md#7-primitive-sums-on-both-sides) for the arithmetic proof. The [geometric integration](TGFQ-ASTRA-01.md#geometric-integration) describes the original import and the [public-module replay](TGFQ-ASTRA-01.md#public-module-replay) of the external proof. The default CI checks the Mathlib project and does not compile Stacks.
 
 ## Claim correspondence
 
