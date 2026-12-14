@@ -92,7 +92,7 @@ theorem goldbach_zero_weight (n j l : ℕ) (h B Q W r : Polynomial K)
         rw [← numerator_eq_wronskian K (-B) v W r hr]
         simpa only [longD2,if_neg hl] using hz
       have hmu := zero_wronskian_mobius K (v+(-B)*W) (-B) (by omega) hz' hD
-      simp [longSecondWeight,hl,hmu]
+      simp only [longSecondWeight,if_neg hl,hmu,mul_zero,ite_self]
 
 theorem goldbach_numerator_degree_sum (n j l : ℕ) (h B Q r : Polynomial K)
     (hh : h ∈ residues K n) (hjl : (j,l) ∈ longDegreeIndices n)
@@ -116,7 +116,10 @@ theorem goldbach_numerator_degree_sum (n j l : ℕ) (h B Q r : Polynomial K)
     ((mem_monics_iff K (n-j) B).mp hb).2] at h₂
   change (derivativeNumerator K Q u r).natDegree +
     (if l ≤ n/2 then (1 : Polynomial K) else derivativeNumerator K (-B) v r).natDegree ≤ _
-  split_ifs <;> simp only [natDegree_one] <;> omega
+  split_ifs
+  · rw [natDegree_one]
+    omega
+  · omega
 
 theorem goldbach_conductor_le (n j l : ℕ) (h B Q r : Polynomial K)
     (hh : h ∈ residues K n) (h2 : (2 : K) ≠ 0) (hjl : (j,l) ∈ longDegreeIndices n)
@@ -223,6 +226,13 @@ theorem reflectedCompleteProduct_bound (p n j l : ℕ) [CharP K p]
   rw [hlabel]
   exact hprod
 
+theorem reflected_multiplicity (D P : Polynomial K) :
+    factorMultiplicity K (-D) P = factorMultiplicity K D P := by
+  classical
+  have ha : Associated (-D) D := ⟨-1, by simp⟩
+  unfold factorMultiplicity
+  rw [ha.normalizedFactors_eq]
+
 section Character
 variable [DecidableEq K]
 local instance reflectedFintype (P : Polynomial K) [Fact P.Monic] :
@@ -259,9 +269,8 @@ theorem reflected_shift (P D B v W Z : Polynomial K) (p : ℕ) [CharP K p]
   letI : Fact p.Prime := ⟨hp⟩
   have hchar := residue_ringChar K P p hp
   letI : CharP (AdjoinRoot P) p := hchar ▸ (ringChar.charP (AdjoinRoot P))
-  have ha : Associated (-D) D := ⟨-1, by simp⟩
   have hexp : localExponent K (-D) B P = localExponent K D (-B) P := by
-    simp only [localExponent,dvd_neg,factorMultiplicity,ha.normalizedFactors_eq]
+    simp only [localExponent,dvd_neg,reflected_multiplicity]
   have harg : AdjoinRoot.mk P (-Z) - residueShiftRoot K P B v (-W) p hp =
       (-1) * (AdjoinRoot.mk P Z - residueShiftRoot K P (-B) v W p hp) := by
     apply (frobeniusEquiv (AdjoinRoot P) p).injective
@@ -445,6 +454,7 @@ end Character
 #print axioms reflectedLabel_degree
 #print axioms reflectedLabel_uniform
 #print axioms reflectedCompleteProduct_bound
+#print axioms reflected_multiplicity
 #print axioms reflectionSign_abs
 #print axioms reflected_shift
 #print axioms reflectedScalar_abs

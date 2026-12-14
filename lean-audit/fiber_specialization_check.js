@@ -1,6 +1,6 @@
 "use strict";
 // Independent finite prime-field arithmetic; no Lean or resultant library.
-function replayFiberSpecialization() {
+function replayFiberSpecialization(reflected=false) {
   const assert=(ok,label)=>{if(!ok)throw Error(label)};
   const mod=(a,p)=>(a%p+p)%p;
   const trim=a=>{a=a.slice();while(a.length>1&&!a[a.length-1])a.pop();return a.length?a:[0]};
@@ -50,16 +50,20 @@ function replayFiberSpecialization() {
   for(const p of [3,5]){
     const ps=primes(p,4);
     const counts={p,blocks:0,lower:0,upper:0,fibers:0,regular:0,zero:0,points:0,complete:0,completePoints:0,emptyModulus:0,nonmonicShifts:0,repeatedShifts:0,zeroScalar:0};
+    if(reflected)Object.assign(counts,{negativeSigns:0,zeroRemainders:0,surjective:0});
     for(const n of [2,3,4])for(let j=Math.floor(101*n/200)+1;j<=n;j++)for(let l=0;l<=n;l++){
       const k=l<=Math.floor(n/2)?l:n-l,d=j-k;
       assert(d>0,"long dimension");
       const all=monics(p,d),groups=new Map();
       for(const W of all){const key=String(deriv(W,p));if(!groups.has(key))groups.set(key,[]);groups.get(key).push(W)}
-      for(const h of [[1],[2],[0,1],[1,1],[0,0,1],[1,0,2]].filter(h=>deg(h)<n)){
+      for(const remainder of [[0],[1],[2],[0,1],[1,1],[0,0,1],[1,0,2]].filter(h=>deg(h)<n&&(reflected||!zero(h)))){
+        const h=reflected?plus(remainder,Array(n).fill(0).concat(2),p):remainder;
         const eligible=[];
         for(const B of monics(p,n-j))for(const Q of monics(p,k))
           if(coprime(B,h,ps,p)&&coprime(Q,h,ps,p)&&coprime(B,Q,ps,p))eligible.push([B,Q]);
-        for(const [B,Q] of sample(eligible,3)){
+        for(const [monicB,Q] of sample(eligible,3)){
+          const B=reflected?neg(monicB,p):monicB;
+          if(reflected&&zero(remainder))counts.zeroRemainders++;
           const us=residues(p,k).filter(u=>divides(Q,plus(h,mul(B,u,p),p),p));
           assert(us.length===1,"unique base point");
           const u=us[0],v=div(plus(h,mul(B,u,p),p),Q,p)[0];
@@ -84,7 +88,19 @@ function replayFiberSpecialization() {
             if(zero(D1)||zero(D2)){assert(Ws.every(W=>weight(W)===0),"zero fiber");counts.zero++;continue}
             counts.regular++;
             const S=support([D1,D2,h],ps,p),M=S.reduce((a,P)=>mul(a,P,p),[1]);
-            const c=constantFactor(Q,u,W0,D1,j,S,ps,p)*(l<=Math.floor(n/2)?mu(Q,ps,p):constantFactor(B,v,W0,D2,n-k,S,ps,p));
+            let second;
+            if(l<=Math.floor(n/2))second=mu(Q,ps,p);
+            else if(reflected){
+              // D2 in the common CRT variable uses -B. Pellet uses monic B and -W.
+              const actual=D(monicB,v,neg(W0,p),p);
+              assert(eq(neg(D2,p),actual),"reflected numerator");
+              const sign=factor(actual,ps,p).reduce((a,{P,e})=>
+                divides(P,monicB,p)?a:a*localChi([p-1],P,p)**e,1);
+              if(sign<0)counts.negativeSigns++;
+              second=sign*constantFactor(monicB,v,neg(W0,p),actual,n-k,S,ps,p);
+            }else second=constantFactor(B,v,W0,D2,n-k,S,ps,p);
+            const c=constantFactor(Q,u,W0,D1,j,S,ps,p)*second;
+            assert(deg(D1)+deg(D2)+deg(h)<=3*n,"conductor degree budget");
             assert(Math.abs(c)<=1,"bounded arithmetic scalar");if(!c)counts.zeroScalar++;
             let restricted=0;
             for(const Z of Zs){
@@ -107,6 +123,10 @@ function replayFiberSpecialization() {
               }
               assert(tuples.size===localDenominator&&localDenominator===p**deg(M),"CRT bijection cardinality");
               assert(completeNumerator===localNumerator,"exact complete quotient mean numerator");
+              if(reflected&&deg(M)<=Math.ceil(d/p)){
+                assert(restricted*localDenominator===localNumerator*Zs.length,"surjective means");
+                counts.surjective++;
+              }
               counts.complete++;counts.completePoints+=tuples.size;if(!S.length)counts.emptyModulus++;
             }
           }
@@ -118,3 +138,7 @@ function replayFiberSpecialization() {
   return out;
 }
 console.log(JSON.stringify(replayFiberSpecialization(),null,2));
+const reflected=replayFiberSpecialization(true);
+if(!reflected.some(c=>c.negativeSigns&&c.surjective&&c.zeroRemainders))
+  throw Error("missing reflected coverage");
+console.log(JSON.stringify({reflected}));
