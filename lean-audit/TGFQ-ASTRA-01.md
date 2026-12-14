@@ -1,0 +1,75 @@
+# TGFQ-ASTRA-01 • Source and dependency ledger
+
+**Status — conditional.** No unconditional proof of either asymptotic or of Proposition 1 is claimed. This is an internal source review. An independent mathematical review is still required.
+
+The [pinned six-page manuscript](https://github.com/patrickdugan/TwinGoldFqt/blob/d79c7bdebccd50527531b6bcfb4bbc02a5ef1087/TwinGoldFqt.pdf) has SHA-256 `8e99933b5341608c118005f0a9f4b3bfb9abfd68be70320e2bec905c5ffee96c`. The project uses Lean 4.19.0 and [Mathlib c44e0c8](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). The [compiler repair](https://github.com/patrickdugan/TwinGoldFqt/commit/2dc4526470ce8b789691614a16158d498705c8ad) passed [all 466 original reports](https://github.com/patrickdugan/TwinGoldFqt/actions/runs/49212208151). It proves equality of the two filtered sets by membership, avoiding a rewrite through a dependent decision procedure.
+
+## What the statements assert
+
+All local declaration names below are in `TwinGoldFqt`. The field is a finite field K with characteristic p, p an odd prime and q its cardinality. `FieldSizeHypothesis` uses the strict inequality q > (600 exp(1) p)². Constants and cutoffs in the conclusions are chosen before n and the shift or remainder.
+
+| PDF | Lean correspondence | Boundary |
+|---|---|---|
+| p. 1, Theorem 1 | `weighted_statement_iff`, `TheoremOne`, `correlation`, `mainTerm` | All nonzero shifts of degree below n, with the same error constant. The exponent for the unweighted conclusion may be smaller. |
+| pp. 1–2, (1)–(3) | `correlation_split`, `short_uniform_of_progression`, `eulerCoefficientInput_proved` | The zero-degree divisor carries weight zero. The Euler proof uses an absolutely summable majorant and a weaker exponential tail sufficient for the stated existence of c. |
+| pp. 2–4, Proposition 1 and Lemma 2 | `proposition_one_from_geometric_inputs`, `meanIdentityInput_proved` | The pole and mean arguments are available. The two trace formulae and geometric bounds listed below remain inputs. |
+| pp. 4–6, Proposition 2 | `proposition_two_conditional`, `actualLongInput_of_regular_traces` | Fixed degree pairs use k ≤ n/2, j > ⌊101n/200⌋ and d = j−k > n/200. The analytic tail uses t = ⌈d/p⌉ and M ≤ 3n. |
+| pp. 5–6, Lemma 3 | `character_geometry_of_comparison`, `lemma_three_tail` | The remaining inequality is (6) in the range specified below. |
+| p. 6, irreducible pairs | `twin_count_statement_iff`, `singularSeries_uniform_lower`, `twin_count_eventually_positive` | Proper powers are removed with the n⁻² normalization retained. Uniform positivity of the singular series is arithmetic. Eventual positivity requires the asymptotic. |
+| p. 1, Goldbach remark | `goldbach_statement_iff`, `goldbach_count_eventually_positive` | The PDF gives no separate quantified Goldbach formula. The companion counts ordered monic irreducible pairs with sum 2Xⁿ+h, for every n > 0 and every h of degree below n including zero. |
+
+The singular factors at primes dividing the argument are 1/(1−1/|P|), and at other monic irreducibles they are 1−1/(|P|−1)². All other indices of the product contribute one. `singularSeries_convergent_pos` justifies the product for nonzero arguments. For Goldbach the argument is always the **full target** T. The diagonal can contribute when both partners are powers of one prime. `goldbach_coprime_error` bounds its weight by n². A substitution of a fixed shift for T−2f would lose uniformity and would give a different sum.
+
+## Reflected arithmetic and signs
+
+Take the base point `longBasePoint K (-B) Q T`. Then Qv+Bu=T. The first factor is u+QW and the second is v−BW. `goldbach_fiber_data` proves the monic degrees, the intercept coprimality and the coprimality at each W. The proof uses `goldbach_partner_monic` in place of the strict-degree shift lemma. The derivative label r is W₀′. The representative W₀ occurs inside the local translations.
+
+* For the first factor `longD1 K T (-B) Q r` equals Qu′−Q′u+Q²r.
+* For the upper branch the **monic** Wronskian is D₂=Bv′−B′v−B²r. The CRT formula uses coefficient −B, so `longD2 K n l T (-B) Q r` equals −D₂. The input to `fiber_mobius_shifted_product` in `reflected_mobius_product` is B, v, −W₀, −Z, D₂. Oddness gives (−Z)ᵖ=−Zᵖ. `reflected_multiplicity` preserves prime multiplicities. `reflected_shift` moves χ_P(−1) to the scalar with the actual local exponent, zero if P divides B. This sign can be negative.
+* For l ≤ n/2 the second numerator is the sentinel 1. Its character exponents vanish and the scalar includes μ(Q), possibly zero. `goldbach_zero_weight` treats an identically vanishing Wronskian separately.
+* `goldbach_fiber_pointwise` and `goldbach_fiber_normalized` use the proved Pellet identity. The scalar has modulus at most one by `goldbachFiberScalar_abs`. Both `longRestrictedCharacterMean` and `longCompleteCharacterMean` take arguments T, −B, Q, r. `long_character_weight_CRT` identifies the same function on the two domains. `long_complete_character_mean` factors the complete average, and `reflectedCompleteProduct_bound` bounds it by q to the negative degree of the ordinary odd part of D₁ away from QT.
+* The two Wronskian degrees are bounded by k+j and (n−j)+(n−k) using actual monic factors. Their sum is at most 2n. `goldbach_conductor_le` uses `puncture_degree_budget` and deg T ≤ n directly. The strict shift lemma giving M < 3n would not apply. The estimate M ≤ 3n suffices because d > n/200. The bin proof `reflectedLabel_uniform` uses deg(QT) ≤ 2n and T ≠ 0. No estimate needs deg T < n. `goldbach_target_properties` supplies exactly the two target bounds used. Its leading coefficient is two.
+* `goldbach_long_of_character_geometry` constructs `GoldbachLongInput K (longSaving (fieldSize K) p)` conditionally. The hypothesis concerns only regular derivative fibers of eligible pairs. The exceptional fibers, weights, count of indices, conductor and degree bins have no geometric assumptions.
+
+## Open inputs and exact scope of the reduction
+
+`twin_and_goldbach_of_character_geometry` uses `ResidueTrace`, `RootTraceData` and `UnitTraceData` with `ResidueBaseIdentity`, `RootTraceFormula`, `RootLowWeights`, `BoundaryHighComparison`, `UnitTraceFormula`, `UnitCoefficientBound`, `LerayMultiplicity` and `QuadricBettiInput`. It also requires `RegularLongCharacterGeometryInput` and `GoldbachCharacterGeometryInput`. The trace families must work over every extension degree used by the pole argument. Standard axiom reports do not prove these hypotheses.
+
+There is a second interface, `twin_and_goldbach_of_estimates`, with two outstanding estimates in addition to the same field assumptions.
+
+1. `EventualProgressionEstimate` for some positive δ, nonnegative C and threshold d₀, all independent of modulus and residue. See the external ledger below.
+2. `LongCharacterComparison` for both families. For 1 < t < deg(completeModulus) the required bound on the absolute difference of the two means is twice the sum of binom(M,i) q^(−i/2) over t−1 ≤ i ≤ M. Here M is the existing puncture budget. Coincident labels can be counted more than once in this upper bound. The complete modulus includes every prime of both numerator supports and the target, even if its local function is constant.
+
+`residue_quotient_average` proves equality by translation averaging for t at least the modulus degree, including the modulus 1. For t ≤ 1 both means have modulus at most one and the matching condition is empty. For t > 1, `comparison_arrays` places the midpoint in degree zero and distributes half the difference with opposite signs in proportion to the binomial tail. When the tail is zero the difference must vanish. This proves that a numerical proof of (6) suffices for the record. It constructs no sheaf and supplies no cancellation in the remaining range.
+
+## External ledger
+
+The following paths are relative to [ChowlaDraft at 88fe48fb](https://github.com/AxiomMath/LeanEval-solutions/tree/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/LeanEval/Chowla/ChowlaDraft). This is a source inspection. That tree [pins Lean 4.35.0](https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/stacks/lean-toolchain). Its proofs have not been imported, compiled or axiom-audited in this project.
+
+| File and result | Matching check |
+|---|---|
+| `ShortInterval/IntervalCohomology.lean`, `finrank_intervalCohomology_le` | Monic squarefree E, a single interval norm, compact-support degrees t and t+1. The conclusion concerns that sheaf. |
+| `Etale/MainEstimate/Transport.lean`, `map_intervalNormPoly_eq_fibrePoly` | Uses separability of the mapped E and nodup roots. There is one evaluation per geometric root. |
+| `Etale/LocalModel/MonicConcentration.lean`, `monicOdd_genPos`, `monicEven_genPos` | The Vandermonde argument needs distinct evaluation points. Parallel hyperplanes over one evaluation point do not become independent by changing labels. |
+| `Etale/Arrangement/GenPosConcentration.lean`, `exists_sq_mul_kummerUnitU`, `Hc_iso_H` | Check odd monodromy and general position before applying the concentration result. An even positive power retains a deleted zero with trivial quadratic character away from it. A gate can also delete a point with no odd character there. |
+| `DerivativeExceptionalOverlap.lean`, `derivative_overlap_bound` | Requires nonzero derivative cross numerators. Rational distinctness alone does not imply this in characteristic p. For example with B=Q=1, u=0, v=T=2Xᵖ, the two offsets have equal derivative. This is an eligible upper branch at n=j=l=p, k=0, h=0. |
+| `UniformRationalAffineBound.lean`, `exists_uniform_rational_affine_power_saving_of_card_gt_of_primitive` | Requires monic offsets and multipliers and a degree gap for each form. The reduced u can be zero or nonmonic. The reflected multiplier is −B and deg v = n−k = d+deg B. The explicit target gate would also need transport. |
+| `Main.lean`, `theorem_1_1`, and `PrimitiveTwin.lean`, `weighted_twin_asymptotic_of_primitive` | A shift is quantified outside a Big-O predicate. This permits a shift-dependent constant or starting index. Neither suffices for shifts varying with n. |
+
+For instance χ(x)χ(x−1) over F₅ has two zeros. A single primitive quadratic character on that residue field composed with a nonconstant affine map has one. Merging coincident punctures requires adding the exponents and preserving the union of excluded points. This obstruction concerns direct substitution only. It does not refute Lemma 3.
+
+### Progression alternative
+
+`PrimeProgressionBound.lean`, lines 523–537, `exists_primeProgression_power_saving_of_primitive` has the correct uniform order of quantifiers. Its two named inputs are `PrimitiveQuadraticShortBound` and `CorrectedReciprocalMobiusBound`. The external source offers `ShortInterval/Statement.lean`'s `primitiveQuadraticShortBound` with constant 2(√q+1), and `PrimitiveTwin.lean` uses `polynomialCorrectedReciprocalMobiusBound` with q ≥ 128. The manuscript threshold implies q ≥ 128.
+
+Set m=deg M, d=n−m and ω=1/50. The condition (1−ω)m ≤ d follows from m ≤ ⌊101n/200⌋ since 99·101 ≤ 50·200. Also 0 < ω < 1/32 and 1+50/(1−32ω)=1259/9 < 600. Thus q > (600ep)² implies the required strict threshold. These comparisons are `progression_external_range` and `progression_external_threshold`.
+
+`PrimeProgressionDivisorSplit.lean` defines the external sum over monic g of degree d at a+gM. `progression_external_representative` reduces arbitrary a modulo M. `short_of_eventual_progression` applies `progression_reindex`, bounds the omitted d < d₀ by q^(3d₀), and takes ε=min(δ,1/4). This yields the saving needed for assembly. The external conclusion does not specify the manuscript's exact δ. A port still needs equality of the monic enumeration, von Mangoldt function, polynomial totient and real cardinality conventions, and a checked dependency closure for the imported theorems. The local transcription explicitly remains a hypothesis.
+
+## Audit and replay
+
+Run `bash lean-audit/reproduce.sh` in a clean clone with the pinned toolchain, Python 3 and Node available. An optional `lake exe cache get` can populate Mathlib's build cache first. The replay runs all eight arithmetic programs, checks the PDF and module inventory, runs `lake build`, re-elaborates every proof module and applies `check_axioms.py`. The only permitted dependencies are `propext`, `Classical.choice` and `Quot.sound`. The added reports include 19 original supporting theorems. The text inventory is a guard for the repository's declaration style. Lean computes the transitive axiom dependencies.
+
+The direct reflected factorization program checks 151,116 weights across 331 targets. The extension of `fiber_specialization_check.js` compares 6,354 additional regular reflected point evaluations over F₃ and F₅ against direct factorization, including negative signs on 202 regular fibers. It checks 47 zero fibers, 600 complete quotients with 124,018 tuples, and 34 surjective mean equalities. These finite checks neither prove the uniform estimates nor substitute for independent review of the mathematical correspondence.
+
+The manuscript, arithmetic definitions, dependency pins and earlier strict parser are unchanged. This ledger supersedes the candidate status in `GOLDBACH_LONG.md`. CI and bundle identities belong in the delivery record so the source does not refer to its own commit hash.
