@@ -76,10 +76,10 @@ theorem residue_inclusion (s t : ℕ) (z : Polynomial K) (h : s ≤ t) (hz : z �
 theorem residue_mul_iff (P z : Polynomial K) (hm : P.Monic) (s : ℕ) :
     P*z ∈ residues K (P.natDegree+s) ↔ z ∈ residues K s := by
   by_cases hz : z = 0
-  · simp [hz,residue_degree_iff]
+  · simp [hz,mem_residues_iff]
   rw [residue_degree_iff,residue_degree_iff,Polynomial.degree_eq_natDegree (mul_ne_zero hm.ne_zero hz),
     Polynomial.degree_eq_natDegree hz,Polynomial.natDegree_mul hm.ne_zero hz]
-  exact_mod_cast (Nat.add_lt_add_iff_left P.natDegree :
+  exact_mod_cast (Nat.add_lt_add_iff_left :
     P.natDegree + z.natDegree < P.natDegree + s ↔ z.natDegree < s)
 
 /-- Conditional expectation on one residue class. This includes s = 0. -/
@@ -276,6 +276,135 @@ theorem affine_delete (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison
   exact affine_delete_class K M F H A B P a hm hi.natDegree_pos
     (residue_remainder_mem K P f hm) t b ht hb
 
+
+/-- F is recovered from G by restoring deletions. The extra multiplier W
+lets us apply this implication one factor at a time inside a product. -/
+def Restores (m : ℕ) (F : Polynomial K → ℝ) (r : ℕ) (G : Polynomial K → ℝ) : Prop :=
+  ∀ k (W : Polynomial K → ℝ), AffineComparison K (k+r) (fun z => W z * G z) →
+    AffineComparison K (k+m) (fun z => W z * F z)
+
+theorem restores_mul (m n r s : ℕ) (F H G J : Polynomial K → ℝ)
+    (h : Restores K m F r G) (h' : Restores K n H s J) :
+    Restores K (m+n) (fun z => F z * H z) (r+s) (fun z => G z * J z) := by
+  intro k W hW
+  have he : AffineComparison K (k+r+s) (fun z => W z * G z * J z) := by
+    simpa only [Nat.add_assoc,mul_assoc] using hW
+  have hf := h' (k+r) (fun z => W z * G z) he
+  have hg : AffineComparison K (k+n+r) (fun z => W z * H z * G z) := by
+    simpa only [Nat.add_right_comm,mul_right_comm] using hf
+  have hu := h (k+n) (fun z => W z * H z) hg
+  rw [← Nat.add_assoc,Nat.add_right_comm k m n]
+  simp only [mul_assoc] at hu
+  simpa only [mul_comm (H _) (F _)] using hu
+
+theorem restores_prod {ι : Type*} (S : Finset ι) (m r : ι → ℕ)
+    (F G : ι → Polynomial K → ℝ) (h : ∀ i ∈ S, Restores K (m i) (F i) (r i) (G i)) :
+    Restores K (∑ i ∈ S, m i) (fun z => ∏ i ∈ S, F i z)
+      (∑ i ∈ S, r i) (fun z => ∏ i ∈ S, G i z) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => intro k W hW; exact hW
+  | @insert i S hi ih =>
+    simp only [Finset.sum_insert hi,Finset.prod_insert hi]
+    exact restores_mul K _ _ _ _ _ _ _ _ (h i (Finset.mem_insert_self _ _))
+      (ih (fun a ha => h a (Finset.mem_insert_of_mem ha)))
+
+theorem restores_gate (m r : ℕ) (F G : Polynomial K → ℝ) (h : Restores K m F r G)
+    (P : Polynomial K) (hm : P.Monic) (hi : Irreducible P) (a : AdjoinRoot P) :
+    Restores K (m+P.natDegree) (fun z => if AdjoinRoot.mk P z = a then 0 else F z) r G := by
+  intro k W hW
+  have he := affine_delete K _ _ (h k W hW) P hm hi a
+  simpa only [Nat.add_assoc,mul_ite,mul_zero] using he
+
+variable [DecidableEq K]
+local instance gateFintype (P : Polynomial K) [Fact P.Monic] :
+    Fintype (AdjoinRoot P) := quotientFintype K P Fact.out
+local instance gateDecidableEq (P : Polynomial K) :
+    DecidableEq (AdjoinRoot P) := Classical.decEq _
+
+section Local
+variable (P : Polynomial K) [Fact P.Monic] [Fact (Irreducible P)]
+
+def rootPower (a : AdjoinRoot P) (e : ℕ) (z : Polynomial K) : ℝ :=
+  (quadraticChar (AdjoinRoot P) (AdjoinRoot.mk P z - a) ^ e : ℤ)
+
+theorem restores_power (a : AdjoinRoot P) (e : ℕ) :
+    Restores K ((if 0 < e then 1 else 0)*P.natDegree) (rootPower K P a e)
+      ((e%2)*P.natDegree) (rootPower K P a (e%2)) := by
+  by_cases hz : e = 0
+  · subst e
+    simp only [Nat.zero_mod,lt_self_iff_false,if_false]
+    intro k W hW
+    exact hW
+  have he : 0 < e := Nat.pos_of_ne_zero hz
+  rw [if_pos he,one_mul]
+  rcases Nat.mod_two_eq_zero_or_one e with hr|hr
+  · rw [hr,zero_mul]
+    have hw : rootPower K P a e = fun z => if AdjoinRoot.mk P z = a then 0 else rootPower K P a 0 z := by
+      funext z
+      simp only [rootPower,character_positive_power _ _ e he,hr,zero_ne_one,if_false,
+        sub_eq_zero,pow_zero]
+      split_ifs <;> simp
+    rw [hw]
+    simpa only [zero_add] using restores_gate K 0 0 (rootPower K P a 0) (rootPower K P a 0)
+      (fun k W hW => hW) P Fact.out Fact.out a
+  · rw [hr,one_mul]
+    have hw : rootPower K P a e = rootPower K P a 1 := by
+      funext z
+      simp only [rootPower,character_positive_power _ _ e he,hr,if_true,pow_one]
+      split_ifs with h
+      · simp [h,quadraticChar_zero]
+      · rfl
+    rw [hw]
+    intro k W hW
+    exact hW
+
+/-- The remaining exponents are zero or one. At coincident roots combine
+the exponents first so that cancellation of two odd powers retains a gate. -/
+def oddPair (a b : AdjoinRoot P) (e f : ℕ) : ℕ × (Polynomial K → ℝ) :=
+  if a = b then (((e+f)%2)*P.natDegree,rootPower K P a ((e+f)%2))
+  else (((e%2)+(f%2))*P.natDegree,fun z => rootPower K P a (e%2) z * rootPower K P b (f%2) z)
+
+theorem restores_pair (a b : AdjoinRoot P) (e f : ℕ) :
+    Restores K (((if 0 < e then 1 else 0)+(if 0 < f then 1 else 0))*P.natDegree)
+      (fun z => rootPower K P a e z * rootPower K P b f z)
+      (oddPair K P a b e f).1 (oddPair K P a b e f).2 := by
+  unfold oddPair
+  by_cases hab : a = b
+  · subst b
+    rw [if_pos rfl]
+    have he : (fun z => rootPower K P a e z * rootPower K P a f z) = rootPower K P a (e+f) := by
+      funext z
+      simp only [rootPower,pow_add,Int.cast_mul]
+    rw [he]
+    intro k W hW
+    refine affine_comparison_mono K _ _ _ ?_ (restores_power K P a (e+f) k W hW)
+    exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by split_ifs <;> omega)) _
+  · rw [if_neg hab]
+    simp only [add_mul]
+    exact restores_mul K _ _ _ _ _ _ _ _ (restores_power K P a e) (restores_power K P b f)
+
+theorem restores_local (a b : AdjoinRoot P) (e f : ℕ) (T : Polynomial K) (hT : T ≠ 0) :
+    Restores K (((if 0 < e then 1 else 0)+(if 0 < f then 1 else 0)+
+      divisorIndicator K T P)*P.natDegree)
+      (fun z => (localWeight (AdjoinRoot P) a b e f (if P ∣ T then some a else none)
+        (AdjoinRoot.mk P z) : ℝ))
+      (oddPair K P a b e f).1 (oddPair K P a b e f).2 := by
+  have h := restores_pair K P a b e f
+  have hm : P.Monic := Fact.out
+  have hi : Irreducible P := Fact.out
+  unfold divisorIndicator
+  rw [primeDivisor_mem_iff K P T hT hm hi]
+  by_cases hd : P ∣ T
+  · rw [if_pos hd,add_mul,one_mul]
+    have hc := restores_gate K _ _ _ _ h P hm hi a
+    simpa only [localWeight,if_pos hd,Option.some.injEq,eq_comm (a := a),Int.cast_ite,
+      Int.cast_zero,Int.cast_mul,rootPower] using hc
+  · simp only [if_neg hd,add_zero,localWeight,reduceCtorEq,if_false,Int.cast_mul]
+    exact h
+
+end Local
+
 #print axioms tail_nonnegative
 #print axioms tail_pascal
 #print axioms tail_mono_budget
@@ -292,5 +421,11 @@ theorem affine_delete (M : ℕ) (F : Polynomial K → ℝ) (H : AffineComparison
 #print axioms affine_slice_difference
 #print axioms affine_delete_class
 #print axioms affine_delete
+#print axioms restores_mul
+#print axioms restores_prod
+#print axioms restores_gate
+#print axioms restores_power
+#print axioms restores_pair
+#print axioms restores_local
 end
 end TwinGoldFqt
