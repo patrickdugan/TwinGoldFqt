@@ -86,3 +86,18 @@ The default theorem `twin_and_goldbach_of_averaged` takes the short progression 
 | Assembly | `averaged_signed_pairs`, `signed_long_sum` and `long_inputs_of_averaged` in AveragedAssembly recover both long estimates with saving min(c,1/(100000p)). They use the original degree ranges, both signs and the same constant for every target. |
 
 The remaining long estimate asks for constants c>0 and C≥0 independent of all indices and both targets. On a valid new class and a derivative with label > s and no large overlap, bound the absolute sum of the actual weight at W=a+R(Y+Zᵖ), deg Z<t, by C q^(t−cn). Sections 3–4 describe the intended proof. It still needs the shifted character products after splitting, CRT transport, the cost of the residue exclusions and the uniform primitive cancellation on the resulting boxes. The optional bridge derives the primitive estimate from a restricted Betti input, but does not supply that input. Independent semantic review remains open.
+
+## 7. Primitive sums on both sides
+
+The optional bridge now proves the analytic step in section 4. Its final theorem is `twin_and_goldbach_of_betti_expansion`. The field assumptions are unchanged. The two proof inputs are `IntervalBettiInput K` and `SplitExpansionInput K p`. No separate estimate of the regular long boxes is needed in this version.
+
+For the exact remaining finite statement, put s=⌊t/100⌋. For each actual surviving sum X from section 6, exhibit a nonzero polynomial F of degree at most 4n, a number b≤s and a decomposition X=∑ᵢ xᵢ of length at most qᵇ (2^ω(F))³. Each term must satisfy one of the following.
+
+* Its absolute value is at most q^(t−b−s). This permits inconsistent terms, zero scalars and deletions fixing at least s dimensions.
+* It equals a real scalar of absolute value at most one times the external `quadraticShortCharacterSum` of a nonprincipal primitive quadratic character. The shift is unrestricted. The modulus must be monic squarefree of degree m≤2n+2⌊d/100⌋ and the dimension must satisfy t−b−s≤w≤t−b.
+
+Here b is intended to be deg L. The factor cubed allows a separate binary choice per prime for each of the two numerator supports and the target. For nonzero numerators take F=N₁N₂T, omitting the second numerator for a single weight. A zero weight can use the empty expansion. Constructing this witness for the actual signed classes, including the reflected shift, common primes and gates, remains open. The bound on small terms is part of the input. No positivity or independence between summands is presumed.
+
+* `primitive_box_width` proves m≤413pw, 0<w and n≤207pw with integer rounding. `primitive_scale` uses `long_decay_identity` with the full 600p allowance. `primitive_box_bound` uses the pinned `binomial_character_bound` from BinomialCharacterBound.lean in the interior and `quadraticShortCharacterSum_eq_zero_of_natDegree_le` from CompleteCharacterSums.lean when w≥m.
+* With ε=`longEps q p` and e=min(1/(100000p), ε/(414p)), `primitive_piece_saving` bounds each term by A q^(1+t−b−2en) for any primitive constant A≥1. `primitive_expansion_saving` applies `two_pow_prime_count_uniform` with parameter e/6 and size 2n. Cubing costs at most a fixed constant times q^(en), so the total is at most C q^(t−en). The constants precede every choice of target, modulus and residue.
+* `averaged_of_primitive_expansion` supplies `AveragedRegularInput`. In `twin_and_goldbach_of_primitive_expansion`, the same primitive bound drives the progression and the long sums. `primitive_of_interval_betti` supplies that bound from the restricted Betti input in the final version.

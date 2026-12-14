@@ -5,7 +5,7 @@ import LeanEval.Chowla.ChowlaDraft.ShortInterval.NormCharacter
 import LeanEval.Chowla.ChowlaDraft.ShortInterval.NormPolynomial
 
 /-! Optional cross-project check against LeanEval-solutions 88fe48fb.
-Only the primitive character bound and the long comparison are inputs. -/
+The expansion route uses the restricted Betti estimate and a finite decomposition. -/
 
 namespace TwinGoldFqt
 open ChowlaAndTwinPrimeOverFqT
@@ -171,4 +171,230 @@ theorem twin_and_goldbach_of_betti_and_averaged (K : Type*) [Field K] [Fintype K
   twin_and_goldbach_of_averaged K p hf (progression_of_interval_betti K p hf H) Hlong
 
 #print axioms twin_and_goldbach_of_betti_and_averaged
+end TwinGoldFqt
+
+/-! A purely finite expansion suffices on each remaining long box.
+Fixing the overlap costs q^b pieces, each of dimension at most t-b.
+A large deletion is bounded by its cardinality. Otherwise the term
+must be an actual shifted primitive sum with a bounded multiplier. -/
+namespace TwinGoldFqt
+noncomputable section
+open ChowlaAndTwinPrimeOverFqT Polynomial
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+
+def PrimitivePiece (n d t b : ℕ) (x : ℝ) : Prop :=
+  |x| ≤ fieldSize K ^ (t-b-t/100) ∨
+  ∃ (E : K[X]) (hm : E.Monic) (hs : Squarefree E)
+    (χ : MulChar (K[X] ⧸ Ideal.span {E}) ℤ),
+    χ.IsQuadratic ∧ χ ≠ 1 ∧ SquarefreeQuotientPrimitive hm hs χ ∧
+    E.natDegree ≤ 2*n+2*(d/100) ∧
+    ∃ (a : K[X]) (w : ℕ) (z : ℝ), |z| ≤ 1 ∧ w ≤ t-b ∧ t-b ≤ w+t/100 ∧
+      x = z * (quadraticShortCharacterSum K E χ a w : ℝ)
+
+def PrimitiveExpansion (n d t : ℕ) (x : ℝ) : Prop :=
+  ∃ (F : K[X]) (M b : ℕ) (f : Fin M → ℝ),
+    F ≠ 0 ∧ F.natDegree ≤ 4*n ∧ b ≤ t/100 ∧
+    M ≤ Fintype.card K ^ b * (2 ^ (primeDivisors K F).card)^3 ∧
+    x = ∑ i, f i ∧ ∀ i, PrimitivePiece K n d t b (f i)
+
+theorem primitive_box_width (p n d t w m : ℕ) (hp : 3 ≤ p)
+    (hd : 200 ≤ d) (hn : n < 200*d) (ht : t = fiberDim p (d-d/100))
+    (hw : t ≤ w+2*(t/100)) (hm : m ≤ 2*n+2*(d/100)) :
+    0 < w ∧ m ≤ 413*p*w ∧ n ≤ 207*p*w := by
+  obtain ⟨ht',_,hpt,_⟩ := fiberDim_bounds p (d-d/100) hp (by omega)
+  rw [← ht] at ht' hpt
+  have h := Nat.mul_le_mul_left p (show 98*t ≤ 100*w by omega)
+  rw [show p*(98*t) = 98*(p*t) by ring, show p*(100*w) = 100*(p*w) by ring] at h
+  rw [Nat.mul_assoc,Nat.mul_assoc 207]
+  omega
+
+theorem primitive_scale (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p) :
+    Real.exp 1 / (1/(600*(p : ℝ))) ≤
+      (fieldSize K)^((1 : ℝ)/2-longEps (fieldSize K) p) := by
+  have hq := lt_trans zero_lt_one (fieldSize_gt_one K)
+  have hs := Real.sqrt_pos.mpr hq
+  change _ ≤ qpow _ _
+  rw [sub_eq_add_neg, qpow_add _ _ _ hq, long_decay_identity _ _ hp hf.2.2]
+  rw [show qpow (fieldSize K) (1/2) = Real.sqrt (fieldSize K) by
+    exact (Real.sqrt_eq_rpow _).symm]
+  field_simp
+  exact le_rfl
+
+theorem primitive_box_bound (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p)
+    {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A)
+    (E : K[X]) (hm : E.Monic) (hs : Squarefree E)
+    (χ : MulChar (K[X] ⧸ Ideal.span {E}) ℤ) (hc : χ.IsQuadratic) (hn : χ ≠ 1)
+    (hprim : SquarefreeQuotientPrimitive hm hs χ) (a : K[X]) (w : ℕ) (hw : 0 < w)
+    (hdeg : E.natDegree ≤ 413*p*w) :
+    ‖quadraticShortCharacterSum K E χ a w‖ ≤
+      A*qpow (fieldSize K) ((1-longEps (fieldSize K) p)*w) := by
+  have hA0 : 0 ≤ A := by linarith
+  rcases le_or_gt E.natDegree w with he|he
+  · rw [quadraticShortCharacterSum_eq_zero_of_natDegree_le E hm χ hn a w he,norm_zero]
+    exact mul_nonneg hA0 (qpow_nonneg _ _ (by linarith [fieldSize_gt_one K]))
+  have h := H E hm hs χ hc hn hprim a w he.le
+  rw [Nat.card_eq_fintype_card,mul_assoc] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left _ hA0
+  apply binomial_character_bound (fieldSize_gt_one K) (by positivity) _ _ hw _
+    (primitive_scale K p hp hf)
+  rw [one_div,inv_mul_le_iff₀ (by positivity)]
+  exact_mod_cast (show E.natDegree ≤ 600*p*w by
+    rw [Nat.mul_assoc] at hdeg ⊢
+    omega)
+
+#print axioms primitive_box_width
+#print axioms primitive_scale
+#print axioms primitive_box_bound
+end
+end TwinGoldFqt
+
+namespace TwinGoldFqt
+noncomputable section
+open ChowlaAndTwinPrimeOverFqT Polynomial
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+
+theorem primitive_piece_saving (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p)
+    {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A)
+    (e : ℝ) (he : 0 < e) (hs : e ≤ splitLoss p)
+    (he' : e ≤ longEps (fieldSize K) p / (414*p))
+    (n d t b : ℕ) (hd : 200 ≤ d) (hn : n < 200*d)
+    (ht : t = fiberDim p (d-d/100)) (hb : b ≤ t/100)
+    (x : ℝ) (hx : PrimitivePiece K n d t b x) :
+    |x| ≤ A*qpow (fieldSize K) (1+(t : ℝ)-b-2*e*n) := by
+  have hq := (fieldSize_gt_one K).le
+  have hq0 := zero_le_one.trans hq
+  rcases hx with hx|⟨E,hm,hfE,χ,hc,hne,hprim,hdeg,a,w,z,hz,hw,hw',rfl⟩
+  · have h := (split_numerics p n d (d-d/100) hp hd hn rfl).2.1
+    rw [← ht] at h
+    refine hx.trans (le_trans ?_ (le_mul_of_one_le_left (qpow_nonneg _ _ hq0) hA))
+    rw [← qpow_nat]
+    apply qpow_mono _ hq
+    rw [Nat.cast_sub (by omega),Nat.cast_sub (by omega)]
+    linarith [mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg (α := ℝ) n)]
+  obtain ⟨hw0,hmw,hnw⟩ := primitive_box_width p n d t w E.natDegree hp hd hn ht (by omega) hdeg
+  rw [abs_mul,← Real.norm_eq_abs (↑(quadraticShortCharacterSum K E χ a w) : ℝ),
+    Int.norm_cast_real]
+  apply (mul_le_of_le_one_left (norm_nonneg _) hz).trans
+  apply (primitive_box_bound K p hp hf hA H E hm hfE χ hc hne hprim a w hw0 hmw).trans
+  apply mul_le_mul_of_nonneg_left _ (zero_le_one.trans hA)
+  apply qpow_mono _ hq
+  have hwt : (w : ℝ)+b ≤ t := by exact_mod_cast (show w+b ≤ t by omega)
+  have hn' : (n : ℝ) ≤ 207*p*w := by exact_mod_cast hnw
+  have h₁ := mul_le_mul_of_nonneg_right ((le_div_iff₀ (by positivity)).mp he')
+    (Nat.cast_nonneg (α := ℝ) w)
+  linarith only [hwt,h₁,mul_le_mul_of_nonneg_left hn' he.le]
+
+theorem primitive_expansion_saving (p : ℕ) (hp : 3 ≤ p) (hf : FieldSizeHypothesis K p)
+    {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A) :
+    ∃ e C : ℝ, 0 < e ∧ 0 ≤ C ∧ ∀ n d t : ℕ, 200 ≤ d → n < 200*d →
+      t = fiberDim p (d-d/100) → ∀ x, PrimitiveExpansion K n d t x →
+        |x| ≤ C*qpow (fieldSize K) ((t : ℝ)-e*n) := by
+  let q := fieldSize K
+  have hq : 2 ≤ q := by
+    have h := reciprocal_threshold K p hf
+    rw [Nat.card_eq_fintype_card] at h
+    exact le_trans (by norm_num : (2:ℝ) ≤ 128) h
+  have hq0 : 0 < q := by linarith
+  have hA0 : 0 ≤ A := zero_le_one.trans hA
+  let e := min (splitLoss p) (longEps q p / (414*p))
+  have he : 0 < e := lt_min (by unfold splitLoss; positivity)
+    (div_pos (long_threshold q p hp hf.2.2).2.1 (by positivity))
+  obtain ⟨L,hL,hfac⟩ := two_pow_prime_count_uniform K (e/6) (by positivity) hq
+  refine ⟨e,L^3*A*q,he,by positivity,?_⟩
+  rintro n d t hd hn ht x ⟨F,M,b,f,hF,hdeg,hb,hM,rfl,hf'⟩
+  have hcard : (M : ℝ) ≤ q^b*((2 : ℝ)^(primeDivisors K F).card)^3 := by
+    unfold q fieldSize
+    exact_mod_cast hM
+  let r := e/6*(↑(2*n : ℕ) : ℝ)
+  have hfac' : (2:ℝ)^(primeDivisors K F).card ≤ L*qpow q r :=
+    hfac (2*n) F hF (by omega)
+  have hc := hcard.trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (by positivity) hfac' 3) (pow_nonneg hq0.le _))
+  have hbnd := sum_bound_card Finset.univ f _
+    (fun i _ => primitive_piece_saving K p hp hf hA H e he (min_le_left _ _) (min_le_right _ _)
+      n d t b hd hn ht hb _ (hf' i))
+  rw [Finset.card_univ,Fintype.card_fin] at hbnd
+  apply hbnd.trans
+  apply (mul_le_mul_of_nonneg_right hc (mul_nonneg hA0 (qpow_nonneg _ _ hq0.le))).trans
+  have hpow : (qpow q r)^3 = qpow q (r+r+r) := by
+    rw [qpow_add _ _ _ hq0,qpow_add _ _ _ hq0]; ring
+  rw [mul_pow,hpow,← qpow_nat]
+  have hid : qpow q (b : ℝ)*qpow q (r+r+r)*qpow q (1+(t : ℝ)-b-2*e*n) =
+      q*qpow q ((t : ℝ)-e*n) := by
+    rw [← qpow_add _ _ _ hq0,← qpow_add _ _ _ hq0,
+      show (b : ℝ)+(r+r+r)+(1+t-b-2*e*n) = 1+(t-e*n) by unfold r; push_cast; ring,
+      qpow_add _ _ _ hq0,show qpow q 1 = q by exact Real.rpow_one _]
+  change qpow q b * (L^3*qpow q (r+r+r)) * (A*qpow q (1+(t : ℝ)-b-2*e*n)) ≤
+    L^3*A*q*qpow q ((t : ℝ)-e*n)
+  exact le_of_eq (by linear_combination L^3*A*hid)
+
+#print axioms primitive_piece_saving
+#print axioms primitive_expansion_saving
+end
+end TwinGoldFqt
+
+namespace TwinGoldFqt
+noncomputable section
+open ChowlaAndTwinPrimeOverFqT
+open scoped Classical
+variable (K : Type*) [Field K] [Fintype K]
+
+/-- Exact finite decomposition on every surviving signed class.
+No estimate for a primitive sum is required in this input. -/
+def SplitExpansionInput (p : ℕ) : Prop :=
+  ∀ n j l, (j,l) ∈ longDegreeIndices n → ∀ T B Q, signedPair K n j l T B Q →
+    let d := j-longSmallDegree n l
+    let u := (longBasePoint K B Q T).1
+    let v := (longBasePoint K B Q T).2
+    200 ≤ d → ∀ R ∈ monics K (d/100), Irreducible R → IsCoprime R (Q*B*T) →
+      ∀ a ∈ residues K R.natDegree, validClass K R Q B u v a →
+      let D := d-R.natDegree
+      let t := fiberDim p D
+      ∀ Y ∈ monics K D,
+        splitRegular K (t/100) (Q*R) (B*R) (u+Q*a) (v+B*a) (Q*R*T) Y.derivative →
+        PrimitiveExpansion K n d t
+          (∑ Z ∈ residues K t, longAffineWeight K n l T B Q (a+R*(Y+Z^p)))
+
+theorem averaged_of_primitive_expansion (p : ℕ) [CharP K p] (hf : FieldSizeHypothesis K p)
+    {A : ℝ} (hA : 1 ≤ A) (H : PrimitiveQuadraticShortBound K A)
+    (hexp : SplitExpansionInput K p) : AveragedRegularInput K p := by
+  have hp : 3 ≤ p := by
+    have := hf.1.two_le
+    obtain ⟨k,hk⟩ := hf.2.1
+    omega
+  obtain ⟨e,C,he,hC,h⟩ := primitive_expansion_saving K p hp hf hA H
+  refine ⟨e,C,he,hC,?_⟩
+  intro n j l hj T B Q hs d u v hd R hR hi hcop a ha hv D t Y hY hr
+  have hn := (signed_pair_data K n j l T B Q (odd_field_two_ne_zero K p hp) hj hs).1
+  have hdeg := ((mem_monics_iff K _ R).mp hR).2
+  exact h n d t hd hn (by unfold t D; rw [hdeg]) _
+    (hexp n j l hj T B Q hs hd R hR hi hcop a ha hv Y hY hr)
+
+theorem twin_and_goldbach_of_primitive_expansion (p : ℕ) [CharP K p]
+    (hf : FieldSizeHypothesis K p) {A : ℝ} (hA : 1 ≤ A)
+    (H : PrimitiveQuadraticShortBound K A) (hexp : SplitExpansionInput K p) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) :=
+  twin_and_goldbach_of_averaged K p hf (external_progression_of_primitive K p hf hA H)
+    (averaged_of_primitive_expansion K p hf hA H hexp)
+
+theorem twin_and_goldbach_of_betti_expansion (p : ℕ) [CharP K p]
+    (hf : FieldSizeHypothesis K p) (H : IntervalBettiInput K)
+    (hexp : SplitExpansionInput K p) :
+    TheoremOne K ∧ (∃ c : ℝ, 0 < c ∧ PrimePairAsymptotic K c) ∧
+      (∃ c : ℝ, 0 < c ∧ GoldbachAsymptotic K c) := by
+  have hodd : ringChar K ≠ 2 := by
+    rw [CharP.ringChar_of_prime_eq_zero hf.1 (CharP.cast_eq_zero K p)]
+    obtain ⟨k,hk⟩ := hf.2.1
+    omega
+  exact twin_and_goldbach_of_primitive_expansion K p hf
+    (by linarith [Real.sqrt_nonneg (Nat.card K)]) (primitive_of_interval_betti K hodd H) hexp
+
+#print axioms averaged_of_primitive_expansion
+#print axioms twin_and_goldbach_of_primitive_expansion
+#print axioms twin_and_goldbach_of_betti_expansion
+end
 end TwinGoldFqt
