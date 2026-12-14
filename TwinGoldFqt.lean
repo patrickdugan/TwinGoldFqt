@@ -58,3 +58,4 @@ import TwinGoldFqt.ProgressionRange
 import TwinGoldFqt.UniformPositivity
 import TwinGoldFqt.ComparisonRoute
 import TwinGoldFqt.StatementAudit
+import TwinGoldFqt.GateDeletion
